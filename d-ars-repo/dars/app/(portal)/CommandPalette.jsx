@@ -7,21 +7,21 @@ import { trapTabKey } from '@/lib/focusTrap';
    - Cmd/Ctrl+K 또는 상단 검색 버튼으로 열기 · 초성/영문 키워드 검색
    - 키보드: ↑↓ 이동 · Enter 실행 · Esc 닫기 · 모바일 무붕괴 · prefers-reduced-motion 존중 */
 const DESTS = [
-  ['/dashboard','📊','대시보드','운영 · 대시보드','daeshiboard dashboard home hub 홈 운영'],
-  ['/sessions','📡','실시간 세션','운영 · 모니터링','session sesyeon live monitor 실시간 모니터링 콜봇'],
-  ['/history','🗂️','멀티모달 이력','운영 · 상호작용 로그','history log multimodal 이력 채널 로그 상호작용'],
-  ['/stats','📈','이용 통계','분석 · 통계','stats tonggye analytics 통계 분석 이용'],
-  ['/report','📄','운영 리포트','운영 · 리포트(PDF)','report riport pdf 리포트 인쇄'],
-  ['/notifications','🔔','알림 센터','운영 · 알림','notification allim 알림 경고 벨'],
-  ['/scenarios','🧩','시나리오 관리','콘텐츠 · 비주얼 시나리오','scenario sinario 시나리오 노드 보드 타임라인'],
-  ['/templates','🖼️','화면 템플릿','콘텐츠 · 표출 화면','template templit 템플릿 화면 갤러리'],
-  ['/launcher','⚙️','런처 설정','콘텐츠 · 보이는 ARS 런처','launcher reoncheo 런처 설정 트리거 sms'],
-  ['/docs','📋','필요서류 관리','콘텐츠 · 서류','docs seoryu 서류 문서 필요서류'],
-  ['/ums','✉️','UMS 문자발송','발송 · UMS','ums munja sms 문자 발송'],
-  ['/help','❓','도움말','지원 · FAQ','help doumal faq 도움말 지원'],
-  ['/admin/audit','🛡️','접근/감사 로그','관리 · 감사','audit gamsa 감사 접근 로그 보안 admin 관리'],
-  ['/visual','📱','보이는 ARS 데모','고객 화면','visual demo 보이는 데모 고객'],
-  ['/','🏢','서비스 홈','랜딩','home service 홈 랜딩 서비스'],
+  ['/dashboard','','운영 현황','운영 현황','daeshiboard dashboard home hub 홈 운영 대시보드'],
+  ['/sessions','','실시간 세션','운영 모니터링','session sesyeon live monitor 실시간 모니터링 콜봇'],
+  ['/history','','멀티모달 이력','운영 상호작용 로그','history log multimodal 이력 채널 로그 상호작용'],
+  ['/stats','','이용 통계','분석 통계','stats tonggye analytics 통계 분석 이용'],
+  ['/report','','운영 리포트','운영 리포트(PDF)','report riport pdf 리포트 인쇄'],
+  ['/notifications','','알림 센터','운영 알림','notification allim 알림 경고 벨'],
+  ['/scenarios','','시나리오 관리','콘텐츠 비주얼 시나리오','scenario sinario 시나리오 노드 보드 타임라인'],
+  ['/templates','','화면 템플릿','콘텐츠 표출 화면','template templit 템플릿 화면 갤러리'],
+  ['/launcher','','런처 설정','콘텐츠 보이는 ARS 런처','launcher reoncheo 런처 설정 트리거 sms'],
+  ['/docs','','필요서류 관리','콘텐츠 서류','docs seoryu 서류 문서 필요서류'],
+  ['/ums','','UMS 문자발송','발송 UMS','ums munja sms 문자 발송'],
+  ['/help','','도움말','지원 FAQ','help doumal faq 도움말 지원'],
+  ['/admin/audit','','접근 감사 로그','관리 감사','audit gamsa 감사 접근 로그 보안 admin 관리'],
+  ['/visual','','보이는 ARS 샘플','고객 화면','visual demo 데모 샘플 보이는 고객'],
+  ['/','','서비스 홈','랜딩','home service 홈 랜딩 서비스'],
 ];
 
 export default function CommandPalette() {
@@ -94,7 +94,6 @@ export default function CommandPalette() {
         onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); else if (e.key === 'Tab') trapTabKey(e, boxRef.current); }}
       >
         <div className="cmdk-in">
-          <span className="cmdk-ic" aria-hidden>🔍</span>
           {/* combobox+listbox 시맨틱: 스크린리더가 "검색 → N개 결과 중 현재 항목"을 낭독(aria-activedescendant) */}
           <input
             ref={inputRef}
@@ -114,7 +113,7 @@ export default function CommandPalette() {
           <kbd className="cmdk-esc" aria-hidden>Esc</kbd>
         </div>
         <div className="cmdk-list" ref={listRef} id="cmdk-results" role="listbox" aria-label="이동할 페이지">
-          {results.length === 0 && <div className="cmdk-empty" role="status">결과 없음 · 다른 검색어를 입력하세요</div>}
+          {results.length === 0 && <div className="cmdk-empty" role="status">검색 결과가 없습니다. 다른 검색어를 입력하세요</div>}
           {results.map(([href, e, label, crumb], idx) => (
             <button
               key={href}
@@ -126,7 +125,6 @@ export default function CommandPalette() {
               onMouseEnter={() => setI(idx)}
               onClick={() => go(href)}
             >
-              <span className="cmdk-e" aria-hidden>{e}</span>
               <span className="cmdk-t"><b>{label}</b><span>{crumb}</span></span>
               <span className="cmdk-go" aria-hidden>↵</span>
             </button>
