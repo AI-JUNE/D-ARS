@@ -19,14 +19,14 @@ const NAV = [
 ];
 const BOTTOM = [['/dashboard','🏠','홈'],['/sessions','📡','세션'],['/scenarios','🧩','시나리오'],['/stats','📈','통계']];
 const TITLES = {
-  '/dashboard':['대시보드','운영 · 대시보드'],'/sessions':['실시간 세션','운영 · 모니터링'],
-  '/scenarios':['시나리오 관리','콘텐츠 · 비주얼 시나리오'],'/docs':['필요서류 관리','콘텐츠 · 서류'],
-  '/ums':['UMS 문자발송','발송 · UMS'],'/stats':['이용 통계','분석 · 통계'],
-  '/notifications':['알림 센터','운영 · 알림'],'/help':['도움말','지원 · FAQ'],
-  '/history':['멀티모달 이력','운영 · 상호작용 로그'],
-  '/report':['운영 리포트','운영 · 리포트(PDF)'],'/templates':['화면 템플릿','콘텐츠 · 표출 화면'],
-  '/launcher':['런처 설정','콘텐츠 · 보이는 ARS 런처'],
-  '/admin/audit':['접근/감사 로그','관리 · 감사'],
+  '/dashboard':['대시보드','운영 현황'],'/sessions':['실시간 세션','운영 모니터링'],
+  '/scenarios':['시나리오 관리','콘텐츠 시나리오'],'/docs':['필요서류 관리','콘텐츠 서류'],
+  '/ums':['UMS 문자발송','발송 UMS'],'/stats':['이용 통계','분석 통계'],
+  '/notifications':['알림 센터','운영 알림'],'/help':['도움말','지원 자주 묻는 질문'],
+  '/history':['멀티모달 이력','운영 상호작용 기록'],
+  '/report':['운영 리포트','운영 리포트(PDF)'],'/templates':['화면 템플릿','콘텐츠 표출 화면'],
+  '/launcher':['런처 설정','콘텐츠 보이는 ARS 런처'],
+  '/admin/audit':['접근/감사 로그','관리 감사'],
 };
 
 export default function PortalLayout({ children }) {
@@ -105,11 +105,11 @@ export default function PortalLayout({ children }) {
 
   const UserMenu = () => (
     <div className="usermenu">
-      <div className="um-head"><div className="um-av">👤</div><div><b>{me?.user?.name || '운영 관리자'}</b><br/><span className="muted" style={{fontSize:11}}>{me?.user ? (roleLabel[me.user.role]||me.user.role)+' · '+me.user.u : 'admin@d-ars'}</span></div></div>
-      <Link href="/dashboard" className="um-item">📊 대시보드</Link>
-      <Link href="/" className="um-item">🏢 서비스 홈</Link>
-      <Link href="/visual" className="um-item">📱 보이는 ARS 데모</Link>
-      <button type="button" className="um-item" onClick={()=>{setBig(v=>!v);setMenu(false);}}>🔠 {big?'큰글씨 끄기':'큰글씨 켜기'}</button>
+      <div className="um-head"><div className="um-av">👤</div><div><b>{me?.user?.name || '운영 관리자'}</b><br/><span className="muted" style={{fontSize:11}}>{me?.user ? (roleLabel[me.user.role]||me.user.role)+', '+me.user.u : 'admin@d-ars'}</span></div></div>
+      <Link href="/dashboard" className="um-item">대시보드</Link>
+      <Link href="/" className="um-item">서비스 홈</Link>
+      <Link href="/visual" className="um-item">보이는 ARS 체험</Link>
+      <button type="button" className="um-item" onClick={()=>{setBig(v=>!v);setMenu(false);}}>{big?'큰글씨 끄기':'큰글씨 켜기'}</button>
       {me?.user
         ? <button type="button" className="um-item" onClick={logout}>↻ 로그아웃</button>
         : <Link href="/login" className="um-item">↝ 로그인</Link>}
@@ -149,7 +149,7 @@ export default function PortalLayout({ children }) {
         </nav>
         <div className="side-foot">
           <div className="gw-logo">GOWON</div>
-          <div className="gw-stat"><span className="d" />연결됨 · Neon</div>
+          <div className="gw-stat"><span className="d" />데이터베이스 연결됨</div>
           <div className="gw-build">D-ARS 콜봇 연계 v4</div>
         </div>
       </aside>
