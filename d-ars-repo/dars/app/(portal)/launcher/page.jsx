@@ -183,14 +183,14 @@ export default function Launcher() {
                   </div>
                   <button type="button" style={{ background: 'var(--brand)', color: '#fff', border: 0, borderRadius: 10, padding: '10px', fontSize: 12.5, fontWeight: 700 }}>필요서류 안내받기</button>
                   <div style={{ display: 'flex', justifyContent: 'center', gap: 5, fontSize: 10, color: '#64748b', marginTop: 2 }}>
-                    <span>⏱ {cfg.timeout}분 무응답 시 종료</span>
-                    {cfg.fallbackVoice && <span>· 🎧 음성 유지</span>}
+                    <span>{cfg.timeout}분 무응답 시 종료</span>
+                    {cfg.fallbackVoice && <span>/ 음성 유지</span>}
                   </div>
                 </div>
               </div>
             </div>
             <div className="muted" style={{ fontSize: 11, textAlign: 'center', marginTop: 10, lineHeight: 1.5 }}>
-              위 미리보기는 현재 설정을 실시간 반영합니다.<br />실제 표출은 콜봇 런처 연동 시 적용됩니다.
+              미리보기에 현재 설정이 바로 반영됩니다.<br />실제 표출은 콜봇 런처 연동 후 적용됩니다.
             </div>
           </div>
         </div>

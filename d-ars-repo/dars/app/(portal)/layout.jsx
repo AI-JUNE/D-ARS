@@ -63,7 +63,7 @@ export default function PortalLayout({ children }) {
   // `%s · D-ARS` 템플릿과 동일 규격으로 갱신(미등록 경로는 기본 제목 폴백). 화면 표시는 불변.
   useEffect(() => {
     const t = TITLES[path];
-    document.title = t ? `${t[0]} · D-ARS` : 'D-ARS · 보이는 ARS 관리자';
+    document.title = t ? `${t[0]} | D-ARS` : 'D-ARS 보이는 ARS 관리자';
   }, [path]);
   useEffect(() => { document.documentElement.style.fontSize = big ? '18px' : ''; }, [big]);
   // 사이드바 세션 카운터: 기존엔 목록 배열 길이(최대 20건 상한)라 세션이 쌓이면 실제보다 적게 표시됐다.

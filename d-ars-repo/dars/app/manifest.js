@@ -1,8 +1,8 @@
 export default function manifest() {
   return {
-    name: 'D-ARS · 보이는 ARS 관리자',
+    name: 'D-ARS 보이는 ARS 관리자',
     short_name: 'D-ARS',
-    description: '보이는 ARS(Visual ARS) · 콜봇 연계 운영 포털',
+    description: '보이는 ARS(Visual ARS) 콜봇 연계 운영 포털',
     start_url: '/dashboard',
     display: 'standalone',
     orientation: 'portrait',

@@ -1,12 +1,12 @@
 import './gowon-ds.css';
 import './globals.css';
 
-const DESC = '보이는 ARS(Visual ARS) · 콜봇 연계 운영 포털 — 시나리오·실시간 세션·멀티모달 이력·UMS·리포트를 한 곳에서 관리합니다.';
+const DESC = '보이는 ARS(Visual ARS) 콜봇 연계 운영 포털. 시나리오, 실시간 세션, 멀티모달 이력, UMS 문자발송, 리포트를 관리합니다.';
 
 export const metadata = {
   metadataBase: new URL('https://d-ars.vercel.app'),
   applicationName: 'D-ARS',
-  title: { default: 'D-ARS · 보이는 ARS 관리자', template: '%s · D-ARS' },
+  title: { default: 'D-ARS 보이는 ARS 관리자', template: '%s | D-ARS' },
   description: DESC,
   keywords: ['보이는 ARS', 'Visual ARS', '콜봇', 'ARS', '옴니채널', '상담', 'GOWON', 'D-ARS'],
   authors: [{ name: 'GOWON' }],
@@ -22,9 +22,9 @@ export const metadata = {
   openGraph: {
     type: 'website', locale: 'ko_KR', siteName: 'D-ARS',
     url: 'https://d-ars.vercel.app',
-    title: 'D-ARS · 보이는 ARS 관리자', description: DESC,
+    title: 'D-ARS 보이는 ARS 관리자', description: DESC,
   },
-  twitter: { card: 'summary', title: 'D-ARS · 보이는 ARS 관리자', description: DESC },
+  twitter: { card: 'summary', title: 'D-ARS 보이는 ARS 관리자', description: DESC },
   // 내부 운영 포털: 검색 색인 차단(robots.js 의 전면 disallow 와 일관 · 개인정보/운영정보 노출 방지).
   // meta robots 태그도 noindex/nofollow 로 명시해 robots.txt 를 무시하는 크롤러까지 차단.
   robots: {
