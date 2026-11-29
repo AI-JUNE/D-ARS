@@ -40,7 +40,7 @@ export default function Docs() {
   const X = useExportAll('/api/docs', { q: L.dq, params: sortQuery(sort) });
 
   const add = async () => {
-    const biz = prompt('업무(대분류)', '반품·교환'); if (biz===null) return;
+    const biz = prompt('업무(대분류)', '반품 교환'); if (biz===null) return;
     const name = prompt('서류명', '새 서류'); if (name===null) return;
     const { error } = await postJSON('/api/docs', { biz, name });
     if (error) { setSaveErr(error); return; }
@@ -67,12 +67,12 @@ export default function Docs() {
   const exportPdf = () => R.run((rows, opts) => printPDF('필요서류 현황', rows, exportCols, opts));
   return (
     <>
-      <div className="sectionhead"><h2>필요서류 관리</h2><span className="d">보이는 ARS·UMS 안내·발송 서류</span>
-        <span className="sp" /><button type="button" className="btn sm" disabled={X.busy} onClick={exportCsv}>⬇ CSV</button><button type="button" className="btn sm" disabled={X.busy} onClick={exportXlsx}>⬇ Excel</button><button type="button" className="btn sm" disabled={X.busy} onClick={exportPdf}>🖨 PDF</button><button type="button" className="btn primary sm" onClick={add}>+ 서류</button></div>
+      <div className="sectionhead"><h2>필요서류 관리</h2><span className="d">보이는 ARS와 UMS 발송 서류</span>
+        <span className="sp" /><button type="button" className="btn sm" disabled={X.busy} onClick={exportCsv}>CSV 다운로드</button><button type="button" className="btn sm" disabled={X.busy} onClick={exportXlsx}>Excel 다운로드</button><button type="button" className="btn sm" disabled={X.busy} onClick={exportPdf}>PDF 출력</button><button type="button" className="btn primary sm" onClick={add}>서류 추가</button></div>
       <ErrorBanner message={saveErr || X.error || L.error} onRetry={L.reload} />
       {(X.busy || X.truncated) && <div className="muted noprint" style={{fontSize:12, margin:'0 0 8px', wordBreak:'break-word'}}>{X.busy ? '전체 내보내기 준비 중…' : truncationNote(X.truncated, X.maxRows)}</div>}
       <div className="toolbar">
-        <input className="input" placeholder="업무·서류명 검색(서버 검색)" aria-label="업무·서류명 검색" value={L.q} onChange={e=>L.setQ(e.target.value)} enterKeyHint="search" onKeyDown={e=>onSearchEnter(e, L.flush)} style={{flex:'1 1 200px'}} />
+        <input className="input" placeholder="업무 또는 서류명 검색" aria-label="업무 또는 서류명 검색" value={L.q} onChange={e=>L.setQ(e.target.value)} enterKeyHint="search" onKeyDown={e=>onSearchEnter(e, L.flush)} style={{flex:'1 1 200px'}} />
         <span className="muted" role="status" style={{fontSize:12}}>{L.searching || L.loading ? '검색 중…' : `${fmtNum(L.total)}건`}</span>
       </div>
       <SavedViews screen="docs" />
