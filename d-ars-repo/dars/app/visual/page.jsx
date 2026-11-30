@@ -24,7 +24,7 @@ const MENU = [
 const NODE_STEP = { SHOW_WELFARE_FORM: 2, SHOW_TRIO_MATCH: 2, SHOW_SAFETY_CHECK: 3, SHOW_CARD_POINTS: 3, TRANSFER_COORDINATOR: 3, SHOW_DOCS: 4 };
 
 export default function Visual() {
-  const [msgs, setMsgs] = useState([{ who: 'bot', text: '통화가 연결되면 음성과 함께 이 화면으로 안내해 드려요. 아래 메뉴로 바로 시작할 수도 있어요.' }]);
+  const [msgs, setMsgs] = useState([{ who: 'bot', text: '통화가 연결되면 음성 안내와 함께 이 화면에 안내 내용이 표시됩니다. 아래 메뉴에서 바로 시작할 수도 있습니다.' }]);
   const [step, setStep] = useState(0);
   const [listening, setListening] = useState(false);
   const [typing, setTyping] = useState(false);
@@ -65,7 +65,7 @@ export default function Visual() {
     const g0 = params.get('gen');
     if (GK.includes(g0)) setGen(g0);                 // 회선 고정 초기 톤
     const node = params.get('node');
-    if (node && MENU.some((m) => m[0] === node)) { setStep(2); push({ who: 'bot', text: '요청하신 안내 화면이에요.', node }); return; }
+    if (node && MENU.some((m) => m[0] === node)) { setStep(2); push({ who: 'bot', text: '요청하신 안내 화면입니다.', node }); return; }
     const s = params.get('s');
     if (!s) return;               // 세션 토큰 없으면 데모 모드
     setLive(true);
@@ -145,7 +145,7 @@ export default function Visual() {
       {/* 시각적으로는 휴대폰 목업이 곧 화면 전부라 보이는 제목이 없지만, 문서 구조상 h1 부재는
           전 라우트 중 이 페이지가 유일(WCAG 1.3.1 · 스크린리더 헤딩 탐색 H키 랜드마크).
           .sr-only(globals.css)로 화면 표시 0 변경 — 103회차 메타 title(보이는 ARS 데모)과 동일 명칭. */}
-      <h1 className="sr-only">보이는 ARS 데모</h1>
+      <h1 className="sr-only">보이는 ARS 샘플 화면</h1>
       <style>{`@keyframes eumdot{0%,60%,100%{opacity:.25}30%{opacity:1}}@keyframes eumpulse{0%,100%{opacity:.5}50%{opacity:1}}`}</style>
       <div style={{ width: 'min(390px,100%)', background: '#0f172a', borderRadius: 44, padding: 12, boxShadow: '0 8px 30px rgba(15,23,42,.2)' }}>
         <div style={{ background: '#f8fafc', borderRadius: 34, overflow: 'hidden', height: 'min(760px,84vh)', minHeight: 540, display: 'flex', flexDirection: 'column' }}>
