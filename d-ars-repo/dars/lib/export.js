@@ -127,9 +127,9 @@ td.empty{text-align:center;color:#64748b;padding:18px}
 .foot{margin-top:18px;color:#94a3b8;font-size:11px;border-top:1px solid #eef2f7;padding-top:8px}
 @page{margin:14mm}
 </style></head><body>
-<div class="brand"><span class="dot"></span> D-ARS · 보이는 ARS</div>
+<div class="brand"><span class="dot"></span> D-ARS 보이는 ARS</div>
 <h1>${esc(title)}</h1>
-<div class="meta">생성 ${esc(now)} · 운영 GOWON · ${list.length}건</div>${sub}
+<div class="meta">생성 ${esc(now)}, 운영 GOWON, ${list.length}건</div>${sub}
 <table><thead><tr>${th}</tr></thead><tbody>${body}</tbody></table>
 <div class="foot">본 문서는 D-ARS 관리자 포털에서 자동 생성되었습니다. 고객 번호는 마스킹 처리됩니다.</div>
 </body></html>`;

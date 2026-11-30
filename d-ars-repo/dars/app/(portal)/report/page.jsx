@@ -66,7 +66,7 @@ export default function Report() {
     <>
       <div className="sectionhead noprint">
         <h2>운영 리포트</h2>
-        <span className="d">일별 운영 지표 요약, 인쇄 후 PDF 저장</span>
+        <span className="d">일별 운영 지표, 조회 기간 기준</span>
         <div className="sp" />
         <div className="seg" role="group" aria-label="조회 기간">
           {RANGE_PRESETS.map(r => (
@@ -74,14 +74,14 @@ export default function Report() {
               onClick={() => setRange(r.key)}>{r.label}</button>
           ))}
         </div>
-        <button type="button" className="btn sm primary" onClick={()=>window.print()}>🖨️ PDF 저장 / 인쇄</button>
+        <button type="button" className="btn sm primary" onClick={()=>window.print()}>PDF 저장 및 인쇄</button>
       </div>
 
       <div className="noprint"><ErrorBanner message={err} onRetry={load} /></div>
 
       <div className="report card">
         <div className="rp-head">
-          <div className="rp-brand"><span className="dot" /> D-ARS · 보이는 ARS</div>
+          <div className="rp-brand"><span className="dot" /> D-ARS 보이는 ARS</div>
           <h1 className="rp-title">운영 리포트</h1>
           <div className="rp-meta">생성 {now || '…'}, 운영 GOWON, {period}</div>
           <div className="rp-meta">{conditions}</div>
@@ -122,7 +122,7 @@ export default function Report() {
 
         <h3 className="rp-h3">서비스별 완료율</h3>
         <table className="tbl rp-tbl rp-tbl--num" aria-label="서비스별 완료율">
-          <thead><tr><th scope="col">서비스</th><th scope="col">발송</th><th scope="col">자동런칭</th><th scope="col">문자발송</th><th scope="col">이탈</th><th scope="col">완료</th><th scope="col">완료율</th></tr></thead>
+          <thead><tr><th scope="col">서비스</th><th scope="col">발송</th><th scope="col">링크 실행</th><th scope="col">문자발송</th><th scope="col">이탈</th><th scope="col">완료</th><th scope="col">완료율</th></tr></thead>
           <tbody>
             {services.map(r=>(
               <tr key={r.name}><td>{r.name}</td><td>{fmtNum(r.sent)}</td><td>{fmtNum(r.launch)}</td><td>{fmtNum(r.sms)}</td><td>{fmtNum(r.drop)}</td><td>{fmtNum(r.done)}</td><td>{pct(r.done,r.sent)}%</td></tr>
