@@ -148,7 +148,7 @@ export default function Sessions() {
           <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: '50%', background: live ? '#0f6b37' : '#92400e', boxShadow: live ? '0 0 0 3px rgba(15,107,55,.15)' : 'none', flex: '0 0 auto' }} />
           {live ? '실시간 스트림 연결됨' : '4초 간격 갱신, 번호 마스킹'}
         </span>
-        <span className="sp" /><button type="button" className="btn sm" disabled={X.busy} onClick={exportCsv}>⬇ CSV</button><button type="button" className="btn sm" disabled={X.busy} onClick={exportXlsx}>⬇ Excel</button><button type="button" className="btn sm" disabled={X.busy} onClick={exportPdf}>🖨 PDF</button></div>
+        <span className="sp" /><button type="button" className="btn sm" disabled={X.busy} onClick={exportCsv}>CSV 다운로드</button><button type="button" className="btn sm" disabled={X.busy} onClick={exportXlsx}>Excel 다운로드</button><button type="button" className="btn sm" disabled={X.busy} onClick={exportPdf}>PDF 인쇄</button></div>
       <ErrorBanner message={L.error || liveErr || aggErr || X.error} onRetry={retry} />
       {(X.busy || X.truncated) && <div className="muted noprint" style={{ fontSize: 12, margin: '0 0 8px', wordBreak: 'break-word' }}>{X.busy ? '전체 내보내기 준비 중…' : truncationNote(X.truncated, X.maxRows)}</div>}
       <div className="grid g4">

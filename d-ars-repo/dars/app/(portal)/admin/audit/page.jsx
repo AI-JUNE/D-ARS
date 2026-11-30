@@ -101,7 +101,7 @@ export default function AdminAudit() {
       <ErrorBanner message={err} onRetry={load} />
 
       <div className="card" style={{ marginBottom: 14 }}>
-        <h3>🛡️ 접근/감사 로그</h3>
+        <h3>접근 감사 로그</h3>
         <p className="d">
           인증·가드 거부 이벤트 열람(관리자 전용). 계정·IP는 <b>기록 시점에 마스킹된 값만</b> 저장·표시됩니다 — 원문 개인정보는 어디에도 없습니다.
         </p>

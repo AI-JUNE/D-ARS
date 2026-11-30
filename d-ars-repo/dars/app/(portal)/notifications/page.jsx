@@ -80,7 +80,7 @@ export default function Notifications() {
         <span className="d">운영 지표에서 자동 도출된 알림, 30초 간격 갱신</span>
         {custom && <span className="tag t-info">사용자 기준 적용 중</span>}
         <span className="sp" />
-        <button type="button" className="btn sm" aria-expanded={open} onClick={() => setOpen(v => !v)}>⚙ 알림 기준</button>
+        <button type="button" className="btn sm" aria-expanded={open} onClick={() => setOpen(v => !v)}>알림 기준</button>
         <button type="button" className="btn sm" onClick={load}>↻ 새로고침</button>
         <button type="button" className="btn sm" onClick={markAll} disabled={!unread}>모두 읽음{unread ? ` (${unread})` : ''}</button>
       </div>
@@ -89,7 +89,7 @@ export default function Notifications() {
 
       {open && (
         <div className="card thr-card">
-          <h3>⚙ 알림 기준</h3>
+          <h3>알림 기준</h3>
           <div className="d">이 브라우저에만 저장됩니다(운영자별 설정). 값은 허용 범위로 자동 보정됩니다.</div>
           <div className="thr-grid">
             {THRESHOLD_SPEC.map(s => (

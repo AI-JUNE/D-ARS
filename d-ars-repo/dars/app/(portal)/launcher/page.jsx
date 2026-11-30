@@ -17,9 +17,9 @@ const DEFAULTS = {
 };
 
 const TRIGGERS = [
-  ['auto', '🚀', '통화 연결 시 자동', '연결 즉시 지원 단말에 런처를 표출'],
-  ['agent', '🙋', '상담원 요청 시', '상담원이 "화면 안내"를 누르면 표출'],
-  ['scenario', '🧩', '지정 시나리오만', '런처 노드가 포함된 시나리오에서만 표출'],
+  ['auto', '', '통화 연결 시 자동', '통화가 연결되면 지원 단말에 런처를 표시합니다.'],
+  ['agent', '', '상담사 요청 시', '상담사가 화면 안내를 선택하면 표시합니다.'],
+  ['scenario', '', '지정 시나리오만', '런처 노드가 포함된 시나리오에서만 표시합니다.'],
 ];
 
 function Row({ label, hint, children }) {
@@ -76,7 +76,7 @@ export default function Launcher() {
                       padding: 11, borderRadius: 11, background: on ? 'var(--brand-xl)' : '#fff',
                       border: '1.5px solid ' + (on ? 'var(--brand)' : 'var(--line)'),
                     }}>
-                    <span style={{ fontSize: 18 }}>{ic}</span>
+                    {ic && <span style={{ fontSize: 18 }}>{ic}</span>}
                     <span style={{ flex: 1, minWidth: 0 }}>
                       <b style={{ fontSize: 13 }}>{name}</b>
                       <div className="muted" style={{ fontSize: 11.5, marginTop: 1, lineHeight: 1.4 }}>{desc}</div>
@@ -140,7 +140,7 @@ export default function Launcher() {
             <button type="button" className="btn primary" onClick={() => setSaved(true)}>설정 저장</button>
             <button type="button" className="btn sm" onClick={() => { setCfg(DEFAULTS); setSaved(false); }} disabled={!dirty}>기본값 복원</button>
             <span className="sp" />
-            {saved && <span className="tag t-ok">✓ 저장됨(데모)</span>}
+            {saved && <span className="tag t-ok">저장했습니다(샘플)</span>}
             {!saved && dirty && <span className="tag t-warn">저장되지 않은 변경</span>}
           </div>
         </div>
@@ -149,7 +149,7 @@ export default function Launcher() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
             <b style={{ fontSize: 14 }}>라이브 미리보기</b>
             <span className="sp" />
-            <span className="tag t-info">{trg ? trg[1] + ' ' + trg[2] : ''}</span>
+            <span className="tag t-info">{trg ? trg[2] : ''}</span>
           </div>
 
           <div style={{ maxWidth: 300, margin: '0 auto' }}>
@@ -166,13 +166,13 @@ export default function Launcher() {
             <div style={{ border: '9px solid #0f172a', borderRadius: 30, overflow: 'hidden', boxShadow: 'var(--shadow)', background: '#0f172a' }}>
               <div style={{ background: '#f4f1ee' }}>
                 <div style={{ background: 'linear-gradient(135deg,#2563eb,#1d4ed8)', color: '#fff', padding: '14px 14px 12px' }}>
-                  <div style={{ fontSize: 10.5, opacity: .85, fontWeight: 700, letterSpacing: .3 }}>📞 {cfg.brandName || 'GOWON'}</div>
+                  <div style={{ fontSize: 10.5, opacity: .85, fontWeight: 700, letterSpacing: .3 }}>{cfg.brandName || 'GOWON'}</div>
                   <div style={{ fontSize: 14, fontWeight: 800, marginTop: 3 }}>{cfg.header || '보이는 ARS'}</div>
                 </div>
                 <div style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
                   <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: 12 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-                      <span style={{ width: 26, height: 26, borderRadius: 8, background: '#0f6b37', color: '#fff', display: 'grid', placeItems: 'center', fontSize: 14 }}>🗂️</span>
+                      <span style={{ width: 26, height: 26, borderRadius: 8, background: '#0f6b37', color: '#fff', display: 'grid', placeItems: 'center', fontSize: 14 }} aria-hidden="true">i</span>
                       <b style={{ fontSize: 12.5 }}>주문 상세 카드</b>
                     </div>
                     {[['상품', '한우 등심 세트'], ['주문번호', '2026-0703-8841'], ['결제금액', '₩129,000']].map(([k, v], i) => (
