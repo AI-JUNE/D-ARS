@@ -55,7 +55,7 @@ export default function LoginPage() {
       <form className="auth-card" onSubmit={submit}>
         <div className="auth-brand"><span className="auth-dot" /><b>D-ARS</b><small>보이는 ARS 관리자</small></div>
         <h1 className="auth-h1">로그인</h1>
-        <p className="auth-sub">운영 포털에 접속하려면 계정으로 로그인하세요.</p>
+        <p className="auth-sub">관리 콘솔 접속에는 계정 로그인이 필요합니다.</p>
 
         {err && <div className="auth-err" role="alert">{err}</div>}
 
@@ -82,7 +82,7 @@ export default function LoginPage() {
             <div className="auth-demo-p">비밀번호 공통: <code>dars2026!</code></div>
           </div>
         )}
-        <div className="auth-foot"><Link href="/">← 서비스 홈으로</Link></div>
+        <div className="auth-foot"><Link href="/">서비스 홈으로 이동</Link></div>
       </form>
 
       <style>{`
