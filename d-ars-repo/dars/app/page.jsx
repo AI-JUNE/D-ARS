@@ -299,7 +299,7 @@ footer a:hover{color:#fff}
 <section id="lp-why" class="band"><div class="wrap">
   <div class="grid cards4">
     <div class="card"><div class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M9 18h6"/></svg></div><h3>앱 설치 없이 이용</h3><p>고객은 문자로 받은 링크만 열면 됩니다. 가입도 앱 설치도 필요하지 않습니다.</p></div>
-    <div class="card"><div class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12a7 7 0 0 1 14 0v4a3 3 0 0 1-3 3h-2"/><path d="M3 12v3a2 2 0 0 0 2 2h1v-5H5a2 2 0 0 0-2 2zM21 12v3a2 2 0 0 1-2 2h-1v-5h1a2 2 0 0 1 2 2z"/></svg></div><h3>통화는 그대로 유지</h3><p>안내 화면은 통화와 별개로 열립니다. 고객은 상담원이나 음성 안내와 계속 통화합니다.</p></div>
+    <div class="card"><div class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12a7 7 0 0 1 14 0v4a3 3 0 0 1-3 3h-2"/><path d="M3 12v3a2 2 0 0 0 2 2h1v-5H5a2 2 0 0 0-2 2zM21 12v3a2 2 0 0 1-2 2h-1v-5h1a2 2 0 0 1 2 2z"/></svg></div><h3>통화는 그대로 유지</h3><p>안내 화면은 통화와 별개로 열립니다. 고객은 상담사나 음성 안내와 계속 통화합니다.</p></div>
     <div class="card"><div class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 4 6v6c0 4.5 3.2 7.8 8 9 4.8-1.2 8-4.5 8-9V6l-8-3z"/><path d="m9 12 2 2 4-4"/></svg></div><h3>끊겨도 음성으로 이어짐</h3><p>화면 연결이 끊기면 기존 음성 안내가 이어받아 고객이 통화를 다시 시작하지 않아도 됩니다.</p></div>
     <div class="card"><div class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5M4 19h16M8 16v-5M12 16V7M16 16v-3"/></svg></div><h3>응대 내역을 남김</h3><p>선택과 입력 내역은 콘솔에서 확인하고, 감사 로그로 점검할 수 있습니다.</p></div>
   </div>
@@ -312,7 +312,7 @@ footer a:hover{color:#fff}
     <div class="pstep"><div class="pnum">1</div><h4>전화 인입</h4><p>대표번호로 걸려 온 통화를 기존 전화 시스템이 받습니다.</p></div>
     <div class="pstep"><div class="pnum">2</div><h4>링크 발송</h4><p>고객 휴대폰으로 안내 화면 링크를 문자로 보냅니다.</p></div>
     <div class="pstep"><div class="pnum">3</div><h4>화면 처리</h4><p>고객이 메뉴를 고르고 번호나 서류 정보를 화면에 입력합니다.</p></div>
-    <div class="pstep"><div class="pnum">4</div><h4>종료와 기록</h4><p>처리가 끝나면 내역이 남고, 필요한 건은 상담원에게 이어집니다.</p></div>
+    <div class="pstep"><div class="pnum">4</div><h4>종료와 기록</h4><p>처리가 끝나면 이력이 남고, 필요한 건은 상담사 전환으로 이어집니다.</p></div>
   </div>
 </div></section>
 
@@ -332,7 +332,7 @@ footer a:hover{color:#fff}
   <div class="grid cards3" style="margin-top:44px">
     <div class="card"><div class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M9 18h6M8 7h8M8 11h5"/></svg></div><h3>고객 안내 화면</h3><p>휴대폰 폭에 맞춘 큰 글자와 버튼으로 메뉴 선택, 정보 입력, 확인까지 한 화면 흐름으로 안내합니다.</p></div>
     <div class="card"><div class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="6" r="2.4"/><circle cx="18" cy="6" r="2.4"/><circle cx="6" cy="18" r="2.4"/><circle cx="18" cy="18" r="2.4"/><path d="M8.4 6h7.2M6 8.4v7.2M18 8.4v7.2M8.4 18h7.2"/></svg></div><h3>시나리오 편집</h3><p>안내 노드를 이어 업무별 메뉴 흐름을 만들고, 고객 화면 모양으로 미리 확인합니다.</p></div>
-    <div class="card"><div class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5M4 19h16M8 16v-5M12 16V7M16 16v-3"/></svg></div><h3>운영 콘솔</h3><p>처리 내역과 감사 로그를 표로 확인하고 내려받습니다.</p></div>
+    <div class="card"><div class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5M4 19h16M8 16v-5M12 16V7M16 16v-3"/></svg></div><h3>운영 콘솔</h3><p>처리 이력과 감사 로그를 표로 조회하고 다운로드합니다.</p></div>
   </div>
 </div></section>
 
@@ -353,7 +353,7 @@ footer a:hover{color:#fff}
   <div class="grid cards3" style="margin-top:44px">
     <div class="card"><h3>개인정보 보호</h3><p>수집 항목과 보관 기간은 개인정보처리방침에 적고, 고객 화면에서도 먼저 안내합니다.</p><a class="more" href="/legal/privacy">개인정보처리방침 보기</a></div>
     <div class="card"><h3>인공지능 응대 고지</h3><p>인공지능이 응대하거나 안내문을 만든 경우 고객에게 그 사실을 알립니다.</p></div>
-    <div class="card"><h3>상담원 연결</h3><p>고객이 원하면 언제든 상담원 연결을 요청할 수 있도록 안내합니다.</p><a class="more" href="/legal/terms">이용약관 보기</a></div>
+    <div class="card"><h3>상담사 전환</h3><p>고객이 요청하면 언제든 상담사 전환이 가능하도록 안내합니다.</p><a class="more" href="/legal/terms">이용약관 보기</a></div>
   </div>
 </div></section>
 
@@ -404,7 +404,7 @@ footer a:hover{color:#fff}
     <div><h5>문의</h5><a href="${contactHref(LEGAL_META.contactEmail, '')}">도입 문의</a><a href="mailto:${LEGAL_META.contactEmail}">${LEGAL_META.contactEmail}</a></div>
   </div>
   <div class="fbottom"><span>${LEGAL_META.operator}${LEGAL_META.businessNumber ? ` | 사업자등록번호 ${LEGAL_META.businessNumber}` : ''} | 문의 ${LEGAL_META.contactEmail}</span><span class="badge-ai"><a href="/legal/privacy" class="flink">개인정보처리방침</a><a href="/legal/terms" class="flink">이용약관</a></span></div>
-  <p class="fnote">이 서비스의 일부 응대와 안내문은 인공지능이 생성합니다. 상담원 연결이 필요하면 안내에 따라 요청해 주십시오.</p>
+  <p class="fnote">이 서비스의 일부 응대와 안내문은 인공지능이 생성합니다. 상담사 전환이 필요하면 안내에 따라 요청하십시오.</p>
 </div></footer>`;
 export default function Home() {
   return <main suppressHydrationWarning dangerouslySetInnerHTML={{ __html: LP }} />;
