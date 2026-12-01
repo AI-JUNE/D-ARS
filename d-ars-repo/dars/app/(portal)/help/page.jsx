@@ -20,7 +20,7 @@ const FAQ = [
 const LINKS = [
   ['보이는 ARS 체험', '/visual'],
   ['서비스 홈', '/'],
-  ['대시보드', '/dashboard'],
+  ['운영 현황', '/dashboard'],
 ];
 
 export default function Help() {
@@ -41,7 +41,7 @@ export default function Help() {
         </div>
         <div className="card kpi"><div className="n" style={{fontSize:22}}>연동</div><div className="l">콜봇 연계 정상</div></div>
         <div className="card kpi"><div className="n" style={{fontSize:22}}>UMS</div><div className="l">문자발송 정상</div></div>
-        <div className="card kpi"><div className="n" style={{fontSize:22}}>Neon</div><div className="l">DB 연결</div></div>
+        <div className="card kpi"><div className="n" style={{fontSize:22}}>데이터베이스</div><div className="l">연결 상태</div></div>
       </div>
 
       <div className="card">
