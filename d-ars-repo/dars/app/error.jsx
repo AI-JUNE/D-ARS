@@ -37,7 +37,7 @@ export default function Error({ error, reset }) {
             border:'1px solid var(--brand)',borderRadius:9,padding:'10px 16px',fontWeight:700,
             fontSize:14,cursor:'pointer'}}>다시 시도</button>
           <Link href="/dashboard" style={{background:'#fff',color:'var(--ink)',border:'1px solid var(--line)',
-            borderRadius:9,padding:'10px 16px',fontWeight:700,fontSize:14}}>대시보드</Link>
+            borderRadius:9,padding:'10px 16px',fontWeight:700,fontSize:14}}>운영 현황</Link>
         </div>
       </div>
     </main>

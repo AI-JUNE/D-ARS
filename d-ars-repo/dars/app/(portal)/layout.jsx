@@ -12,14 +12,14 @@ import { activeSessions } from '@/lib/kpi';
 import { notifyUrl, loadThresholds, CHANGE_EVENT } from '@/lib/notifyRules';
 
 const NAV = [
-  ['운영', [['/dashboard','📊','대시보드'],['/sessions','📡','실시간 세션'],['/history','🗂️','멀티모달 이력'],['/stats','📈','이용 통계'],['/report','📄','운영 리포트'],['/notifications','🔔','알림 센터']]],
+  ['운영', [['/dashboard','📊','운영 현황'],['/sessions','📡','실시간 세션'],['/history','🗂️','멀티모달 이력'],['/stats','📈','이용 통계'],['/report','📄','운영 리포트'],['/notifications','🔔','알림 센터']]],
   ['콘텐츠', [['/scenarios','🧩','시나리오 관리'],['/templates','🖼️','화면 템플릿'],['/launcher','⚙️','런처 설정'],['/docs','📋','필요서류 관리']]],
   ['발송', [['/ums','✉️','UMS 문자발송']]],
   ['고객 화면', [['/visual','📱','보이는 ARS 샘플 화면'],['/','🏢','서비스 홈']]],
 ];
 const BOTTOM = [['/dashboard','🏠','홈'],['/sessions','📡','세션'],['/scenarios','🧩','시나리오'],['/stats','📈','통계']];
 const TITLES = {
-  '/dashboard':['대시보드','운영 현황'],'/sessions':['실시간 세션','운영 모니터링'],
+  '/dashboard':['운영 현황','운영 모니터링'],'/sessions':['실시간 세션','운영 모니터링'],
   '/scenarios':['시나리오 관리','콘텐츠 시나리오'],'/docs':['필요서류 관리','콘텐츠 서류'],
   '/ums':['UMS 문자발송','발송 UMS'],'/stats':['이용 통계','분석 통계'],
   '/notifications':['알림 센터','운영 알림'],'/help':['도움말','지원 자주 묻는 질문'],
@@ -106,7 +106,7 @@ export default function PortalLayout({ children }) {
   const UserMenu = () => (
     <div className="usermenu">
       <div className="um-head"><div className="um-av">👤</div><div><b>{me?.user?.name || '운영 관리자'}</b><br/><span className="muted" style={{fontSize:11}}>{me?.user ? (roleLabel[me.user.role]||me.user.role)+', '+me.user.u : 'admin@d-ars'}</span></div></div>
-      <Link href="/dashboard" className="um-item">대시보드</Link>
+      <Link href="/dashboard" className="um-item">운영 현황</Link>
       <Link href="/" className="um-item">서비스 홈</Link>
       <Link href="/visual" className="um-item">보이는 ARS 체험</Link>
       <button type="button" className="um-item" onClick={()=>{setBig(v=>!v);setMenu(false);}}>{big?'큰글씨 끄기':'큰글씨 켜기'}</button>
