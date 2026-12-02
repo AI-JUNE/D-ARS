@@ -38,6 +38,8 @@ button{font-family:inherit}
 .nav:hover{background:var(--panel2);color:var(--ink)}
 .nav.on{background:var(--brand-xl);color:var(--brand-d);font-weight:700;box-shadow:inset 3px 0 0 var(--brand),inset 0 0 0 1px rgba(37,99,235,.16)}
 .nav .e{width:18px;text-align:center;flex:0 0 auto}
+.nav .e,.botnav a .e{display:inline-grid;place-items:center}
+.av-btn svg,.um-av svg,.bell svg,.hamb svg{display:block}
 .nav .cnt{margin-left:auto;background:var(--panel2);color:var(--muted);font-size:10px;font-weight:700;padding:1px 7px;border-radius:999px;border:1px solid var(--line2)}
 .nav.on .cnt{background:#fff;color:var(--brand-d);border-color:rgba(37,99,235,.2)}
 

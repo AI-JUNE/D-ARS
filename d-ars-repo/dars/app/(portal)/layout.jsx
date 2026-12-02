@@ -11,13 +11,36 @@ import { readSessionAgg } from '@/lib/sessionsAgg';
 import { activeSessions } from '@/lib/kpi';
 import { notifyUrl, loadThresholds, CHANGE_EVENT } from '@/lib/notifyRules';
 
+// 메뉴 아이콘: 이모지 대신 선 아이콘(SVG, currentColor). 장식이라 aria-hidden, 이름은 옆 글자가 낸다.
+const ICON_PATHS = {
+  chart: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
+  signal: 'M5 12a10 10 0 0 1 14 0M8 15a6 6 0 0 1 8 0M12 19h.01',
+  folder: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
+  trend: 'M3 17l6-6 4 4 8-8M15 7h6v6',
+  doc: 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6',
+  bell: 'M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 0 0 4 0',
+  flow: 'M5 4h6v5H5zM13 15h6v5h-6zM8 9v3a2 2 0 0 0 2 2h3',
+  layout: 'M4 5h16v14H4zM4 10h16M10 10v9',
+  gear: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM4 12h2M18 12h2M12 4v2M12 18v2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M17.7 6.3l-1.4 1.4M7.7 16.3l-1.4 1.4',
+  mail: 'M3 6h18v12H3zM3 7l9 7 9-7',
+  phone: 'M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2',
+  home: 'M4 11l8-7 8 7M6 10v10h12V10',
+  shield: 'M12 3l8 3v6c0 4.5-3.200 7.800-8 9-4.800-1.200-8-4.500-8-9V6z',
+  search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5',
+  user: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c0-4 3.500-6 8-6s8 2 8 6',
+  menu: 'M4 6h16M4 12h16M4 18h16',
+};
+const Ic = ({ n, size = 18 }) => (
+  <svg aria-hidden="true" focusable="false" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={ICON_PATHS[n]} /></svg>
+);
+
 const NAV = [
-  ['운영', [['/dashboard','📊','운영 현황'],['/sessions','📡','실시간 세션'],['/history','🗂️','멀티모달 이력'],['/stats','📈','이용 통계'],['/report','📄','운영 리포트'],['/notifications','🔔','알림 센터']]],
-  ['콘텐츠', [['/scenarios','🧩','시나리오 관리'],['/templates','🖼️','화면 템플릿'],['/launcher','⚙️','런처 설정'],['/docs','📋','필요서류 관리']]],
-  ['발송', [['/ums','✉️','UMS 문자발송']]],
-  ['고객 화면', [['/visual','📱','보이는 ARS 샘플 화면'],['/','🏢','서비스 홈']]],
+  ['운영', [['/dashboard','chart','운영 현황'],['/sessions','signal','실시간 세션'],['/history','folder','멀티모달 이력'],['/stats','trend','이용 통계'],['/report','doc','운영 리포트'],['/notifications','bell','알림 센터']]],
+  ['콘텐츠', [['/scenarios','flow','시나리오 관리'],['/templates','layout','화면 템플릿'],['/launcher','gear','런처 설정'],['/docs','doc','필요서류 관리']]],
+  ['발송', [['/ums','mail','UMS 문자발송']]],
+  ['고객 화면', [['/visual','phone','보이는 ARS 샘플 화면'],['/','home','서비스 홈']]],
 ];
-const BOTTOM = [['/dashboard','🏠','홈'],['/sessions','📡','세션'],['/scenarios','🧩','시나리오'],['/stats','📈','통계']];
+const BOTTOM = [['/dashboard','home','홈'],['/sessions','signal','세션'],['/scenarios','flow','시나리오'],['/stats','trend','통계']];
 const TITLES = {
   '/dashboard':['운영 현황','운영 모니터링'],'/sessions':['실시간 세션','운영 모니터링'],
   '/scenarios':['시나리오 관리','콘텐츠 시나리오'],'/docs':['필요서류 관리','콘텐츠 서류'],
@@ -105,14 +128,14 @@ export default function PortalLayout({ children }) {
 
   const UserMenu = () => (
     <div className="usermenu">
-      <div className="um-head"><div className="um-av">👤</div><div><b>{me?.user?.name || '운영 관리자'}</b><br/><span className="muted" style={{fontSize:11}}>{me?.user ? (roleLabel[me.user.role]||me.user.role)+', '+me.user.u : 'admin@d-ars'}</span></div></div>
+      <div className="um-head"><div className="um-av"><Ic n="user" /></div><div><b>{me?.user?.name || '운영 관리자'}</b><br/><span className="muted" style={{fontSize:11}}>{me?.user ? (roleLabel[me.user.role]||me.user.role)+', '+me.user.u : 'admin@d-ars'}</span></div></div>
       <Link href="/dashboard" className="um-item">운영 현황</Link>
       <Link href="/" className="um-item">서비스 홈</Link>
       <Link href="/visual" className="um-item">보이는 ARS 체험</Link>
       <button type="button" className="um-item" onClick={()=>{setBig(v=>!v);setMenu(false);}}>{big?'큰글씨 끄기':'큰글씨 켜기'}</button>
       {me?.user
-        ? <button type="button" className="um-item" onClick={logout}>↻ 로그아웃</button>
-        : <Link href="/login" className="um-item">↝ 로그인</Link>}
+        ? <button type="button" className="um-item" onClick={logout}>로그아웃</button>
+        : <Link href="/login" className="um-item">로그인</Link>}
     </div>
   );
 
@@ -130,7 +153,7 @@ export default function PortalLayout({ children }) {
               <div className="navgrp">{grp}</div>
               {items.map(([href, e, label]) => (
                 <Link key={href+label} href={href} className={'nav' + (path === href ? ' on' : '')} aria-current={path === href ? 'page' : undefined}>
-                  <span className="e">{e}</span>{label}
+                  <span className="e"><Ic n={e} /></span>{label}
                   {href === '/sessions' && <span className="cnt">{live}</span>}
                 </Link>
               ))}
@@ -142,7 +165,7 @@ export default function PortalLayout({ children }) {
             <div>
               <div className="navgrp">관리</div>
               <Link href="/admin/audit" className={'nav' + (path === '/admin/audit' ? ' on' : '')} aria-current={path === '/admin/audit' ? 'page' : undefined}>
-                <span className="e">🛡️</span>접근/감사 로그
+                <span className="e"><Ic n="shield" /></span>접근/감사 로그
               </Link>
             </div>
           )}
@@ -160,24 +183,24 @@ export default function PortalLayout({ children }) {
         <div className="top">
           <div><h1>{meta[0]}</h1><div className="crumb">{meta[1]}</div></div>
           <div className="sp" />
-          <button type="button" className="cmdk-btn" onClick={openCmdk} aria-label="빠른 이동 (Ctrl+K)" title="빠른 이동 (Ctrl+K)"><span aria-hidden>🔍</span><span className="cmdk-btn-t">빠른 이동</span><kbd>Ctrl K</kbd></button>
+          <button type="button" className="cmdk-btn" onClick={openCmdk} aria-label="빠른 이동 (Ctrl+K)" title="빠른 이동 (Ctrl+K)"><Ic n="search" size={16} /><span className="cmdk-btn-t">빠른 이동</span><kbd>Ctrl K</kbd></button>
           <button type="button" className="btn sm" onClick={() => setBig(v => !v)} aria-pressed={big}>가 {big ? '작게' : '큰글씨'}</button>
           <span className="chip"><i />콜봇 연동 정상</span>
-          <Link href="/notifications" className="bell" aria-label="알림 센터">🔔{noti>0 && <span className="bell-badge">{noti>9?'9+':noti}</span>}</Link>
+          <Link href="/notifications" className="bell" aria-label="알림 센터"><Ic n="bell" />{noti>0 && <span className="bell-badge">{noti>9?'9+':noti}</span>}</Link>
           <div className="who" style={{position:'relative'}}>
-            <button type="button" className="av-btn" onClick={() => setMenu(v=>!v)} aria-label="사용자 메뉴" aria-haspopup="menu" aria-expanded={menu}>👤</button>
+            <button type="button" className="av-btn" onClick={() => setMenu(v=>!v)} aria-label="사용자 메뉴" aria-haspopup="menu" aria-expanded={menu}><Ic n="user" /></button>
             {menu && <><div className="um-catch" onClick={()=>setMenu(false)} /><UserMenu/></>}
           </div>
         </div>
         {/* mobile top */}
         <div className="m-top">
-          <button type="button" className="hamb" onClick={() => setOpen(true)} aria-label="메뉴 열기" aria-expanded={open}><span aria-hidden>☰</span></button>
+          <button type="button" className="hamb" onClick={() => setOpen(true)} aria-label="메뉴 열기" aria-expanded={open}><Ic n="menu" /></button>
           <div><h1>{meta[0]}</h1><div className="crumb">{meta[1]}</div></div>
           <div className="sp" />
-          <button type="button" className="bell" onClick={openCmdk} aria-label="빠른 이동">🔍</button>
-          <Link href="/notifications" className="bell" aria-label="알림 센터">🔔{noti>0 && <span className="bell-badge">{noti>9?'9+':noti}</span>}</Link>
+          <button type="button" className="bell" onClick={openCmdk} aria-label="빠른 이동"><Ic n="search" /></button>
+          <Link href="/notifications" className="bell" aria-label="알림 센터"><Ic n="bell" />{noti>0 && <span className="bell-badge">{noti>9?'9+':noti}</span>}</Link>
           <div style={{position:'relative'}}>
-            <button type="button" className="av-btn" onClick={() => setMenu(v=>!v)} aria-label="사용자 메뉴" aria-haspopup="menu" aria-expanded={menu}>👤</button>
+            <button type="button" className="av-btn" onClick={() => setMenu(v=>!v)} aria-label="사용자 메뉴" aria-haspopup="menu" aria-expanded={menu}><Ic n="user" /></button>
             {menu && <><div className="um-catch" onClick={()=>setMenu(false)} /><UserMenu/></>}
           </div>
         </div>
@@ -188,10 +211,10 @@ export default function PortalLayout({ children }) {
 
       <nav className="botnav" aria-label="하단 빠른 메뉴">
         {BOTTOM.map(([href, e, label]) => (
-          <Link key={href} href={href} className={path === href ? 'on' : ''} aria-current={path === href ? 'page' : undefined}><span className="e">{e}</span>{label}</Link>
+          <Link key={href} href={href} className={path === href ? 'on' : ''} aria-current={path === href ? 'page' : undefined}><span className="e"><Ic n={e} size={20} /></span>{label}</Link>
         ))}
         {/* href 부여로 키보드 포커스·Enter 활성화 가능(기존엔 href 없는 앵커라 탭 이동 불가) · 스타일(.botnav a)은 그대로 */}
-        <a href="#" role="button" onClick={(ev) => { ev.preventDefault(); setOpen(true); }}><span className="e">☰</span>메뉴</a>
+        <a href="#" role="button" onClick={(ev) => { ev.preventDefault(); setOpen(true); }}><span className="e"><Ic n="menu" size={20} /></span>메뉴</a>
       </nav>
       <CommandPalette />
     </div>
