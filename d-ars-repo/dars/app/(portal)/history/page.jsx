@@ -192,7 +192,7 @@ export default function History() {
                   <td>{r.phone}</td>
                   <td>{r.scenario}</td>
                   <td><span className="tag t-info">{nt ? nt.ic + ' ' : ''}{r.channel}</span></td>
-                  <td><span className={'tag ' + (RESULT_TAG[r.result] || 't-mut')}>{r.result}</span></td>
+                  <td><span className={'tag ' + (RESULT_TAG[r.result] || 't-mut')}>{r.result === '상담원 전환' ? '상담사 전환' : r.result}</span></td>
                   <td title={fmtDur(r.duration || 0)} aria-label={'소요 ' + fmtDur(r.duration || 0)}>{fmt(r.duration || 0)}</td>
                 </tr>
               );

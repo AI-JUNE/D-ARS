@@ -40,7 +40,7 @@ export function deriveNotifications(data = {}, now = Date.now(), thr = undefined
 
   // 3) 장기 진행 세션(경과 sessionSec 초 이상)
   sessions.filter(s => s.elapsed >= T.sessionSec).forEach(s => push('warn', '세션', '📡', `장기 진행 세션 ${s.id}`,
-    `${s.scenario} · 경과 ${fmtDur(s.elapsed)}. 상담원 전환 필요 여부를 확인하세요.`, '/sessions'));
+    `${s.scenario}, 경과 ${fmtDur(s.elapsed)}. 상담사 전환 필요 여부를 확인하세요.`, '/sessions'));
 
   // 4) 이탈률 상승(최근일 이탈/인입 비율 dropPct% 이상)
   const last = daily[daily.length - 1];
@@ -52,7 +52,7 @@ export function deriveNotifications(data = {}, now = Date.now(), thr = undefined
 
   // 5) 정상 운영 요약(항상 1건 · 최신 상태 안내)
   push('ok', '시스템', '✅', '콜봇 연동 정상',
-    `보이는 ARS·UMS·Neon 연결이 정상입니다. 진행 세션 ${sessions.length}건 모니터링 중.`, '/dashboard');
+    `보이는 ARS, UMS, 데이터베이스 연결이 정상입니다. 진행 세션 ${sessions.length}건 모니터링 중.`, '/dashboard');
 
   // 심각도 우선 정렬(동률 시 삽입 순서 유지 — Array.sort 안정성)
   notes.sort((a, b) => RANK[a.level] - RANK[b.level]);
