@@ -30,6 +30,7 @@ import { pressableProps } from '@/lib/keyActivate';
 // toast.js 로 떨어져 useToast 가 undefined → /scenarios 프리렌더 실패. SavedViews 도 같은 꼴.
 // (회귀 방지: tests/importcase.test.mjs)
 import Toast, { useToast } from '@/lib/Toast.jsx';
+import { diffNodes, summarizeDiff, pushVersion, loadVersions, saveVersions } from '@/lib/scenarioVersions';
 
 /* 표 뷰 + 서버 전체 기준 정렬(2026-07-13 야간 · 14회차).
    기존: 시나리오는 빌더 사이드 목록·보드 뷰뿐이라 **정렬이 불가능**했고(다른 4개 목록 화면은 정렬 헤더 보유),
@@ -66,6 +67,23 @@ const NO_ROWS = [];
 
 export default function Scenarios() {
   const [cur, setCur] = useState(null);
+  // 버전 이력(PolyFlow 22): 저장한 시점의 노드 목록을 이 브라우저에 남기고 현재 편집본과 비교한다.
+  const [versions, setVersions] = useState([]);
+  const [cmpIdx, setCmpIdx] = useState(0);
+  const curId = cur ? cur.id : null;
+  const curVer = cur ? cur.version : null;
+  useEffect(() => {
+    if (!curId || curId === '-') { setVersions([]); return; }
+    const next = pushVersion(loadVersions(curId), { version: curVer, at: cur.updated_at || '', by: cur.updated_by || '', nodes: cur.nodes || [] });
+    saveVersions(curId, next);
+    setVersions(next);
+    setCmpIdx(0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [curId, curVer]);
+  const cmpDiff = useMemo(() => {
+    const v = versions[cmpIdx];
+    return v && cur ? diffNodes(v.nodes, cur.nodes) : null;
+  }, [versions, cmpIdx, cur]);
   // 비차단 토스트(108회차) — 저장 성공·검증 결과의 window.alert() 대체:
   // alert 는 UI 전체를 차단하고 포커스를 강탈한다(키보드 사용자 흐름 단절 · 모바일 시스템 다이얼로그).
   const T = useToast();
@@ -292,6 +310,28 @@ export default function Scenarios() {
           <div className="card"><h3 style={{fontSize:13}}>노드 팔레트</h3><div className="d">클릭하여 추가</div>
             <div className="palette">{Object.entries(NODE_TYPES).map(([k,v])=>(
               <button key={k} type="button" aria-label={`${v.name} 노드 추가`} onClick={()=>addNode(k)}><span style={{color:v.c}} aria-hidden="true">{v.ic}</span> {v.name}</button>))}</div>
+            <h3 style={{fontSize:13, marginTop:16}}>버전 이력</h3>
+            <div className="d">이 브라우저에 저장한 버전 기준, 최대 20건</div>
+            {versions.length===0 ? <div className="d">저장된 버전이 없습니다.</div> : (
+              <>
+                <label className="d" htmlFor="ver-cmp" style={{display:'block', marginTop:6}}>비교할 버전</label>
+                <select id="ver-cmp" className="input" value={cmpIdx} onChange={e=>setCmpIdx(Number(e.target.value))} style={{width:'100%'}}>
+                  {versions.map((v,i)=>(<option key={i} value={i}>{`v${v.version}${v.by?`, ${v.by}`:''}${v.at?`, ${fmtDay(v.at)}`:''}, ${v.nodes.length}노드`}</option>))}
+                </select>
+                {cmpDiff && (
+                  <div role="status" style={{marginTop:8, fontSize:12, wordBreak:'break-word'}}>
+                    <b>현재 편집본과 비교: {summarizeDiff(cmpDiff)}</b>
+                    <ul style={{margin:'6px 0 0', paddingLeft:16}}>
+                      {cmpDiff.added.map(n=><li key={'a'+n.id}>추가: {n.label} (#{n.pos})</li>)}
+                      {cmpDiff.removed.map(n=><li key={'r'+n.id}>삭제: {n.label} (#{n.pos})</li>)}
+                      {cmpDiff.relabeled.map(n=><li key={'l'+n.id}>라벨: {n.from}에서 {n.to}로</li>)}
+                      {cmpDiff.retyped.map(n=><li key={'t'+n.id}>유형: {n.from}에서 {n.to}로</li>)}
+                      {cmpDiff.moved.map(n=><li key={'m'+n.id}>순서: #{n.from}에서 #{n.to}로</li>)}
+                    </ul>
+                  </div>
+                )}
+              </>
+            )}
           </div>
         </div>
       )}
