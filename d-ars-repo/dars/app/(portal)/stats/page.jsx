@@ -6,6 +6,7 @@ import { getJSON } from '@/lib/fetchJson';
 import ErrorBanner from '@/lib/ErrorBanner';
 import { sumBy, fmtNum, lastDelta } from '@/lib/kpi';
 import { readServices } from '@/lib/services';
+import { readNodes, topDropNodes, nodesTotal } from '@/lib/nodeStats';
 import { RANGE_PRESETS, statsUrl, rangeLabel, readRange } from '@/lib/statsRange';
 import { useRangeParam } from '@/lib/useRangeParam';
 
@@ -37,6 +38,10 @@ export default function Stats() {
   const labels = daily.map(d => fmtMD(d.day));
   // 서비스별 집계는 이제 서버 실측(멀티모달·UMS group by service). 응답이 어긋나도 화면이 깨지지 않도록 정규화.
   const services = readServices(s?.services);
+
+  const nodes = readNodes(s?.nodes);
+  const topDrop = topDropNodes(nodes);
+  const nodeSum = nodesTotal(nodes);
 
   // KPI는 하드코딩 상수가 아니라 **일별 통계 전체 합계**에서 파생(증감률도 마지막 날 vs 직전 날 실측).
   const K = (key) => ({ n: fmtNum(sumBy(daily, key)), d: lastDelta(daily, key) });
@@ -91,6 +96,38 @@ export default function Stats() {
           <tbody>{services.map(r => { const p = pct(r.done, r.sent); return (<tr key={r.name}>
             <td><b>{r.name}</b></td><td>{r.sent}</td><td>{r.launch}</td><td>{r.sms}</td><td>{r.drop}</td><td><b>{r.done}</b></td>
             <td style={{ minWidth: 120 }}><div style={{ display: 'flex', alignItems: 'center', gap: 8 }}><div className="bar2" style={{ flex: 1 }}><i style={{ width: p + '%', background: 'linear-gradient(90deg,#2563eb,#2563ebcc)' }} /></div><span className="muted" style={{ fontSize: 11, fontWeight: 700 }}>{p}%</span></div></td></tr>); })}</tbody></table>
+      </div>
+
+      <div className="card reveal" style={{ marginTop: 16, animationDelay: '.24s' }}>
+        <h3>메뉴 노드별 진입과 이탈</h3>
+        <div className="d">진입 수는 노드별 상호작용 건수, 평균 처리 시간은 시간이 기록된 건만 평균한 값입니다.</div>
+        {topDrop.length > 0 && (
+          <p className="d" style={{ margin: '8px 0' }}>이탈률 상위 노드: {topDrop.map(r => `${r.label} ${r.dropRate}%`).join(', ')}</p>
+        )}
+        {nodes.length === 0 ? <div className="muted" style={{ padding: '12px 0' }}>조회 기간에 기록된 노드 이력이 없습니다.</div> : (
+          <table className="tbl" aria-label="메뉴 노드별 진입과 이탈">
+            <thead><tr><th scope="col">노드</th><th scope="col" style={{ textAlign: 'right' }}>진입 수</th><th scope="col" style={{ textAlign: 'right' }}>평균 처리 시간</th><th scope="col" style={{ textAlign: 'right' }}>이탈 수</th><th scope="col">이탈률</th></tr></thead>
+            <tbody>
+              {nodes.map(r => (
+                <tr key={r.node}>
+                  <td><b>{r.label}</b></td>
+                  <td style={{ textAlign: 'right' }}>{r.entries}</td>
+                  <td style={{ textAlign: 'right' }}>{r.avgSec == null ? '-' : `${r.avgSec}초`}</td>
+                  <td style={{ textAlign: 'right' }}>{r.drop}</td>
+                  <td style={{ minWidth: 120 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <div className="bar2" style={{ flex: 1 }}><i style={{ width: (r.dropRate || 0) + '%', background: '#9f1239' }} /></div>
+                      <span className="muted" style={{ fontSize: 11, fontWeight: 700 }}>{r.dropRate == null ? '-' : `${r.dropRate}%`}</span>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+            <tfoot>
+              <tr><th scope="row">합계</th><td style={{ textAlign: 'right' }}><b>{nodeSum.entries}</b></td><td style={{ textAlign: 'right' }}>-</td><td style={{ textAlign: 'right' }}><b>{nodeSum.drop}</b></td><td><b>{nodeSum.dropRate == null ? '-' : `${nodeSum.dropRate}%`}</b></td></tr>
+            </tfoot>
+          </table>
+        )}
       </div>
     </>
   );

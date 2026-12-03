@@ -1,6 +1,7 @@
 import { sql, safe, jsonCached } from '@/lib/db';
 import { demoDaily, demoMultimodal, demoUms } from '@/lib/demo';
 import { aggregateServiceRows, foldServiceGroups, LAUNCH_NODE, SMS_CHANNEL, SMS_SENT_STATUS, RESULT_DROP, RESULT_DONE } from '@/lib/services';
+import { foldNodeGroups, aggregateNodeRows } from '@/lib/nodeStats';
 import { parseRangeParams, filterByDate, tailDays } from '@/lib/statsRange';
 import { consume, ipKey } from '@/lib/apiLimits';
 
@@ -63,6 +64,29 @@ export async function GET(req) {
     return rows.length ? rows : null;
   }, null);
 
+  // 노드별 진입, 이탈, 평균 처리 시간(multimodal_log 의 node, result, duration). 없으면 데모 로그로 폴백.
+  const nodeGroups = await safe(async () => {
+    const q = range
+      ? await sql`select node, count(*)::int as entries,
+            count(*) filter (where result = ${RESULT_DROP})::int as dropped,
+            coalesce(sum(duration) filter (where duration > 0), 0)::int as dur_sum,
+            count(*) filter (where duration > 0)::int as dur_n
+          from multimodal_log
+          where ts::date >= ${range.from}::date and ts::date <= ${range.to}::date
+          group by node`
+      : await sql`select node, count(*)::int as entries,
+            count(*) filter (where result = ${RESULT_DROP})::int as dropped,
+            coalesce(sum(duration) filter (where duration > 0), 0)::int as dur_sum,
+            count(*) filter (where duration > 0)::int as dur_n
+          from multimodal_log
+          group by node`;
+    const rows = foldNodeGroups(q);
+    return rows.length ? rows : null;
+  }, null);
+  const nodesOut = nodeGroups && nodeGroups.length
+    ? nodeGroups
+    : aggregateNodeRows(filterByDate(demoMultimodal(48), range, 'ts'));
+
   // 데모 폴백: 서비스 로그는 최근 시각으로 생성되므로 캘린더 필터가 그대로 통한다.
   // daily 데모는 **고정된 과거 날짜**라 캘린더 필터 시 0건이 되므로 tailDays(마지막 N일 근사)를 쓴다.
   const dailyOut = daily && daily.length ? daily : tailDays(demoDaily, range);
@@ -77,6 +101,7 @@ export async function GET(req) {
     {
       daily: dailyOut,
       services: servicesOut,
+      nodes: nodesOut,
       range: range ? { from: range.from, to: range.to, days: range.days } : null, // 화면 라벨용(신규 필드 · 하위호환)
     },
     120
