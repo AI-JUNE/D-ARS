@@ -30,6 +30,7 @@ import { pressableProps } from '@/lib/keyActivate';
 // toast.js 로 떨어져 useToast 가 undefined → /scenarios 프리렌더 실패. SavedViews 도 같은 꼴.
 // (회귀 방지: tests/importcase.test.mjs)
 import Toast, { useToast } from '@/lib/Toast.jsx';
+import { preflight } from '@/lib/scenarioPreflight';
 import { diffNodes, summarizeDiff, pushVersion, loadVersions, saveVersions } from '@/lib/scenarioVersions';
 
 /* 표 뷰 + 서버 전체 기준 정렬(2026-07-13 야간 · 14회차).
@@ -70,6 +71,7 @@ export default function Scenarios() {
   // 버전 이력(PolyFlow 22): 저장한 시점의 노드 목록을 이 브라우저에 남기고 현재 편집본과 비교한다.
   const [versions, setVersions] = useState([]);
   const [cmpIdx, setCmpIdx] = useState(0);
+  const [pre, setPre] = useState(null); // 배포 전 점검 결과(PolyFlow 23)
   const curId = cur ? cur.id : null;
   const curVer = cur ? cur.version : null;
   useEffect(() => {
@@ -184,7 +186,14 @@ export default function Scenarios() {
     if (data && data.id) select(data);
     reload();
   };
-  const validate = () => { const ok=cur.nodes.some(n=>n.type==='VISUAL_LAUNCH')&&cur.nodes.some(n=>n.type==='END'); T.show(ok?'검증을 통과했습니다. 런칭 노드와 종료 노드가 있습니다.':'런칭 노드와 종료 노드가 모두 있는지 확인하세요.', ok?'ok':'warn'); };
+  // 배포 전 점검(PolyFlow 23): 저장본(목록의 같은 id)과 현재 편집본이 다르면 미저장 변경으로 본다.
+  const savedRow = L.rows.find((s) => s.id === cur.id);
+  const dirty = !!savedRow && JSON.stringify(savedRow.nodes || []) !== JSON.stringify(cur.nodes);
+  const validate = () => {
+    const r = preflight(cur.nodes, { dirty });
+    setPre(r);
+    T.show(r.ok ? '배포 전 점검을 통과했습니다.' : `배포 전 점검에서 ${r.issues.length}건이 확인되었습니다.`, r.ok ? 'ok' : 'warn');
+  };
 
   return (
     <>
@@ -290,9 +299,15 @@ export default function Scenarios() {
               <h3 style={{margin:0}}>{cur.name}</h3>
               <span className="d" style={{margin:0}}>{cur.type}, v{cur.version}, {cur.updated_by||''}</span>
               <span className="sp" />
-              <button type="button" className="btn sm" onClick={validate}>검증</button>
+              <button type="button" className="btn sm" onClick={validate}>배포 전 점검</button>
               <button type="button" className="btn primary sm" onClick={save}>버전 저장</button>
             </div>
+            {pre && (
+              <div role="status" className="d" style={{margin:'0 0 10px', wordBreak:'break-word'}}>
+                <b>{pre.ok ? '배포 전 점검: 이상 없음' : `배포 전 점검: ${pre.issues.length}건 확인 필요`}</b>
+                {!pre.ok && <ul style={{margin:'6px 0 0', paddingLeft:16}}>{pre.issues.map((i)=><li key={i.code+i.text}>{i.text}</li>)}</ul>}
+              </div>
+            )}
             {cur.nodes.map((n,i)=>{const t=NODE_TYPES[n.type]||{ic:'●',c:'#999',name:n.type};return (
               <div className="node" key={n.id}>
                 <div className="ic" style={{background:t.c}}>{t.ic}</div>
