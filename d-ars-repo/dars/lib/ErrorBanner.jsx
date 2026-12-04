@@ -16,7 +16,9 @@ export default function ErrorBanner({ message, onRetry, retryLabel = '다시 시
         fontSize: 13, lineHeight: 1.5, wordBreak: 'break-word',
       }}
     >
-      <span aria-hidden="true" style={{ flex: '0 0 auto' }}>⚠️</span>
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flex: '0 0 auto' }}>
+        <path d="M12 3 2 20h20L12 3z" /><path d="M12 10v4" /><path d="M12 17.5v.01" />
+      </svg>
       <span style={{ flex: '1 1 160px', minWidth: 0 }}>{message}</span>
       {onRetry && (
         <button type="button" className="btn sm" style={{ flex: '0 0 auto' }} onClick={onRetry}>{retryLabel}</button>
@@ -58,7 +60,9 @@ export function OfflineBanner() {
         fontSize: 13, lineHeight: 1.5, wordBreak: 'break-word',
       }}
     >
-      <span aria-hidden="true" style={{ flex: '0 0 auto' }}>📶</span>
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flex: '0 0 auto' }}>
+        <path d="M2 9a15 15 0 0 1 20 0" /><path d="M5.5 12.5a10 10 0 0 1 13 0" /><path d="M9 16a5 5 0 0 1 6 0" /><path d="M12 19.5v.01" /><path d="M3 3l18 18" />
+      </svg>
       <span style={{ flex: '1 1 160px', minWidth: 0 }}>
         오프라인 상태입니다. 네트워크 연결을 확인해 주세요. 연결이 복구되면 자동으로 갱신됩니다.
       </span>

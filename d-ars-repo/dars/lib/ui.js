@@ -1,11 +1,11 @@
 export const NODE_TYPES = {
-  VISUAL_LAUNCH:{ic:'🚀',c:'#0C66E4',name:'보이는 ARS 런칭'},
-  SHOW_MENU:{ic:'🧭',c:'#1d4ed8',name:'메뉴 표출'},
-  SHOW_CARD:{ic:'🗂️',c:'#0f6b37',name:'정보 카드'},
-  REQUEST_DOC:{ic:'📋',c:'#92400e',name:'필요서류 안내'},
-  RAG_ANSWER:{ic:'📚',c:'#7d5ba6',name:'RAG 응답'},
-  CHANNEL_SWITCH:{ic:'🔀',c:'#9f1239',name:'채널 전환'},
-  END:{ic:'🏁',c:'#555',name:'종료'},
+  VISUAL_LAUNCH:{c:'#0C66E4',name:'보이는 ARS 런칭'},
+  SHOW_MENU:{c:'#1d4ed8',name:'메뉴 표출'},
+  SHOW_CARD:{c:'#0f6b37',name:'정보 카드'},
+  REQUEST_DOC:{c:'#92400e',name:'필요서류 안내'},
+  RAG_ANSWER:{c:'#7d5ba6',name:'RAG 응답'},
+  CHANNEL_SWITCH:{c:'#9f1239',name:'채널 전환'},
+  END:{c:'#555',name:'종료'},
 };
 export const journey=['런칭','본인확인','상담','안내·발송','완료'];
 // 세션 단계 인덱스 → 라벨. 유효 인덱스(0~4)는 journey 와 100% 동일하고, 범위 밖·undefined·비정수는

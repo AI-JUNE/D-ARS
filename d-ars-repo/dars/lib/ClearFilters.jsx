@@ -46,7 +46,7 @@ export default function ClearFilters({ keep, label = '조건 지우기', style }
       onClick={clear}
       style={{ flex: '0 0 auto', ...style }}
     >
-      ✕ {label}{n > 0 ? ` (${n})` : ''}
+      {label}{n > 0 ? ` (${n})` : ''}
     </button>
   );
 }

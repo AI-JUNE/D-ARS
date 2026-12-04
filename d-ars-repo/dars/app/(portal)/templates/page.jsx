@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { NODE_TYPES } from '@/lib/ui';
+import NodeIcon from '@/lib/NodeIcon';
 
 /* 화면 템플릿 — 보이는 ARS에서 고객 휴대폰에 표출되는 화면 카드 템플릿 갤러리.
    시나리오 노드에 연결해 재사용. 정적/읽기 전용 · 모바일 우선 · 브랜드 #2563eb. */
@@ -21,7 +22,7 @@ const TEMPLATES = [
 ];
 
 function Preview({ t }) {
-  const nt = NODE_TYPES[t.node] || { ic: '🗂️', c: '#2563eb' };
+  const nt = NODE_TYPES[t.node] || { c: '#2563eb' };
   return (
     <div style={{ background: '#f4f1ee', borderRadius: 16, padding: 12, border: '1px solid var(--line)' }}>
       <div style={{ background: 'linear-gradient(135deg,#2563eb,#1d4ed8)', color: '#fff', borderRadius: '12px 12px 0 0', padding: '10px 12px', fontSize: 12, fontWeight: 700 }}>
@@ -29,7 +30,7 @@ function Preview({ t }) {
       </div>
       <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderTop: 0, borderRadius: '0 0 12px 12px', padding: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-          <span style={{ width: 28, height: 28, borderRadius: 8, background: nt.c, color: '#fff', display: 'grid', placeItems: 'center', fontSize: 15 }}>{nt.ic}</span>
+          <span style={{ width: 28, height: 28, borderRadius: 8, background: nt.c, color: '#fff', display: 'grid', placeItems: 'center', fontSize: 15 }}><NodeIcon type={t.node} size={16} /></span>
           <b style={{ fontSize: 13 }}>{t.name}</b>
         </div>
         {t.rows.map(([k, v], i) => (
@@ -64,7 +65,7 @@ export default function Templates() {
               <div className="muted" style={{ fontSize: 12.5, lineHeight: 1.5 }}>{t.desc}</div>
               <Preview t={t} />
               <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                <span className="tag t-info">{nt ? nt.ic + ' ' + nt.name : t.node}</span>
+                <span className="tag t-info">{nt ? nt.name : t.node}</span>
                 <span className="sp" />
                 <button type="button" className="btn sm" onClick={() => setActive(active === t.id ? null : t.id)}>
                   {active === t.id ? '닫기' : '연결 정보'}

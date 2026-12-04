@@ -7,6 +7,23 @@ import {
   isDefaults, notifyUrl, loadThresholds, saveThresholds,
 } from '@/lib/notifyRules';
 
+// 알림 종류별 선 아이콘(lib/notify.js 의 icon 키). 모르는 키는 점 하나로 표시.
+const ICON_PATHS = {
+  doc: <><path d="M6 3h8l4 4v14H6z" /><path d="M9 12h6M9 16h6" /></>,
+  mail: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></>,
+  session: <><path d="M5 12a7 7 0 0 1 14 0" /><path d="M8.5 12a3.5 3.5 0 0 1 7 0" /><path d="M12 12v.01" /></>,
+  chart: <><path d="M4 20V4" /><path d="M4 20h16" /><path d="m8 15 4-4 3 3 5-6" /></>,
+  ok: <><circle cx="12" cy="12" r="9" /><path d="m8 12 3 3 5-6" /></>,
+};
+function NotifyIcon({ name }) {
+  return (
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      {ICON_PATHS[name] || <circle cx="12" cy="12" r="2" />}
+    </svg>
+  );
+}
+
 const LEVEL = {
   bad:  { tag:'t-bad',  label:'긴급',   dot:'#9f1239' },
   warn: { tag:'t-warn', label:'주의',   dot:'#92400e' },
@@ -138,7 +155,7 @@ export default function Notifications() {
                 <a key={n.id} href={n.href || '#'}
                    onClick={() => setRead(r => ({ ...r, [n.id]: true }))}
                    className="noti-row" style={{ opacity: isRead ? 0.62 : 1 }}>
-                  <span className="noti-ic" style={{ background: L.dot + '1f' }}>{n.icon}</span>
+                  <span className="noti-ic" style={{ background: L.dot + '1f' }}><NotifyIcon name={n.icon} /></span>
                   <div className="noti-body">
                     <div className="noti-top">
                       {!isRead && <span className="noti-unread" style={{ background: L.dot }} />}

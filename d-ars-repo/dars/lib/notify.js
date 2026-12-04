@@ -26,32 +26,32 @@ export function deriveNotifications(data = {}, now = Date.now(), thr = undefined
   // 1) 서류 완료율 저조 (운영 중 · 요청 docMinReq 건 이상 · 완료율 docPct% 미만)
   docs.filter(d => d.in_use).forEach(d => {
     const p = pct(d.done, d.req);
-    if (d.req >= T.docMinReq && p < T.docPct) push('warn', '서류', '📋', `${d.name} 완료율 ${p}%`,
+    if (d.req >= T.docMinReq && p < T.docPct) push('warn', '서류', 'doc', `${d.name} 완료율 ${p}%`,
       `요청 ${d.req}건 대비 완료 ${d.done}건. 안내 문구·발송 흐름 점검이 필요합니다.`, '/docs');
   });
 
   // 2) UMS 발송 실패/대기 집계 (실패 umsFailBad 건 이상 = 긴급 · 대기 umsWait 건 이상 = 정보)
   const fail = ums.filter(x => x.status === '실패').length;
   const wait = ums.filter(x => x.status === '대기').length;
-  if (fail > 0) push(fail >= T.umsFailBad ? 'bad' : 'warn', 'UMS', '✉️', `UMS 발송 실패 ${fail}건`,
+  if (fail > 0) push(fail >= T.umsFailBad ? 'bad' : 'warn', 'UMS', 'mail', `UMS 발송 실패 ${fail}건`,
     `최근 발송 100건 중 실패 ${fail}건. 수신 거부·번호 오류 여부를 확인하세요.`, '/ums');
-  if (wait >= T.umsWait) push('info', 'UMS', '✉️', `UMS 발송 대기 ${wait}건`,
+  if (wait >= T.umsWait) push('info', 'UMS', 'mail', `UMS 발송 대기 ${wait}건`,
     `대기 상태 발송 건이 누적되었습니다. 발송 큐 상태를 확인하세요.`, '/ums');
 
   // 3) 장기 진행 세션(경과 sessionSec 초 이상)
-  sessions.filter(s => s.elapsed >= T.sessionSec).forEach(s => push('warn', '세션', '📡', `장기 진행 세션 ${s.id}`,
+  sessions.filter(s => s.elapsed >= T.sessionSec).forEach(s => push('warn', '세션', 'session', `장기 진행 세션 ${s.id}`,
     `${s.scenario}, 경과 ${fmtDur(s.elapsed)}. 상담사 전환 필요 여부를 확인하세요.`, '/sessions'));
 
   // 4) 이탈률 상승(최근일 이탈/인입 비율 dropPct% 이상)
   const last = daily[daily.length - 1];
   if (last) {
     const dropRate = pct(last.dropped, last.inbound);
-    if (dropRate >= T.dropPct) push('warn', '통계', '📈', `이탈률 ${dropRate}%`,
+    if (dropRate >= T.dropPct) push('warn', '통계', 'chart', `이탈률 ${dropRate}%`,
       `${last.day} 인입 ${fmtNum(last.inbound)}건 중 이탈 ${fmtNum(last.dropped)}건. 시나리오 초반 이탈 지점을 점검하세요.`, '/stats');
   }
 
   // 5) 정상 운영 요약(항상 1건 · 최신 상태 안내)
-  push('ok', '시스템', '✅', '콜봇 연동 정상',
+  push('ok', '시스템', 'ok', '콜봇 연동 정상',
     `보이는 ARS, UMS, 데이터베이스 연결이 정상입니다. 진행 세션 ${sessions.length}건 모니터링 중.`, '/dashboard');
 
   // 심각도 우선 정렬(동률 시 삽입 순서 유지 — Array.sort 안정성)

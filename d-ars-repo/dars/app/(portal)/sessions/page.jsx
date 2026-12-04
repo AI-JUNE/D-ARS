@@ -178,7 +178,7 @@ export default function Sessions() {
             <tbody>{view.map(s => { const nt = NODE_TYPES[s.node]; return (<tr key={s.id}>
               <SelectTd S={S} row={s} label={`세션 ${s.id} 선택`} />
               <td><b>{s.id}</b></td><td>{s.phone}</td><td>{s.scenario}</td>
-              <td><span className="tag t-info">{nt ? nt.ic + ' ' + nt.name : s.node}</span></td>
+              <td><span className="tag t-info">{nt ? nt.name : s.node}</span></td>
               <td><div style={{ display: 'flex', gap: 3, alignItems: 'center' }}>{journey.map((j, i) =>
                 <span key={i} style={{ width: 9, height: 9, borderRadius: '50%', background: i <= s.step ? '#2563eb' : '#e2e8f0' }} />)}</div></td>
               <td title={fmtDur(s.elapsed)} aria-label={'경과 ' + fmtDur(s.elapsed)}>{fmt(s.elapsed)}</td><td><span className={'tag ' + (s.step >= 4 ? 't-ok' : 't-info')}>{s.step >= 4 ? '완료' : '진행'}</span></td>

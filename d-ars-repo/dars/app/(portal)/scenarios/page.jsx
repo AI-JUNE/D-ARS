@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { NODE_TYPES, fmtDay } from '@/lib/ui';
+import NodeIcon from '@/lib/NodeIcon';
 import { fmtNum } from '@/lib/kpi';
 import { downloadCSV, downloadExcel, printPDF } from '@/lib/export';
 import { getJSON, postJSON, putJSON } from '@/lib/fetchJson';
@@ -233,7 +234,7 @@ export default function Scenarios() {
                     <div className="ic" style={{background:'#2563eb',fontSize:12}}>{s.type==='아웃바운드'?'OB':'IB'}</div>
                     <div className="body"><b>{s.name}</b><span>v{s.version}, {(s.nodes||[]).length}노드, {s.updated_by||''}</span>
                       <div style={{display:'flex',gap:3,marginTop:5,flexWrap:'wrap'}}>
-                        {(s.nodes||[]).map(n=>{const t=NODE_TYPES[n.type];return <span key={n.id} title={t?.name} style={{fontSize:13}}>{t?t.ic:'●'}</span>;})}
+                        {(s.nodes||[]).map(n=>{const t=NODE_TYPES[n.type];return <span key={n.id} title={t?.name} style={{display:'inline-flex'}}><NodeIcon type={n.type} size={14} /></span>;})}
                       </div>
                     </div>
                   </div>
@@ -308,9 +309,9 @@ export default function Scenarios() {
                 {!pre.ok && <ul style={{margin:'6px 0 0', paddingLeft:16}}>{pre.issues.map((i)=><li key={i.code+i.text}>{i.text}</li>)}</ul>}
               </div>
             )}
-            {cur.nodes.map((n,i)=>{const t=NODE_TYPES[n.type]||{ic:'●',c:'#999',name:n.type};return (
+            {cur.nodes.map((n,i)=>{const t=NODE_TYPES[n.type]||{c:'#999',name:n.type};return (
               <div className="node" key={n.id}>
-                <div className="ic" style={{background:t.c}}>{t.ic}</div>
+                <div className="ic" style={{background:t.c}}><NodeIcon type={n.type} size={18} /></div>
                 <div className="body"><b>{t.name}</b><span>{n.label}</span></div>
                 <span className="muted" style={{fontSize:11,fontWeight:700}}>#{i+1}</span>
                 {/* 접근 가능한 이름(110회차): ↑·↓·✕ 는 기호뿐이라 스크린리더가 어떤 노드의 무슨 조작인지
@@ -324,7 +325,7 @@ export default function Scenarios() {
           </div>
           <div className="card"><h3 style={{fontSize:13}}>노드 팔레트</h3><div className="d">클릭하여 추가</div>
             <div className="palette">{Object.entries(NODE_TYPES).map(([k,v])=>(
-              <button key={k} type="button" aria-label={`${v.name} 노드 추가`} onClick={()=>addNode(k)}><span style={{color:v.c}} aria-hidden="true">{v.ic}</span> {v.name}</button>))}</div>
+              <button key={k} type="button" aria-label={`${v.name} 노드 추가`} onClick={()=>addNode(k)}><span style={{color:v.c,display:'inline-flex',verticalAlign:'middle',marginRight:4}} aria-hidden="true"><NodeIcon type={k} size={14} /></span>{v.name}</button>))}</div>
             <h3 style={{fontSize:13, marginTop:16}}>버전 이력</h3>
             <div className="d">이 브라우저에 저장한 버전 기준, 최대 20건</div>
             {versions.length===0 ? <div className="d">저장된 버전이 없습니다.</div> : (
