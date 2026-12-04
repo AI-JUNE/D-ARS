@@ -13,7 +13,7 @@
   --line:#DCDFE4;--line2:#EBECF0;
   --ok:var(--gw-success);--warn:var(--gw-warning);--bad:var(--gw-danger);--info:var(--gw-info);
   --sidebar:#ffffff;--sidebar-2:var(--gw-n100);--shadow:var(--gw-shadow-raised);
-  --nav-h:56px;--side-w:238px;
+  --nav-h:56px;--side-w:240px;
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;overflow-x:hidden;-webkit-text-size-adjust:100%}
@@ -44,7 +44,7 @@ button{font-family:inherit}
 .nav.on .cnt{background:#fff;color:var(--brand-d);border-color:rgba(37,99,235,.2)}
 
 /* top bars */
-.top{height:60px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 22px;position:sticky;top:0;z-index:30}
+.top{height:48px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 22px;position:sticky;top:0;z-index:30}
 .top h1{font-size:17px;margin:0;font-weight:800;letter-spacing:-.022em}
 .top .crumb{font-size:12px;color:var(--muted)}
 .hamb,.m-top{display:none}
