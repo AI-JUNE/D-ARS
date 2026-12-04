@@ -9,6 +9,7 @@ import { getJSON, fetchOnce } from '@/lib/fetchJson';
 import { aggUrl } from '@/lib/aggregate';
 import { readSessionAgg } from '@/lib/sessionsAgg';
 import { activeSessions } from '@/lib/kpi';
+import { breadcrumbItems } from '@/lib/breadcrumb';
 import { notifyUrl, loadThresholds, CHANGE_EVENT } from '@/lib/notifyRules';
 
 // 메뉴 아이콘: 이모지 대신 선 아이콘(SVG, currentColor). 장식이라 aria-hidden, 이름은 옆 글자가 낸다.
@@ -62,6 +63,14 @@ export default function PortalLayout({ children }) {
   const [me, setMe] = useState(null);
   const prevOverlay = useRef(null); // 메뉴·드로어 닫힘 시 포커스 복귀용(WCAG 2.4.3)
   const meta = TITLES[path] || ['D-ARS',''];
+  const crumbItems = breadcrumbItems(path, TITLES[path] ? meta[0] : '');
+  const crumb = (
+    <nav aria-label="이동 경로">
+      <ol className="crumb">
+        {crumbItems.map((t, i) => <li key={t + i} aria-current={i === crumbItems.length - 1 && crumbItems.length > 1 ? 'page' : undefined}>{t}</li>)}
+      </ol>
+    </nav>
+  );
 
   useEffect(() => { setOpen(false); setMenu(false); }, [path]);
   // Esc 로 사용자 메뉴·모바일 드로어 닫기(키보드 사용자 — 기존엔 스크림 클릭으로만 닫혀 키보드로는 못 닫았다)
@@ -181,7 +190,7 @@ export default function PortalLayout({ children }) {
         <a href="#main" className="skip-link">본문 바로가기</a>
         {/* desktop top */}
         <div className="top">
-          <div><h1>{meta[0]}</h1><div className="crumb">{meta[1]}</div></div>
+          <div><h1>{meta[0]}</h1>{crumb}</div>
           <div className="sp" />
           <button type="button" className="cmdk-btn" onClick={openCmdk} aria-label="빠른 이동 (Ctrl+K)" title="빠른 이동 (Ctrl+K)"><Ic n="search" size={16} /><span className="cmdk-btn-t">빠른 이동</span><kbd>Ctrl K</kbd></button>
           <button type="button" className="btn sm" onClick={() => setBig(v => !v)} aria-pressed={big}>가 {big ? '작게' : '큰글씨'}</button>
@@ -195,7 +204,7 @@ export default function PortalLayout({ children }) {
         {/* mobile top */}
         <div className="m-top">
           <button type="button" className="hamb" onClick={() => setOpen(true)} aria-label="메뉴 열기" aria-expanded={open}><Ic n="menu" /></button>
-          <div><h1>{meta[0]}</h1><div className="crumb">{meta[1]}</div></div>
+          <div><h1>{meta[0]}</h1>{crumb}</div>
           <div className="sp" />
           <button type="button" className="bell" onClick={openCmdk} aria-label="빠른 이동"><Ic n="search" /></button>
           <Link href="/notifications" className="bell" aria-label="알림 센터"><Ic n="bell" />{noti>0 && <span className="bell-badge">{noti>9?'9+':noti}</span>}</Link>
