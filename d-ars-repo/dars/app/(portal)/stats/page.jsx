@@ -10,6 +10,7 @@ import { servicesCsv, servicesCsvName } from '@/lib/statsCsv';
 import { readNodes, topDropNodes, nodesTotal } from '@/lib/nodeStats';
 import { RANGE_PRESETS, statsUrl, rangeLabel, readRange } from '@/lib/statsRange';
 import { useRangeParam } from '@/lib/useRangeParam';
+import { UNIT_PRESETS, DEFAULT_UNIT, groupDaily, unitSuffix } from '@/lib/statsGroup';
 
 const BAR_SERIES = [
   { key: 'multimodal', label: '멀티모달', color: '#2563eb' },
@@ -24,6 +25,7 @@ const BAR_SERIES = [
 export default function Stats() {
   const [s, setS] = useState(null);
   const [range, setRange] = useRangeParam(); // URL 쿼리(?range=)에 보존 — 새로고침·공유·뒤로가기 유지(2026-07-14)
+  const [unit, setUnit] = useState(DEFAULT_UNIT);
   const [err, setErr] = useState(null); // 통계 로드 실패 안내(배너 + 다시 시도)
 
   // 에러처리 하드닝: 실패 시 차트가 영구 스켈레톤으로 남지 않도록 원인을 안내한다.
@@ -35,8 +37,10 @@ export default function Stats() {
   useEffect(() => { load(); }, [load]);
 
   const daily = s?.daily || [];
+  const grouped = groupDaily(daily, unit); // 집계 단위(일, 주, 월)는 차트에만 적용, 상단 요약 숫자는 일별 기준
   const col = (k) => daily.map(d => Number(d[k]) || 0);
-  const labels = daily.map(d => fmtMD(d.day));
+  const gcol = (k) => grouped.map(d => Number(d[k]) || 0);
+  const labels = grouped.map(d => fmtMD(d.day));
   // 서비스별 집계는 이제 서버 실측(멀티모달·UMS group by service). 응답이 어긋나도 화면이 깨지지 않도록 정규화.
   const services = readServices(s?.services);
   const svcSum = servicesTotal(services);
@@ -59,12 +63,18 @@ export default function Stats() {
   const kIn = K('inbound'), kMm = K('multimodal'), kDone = K('completed'), kDrop = K('dropped');
   const srv = readRange(s?.range);                        // 서버가 실제로 적용한 구간
   const period = rangeLabel(srv, daily.length) || (daily.length ? `전체 ${daily.length}일 합계` : '');
-  const days = daily.length ? `${daily.length}일` : '기간';
+  const days = grouped.length ? `${grouped.length}${unitSuffix(unit)}` : '기간';
 
   return (
     <>
       <div className="sectionhead"><h2>이용 통계</h2><span className="d">{period ? `조회 기간 ${period}, 멀티모달과 보이는 ARS 이용 현황` : '멀티모달과 보이는 ARS 이용 현황'}</span>
         <span className="sp" />
+        <div className="seg" role="group" aria-label="집계 단위">
+          {UNIT_PRESETS.map(u => (
+            <button type="button" key={u.key} className={unit === u.key ? 'on' : ''} aria-pressed={unit === u.key}
+              onClick={() => setUnit(u.key)}>{u.label}</button>
+          ))}
+        </div>
         <div className="seg" role="group" aria-label="조회 기간">
           {RANGE_PRESETS.map(r => (
             <button type="button" key={r.key} className={range === r.key ? 'on' : ''} aria-pressed={range === r.key}
@@ -86,12 +96,12 @@ export default function Stats() {
 
       <div className="grid g2" style={{ marginTop: 16 }}>
         <div className="card reveal" style={{ animationDelay: '.1s' }}>
-          <h3>일별 멀티모달 전환</h3><div className="d">{days} 기준, 단위 건</div>
-          {daily.length > 0 ? <AreaChart data={col('multimodal')} labels={labels} unit="건" color="#2563eb" /> : <div className="skl" style={{ height: 176 }} />}
+          <h3>{UNIT_PRESETS.find(u => u.key === unit)?.label} 멀티모달 전환</h3><div className="d">{days} 기준, 단위 건</div>
+          {grouped.length > 0 ? <AreaChart data={gcol('multimodal')} labels={labels} unit="건" color="#2563eb" /> : <div className="skl" style={{ height: 176 }} />}
         </div>
         <div className="card reveal" style={{ animationDelay: '.16s' }}>
-          <h3>일별 전환, 완료, 이탈</h3><div className="d">{days}</div>
-          {daily.length > 0 ? <GroupedBars data={daily} series={BAR_SERIES} height={188} /> : <div className="skl" style={{ height: 188 }} />}
+          <h3>{UNIT_PRESETS.find(u => u.key === unit)?.label} 전환, 완료, 이탈</h3><div className="d">{days}</div>
+          {grouped.length > 0 ? <GroupedBars data={grouped} series={BAR_SERIES} height={188} /> : <div className="skl" style={{ height: 188 }} />}
         </div>
       </div>
 
