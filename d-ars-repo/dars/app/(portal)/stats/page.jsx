@@ -6,6 +6,7 @@ import { getJSON } from '@/lib/fetchJson';
 import ErrorBanner from '@/lib/ErrorBanner';
 import { sumBy, fmtNum, lastDelta } from '@/lib/kpi';
 import { readServices, servicesTotal } from '@/lib/services';
+import { servicesCsv, servicesCsvName } from '@/lib/statsCsv';
 import { readNodes, topDropNodes, nodesTotal } from '@/lib/nodeStats';
 import { RANGE_PRESETS, statsUrl, rangeLabel, readRange } from '@/lib/statsRange';
 import { useRangeParam } from '@/lib/useRangeParam';
@@ -40,6 +41,15 @@ export default function Stats() {
   const services = readServices(s?.services);
   const svcSum = servicesTotal(services);
 
+  const downloadReport = () => {
+    const blob = new Blob([servicesCsv(services)], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = servicesCsvName(range);
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+  };
+
   const nodes = readNodes(s?.nodes);
   const topDrop = topDropNodes(nodes);
   const nodeSum = nodesTotal(nodes);
@@ -61,6 +71,8 @@ export default function Stats() {
               onClick={() => setRange(r.key)}>{r.label}</button>
           ))}
         </div>
+        <button type="button" className="btn" disabled={services.length === 0} onClick={downloadReport}
+          title={services.length === 0 ? '조회 기간에 내려받을 서비스 이력이 없습니다' : undefined}>리포트 다운로드</button>
       </div>
 
       <ErrorBanner message={err} onRetry={load} />
