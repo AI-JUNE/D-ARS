@@ -5,7 +5,7 @@ import { AreaChart, GroupedBars, ProgressRow, KpiCard } from '@/lib/charts';
 import { getJSON } from '@/lib/fetchJson';
 import ErrorBanner from '@/lib/ErrorBanner';
 import { sumBy, fmtNum, lastDelta } from '@/lib/kpi';
-import { readServices } from '@/lib/services';
+import { readServices, servicesTotal } from '@/lib/services';
 import { readNodes, topDropNodes, nodesTotal } from '@/lib/nodeStats';
 import { RANGE_PRESETS, statsUrl, rangeLabel, readRange } from '@/lib/statsRange';
 import { useRangeParam } from '@/lib/useRangeParam';
@@ -38,6 +38,7 @@ export default function Stats() {
   const labels = daily.map(d => fmtMD(d.day));
   // 서비스별 집계는 이제 서버 실측(멀티모달·UMS group by service). 응답이 어긋나도 화면이 깨지지 않도록 정규화.
   const services = readServices(s?.services);
+  const svcSum = servicesTotal(services);
 
   const nodes = readNodes(s?.nodes);
   const topDrop = topDropNodes(nodes);
@@ -92,10 +93,15 @@ export default function Stats() {
 
       <div className="card reveal" style={{ marginTop: 16, animationDelay: '.18s' }}>
         <h3>서비스별 상세</h3>
-        <table className="tbl" aria-label="서비스별 상세 통계"><thead><tr><th scope="col">서비스</th><th scope="col">발송</th><th scope="col">화면 전환</th><th scope="col">문자 발송</th><th scope="col">이탈</th><th scope="col">완료</th><th scope="col">완료율</th></tr></thead>
+        {services.length === 0 ? <div className="muted" style={{ padding: '12px 0' }}>조회 기간에 기록된 서비스 이력이 없습니다.</div> : (
+        <table className="tbl" aria-label="서비스별 상세 통계"><thead><tr><th scope="col">서비스</th><th scope="col" style={{ textAlign: 'right' }}>발송</th><th scope="col" style={{ textAlign: 'right' }}>화면 전환</th><th scope="col" style={{ textAlign: 'right' }}>문자 발송</th><th scope="col" style={{ textAlign: 'right' }}>이탈</th><th scope="col" style={{ textAlign: 'right' }}>완료</th><th scope="col">완료율</th></tr></thead>
           <tbody>{services.map(r => { const p = pct(r.done, r.sent); return (<tr key={r.name}>
-            <td><b>{r.name}</b></td><td>{r.sent}</td><td>{r.launch}</td><td>{r.sms}</td><td>{r.drop}</td><td><b>{r.done}</b></td>
-            <td style={{ minWidth: 120 }}><div style={{ display: 'flex', alignItems: 'center', gap: 8 }}><div className="bar2" style={{ flex: 1 }}><i style={{ width: p + '%', background: 'linear-gradient(90deg,#2563eb,#2563ebcc)' }} /></div><span className="muted" style={{ fontSize: 11, fontWeight: 700 }}>{p}%</span></div></td></tr>); })}</tbody></table>
+            <td><b>{r.name}</b></td><td style={{ textAlign: 'right' }}>{r.sent}</td><td style={{ textAlign: 'right' }}>{r.launch}</td><td style={{ textAlign: 'right' }}>{r.sms}</td><td style={{ textAlign: 'right' }}>{r.drop}</td><td style={{ textAlign: 'right' }}><b>{r.done}</b></td>
+            <td style={{ minWidth: 120 }}><div style={{ display: 'flex', alignItems: 'center', gap: 8 }}><div className="bar2" style={{ flex: 1 }}><i style={{ width: p + '%', background: 'linear-gradient(90deg,#2563eb,#2563ebcc)' }} /></div><span className="muted" style={{ fontSize: 11, fontWeight: 700 }}>{p}%</span></div></td></tr>); })}</tbody>
+          <tfoot>
+            <tr><th scope="row">합계</th><td style={{ textAlign: 'right' }}><b>{svcSum.sent}</b></td><td style={{ textAlign: 'right' }}><b>{svcSum.launch}</b></td><td style={{ textAlign: 'right' }}><b>{svcSum.sms}</b></td><td style={{ textAlign: 'right' }}><b>{svcSum.drop}</b></td><td style={{ textAlign: 'right' }}><b>{svcSum.done}</b></td><td><b>{pct(svcSum.done, svcSum.sent)}%</b></td></tr>
+          </tfoot></table>
+        )}
       </div>
 
       <div className="card reveal" style={{ marginTop: 16, animationDelay: '.24s' }}>
