@@ -24,13 +24,18 @@ export default function Error({ error, reset }) {
         background:'var(--panel)',border:'1px solid var(--line)',borderRadius:16,
         padding:'40px 26px',boxShadow:'var(--shadow)'}}>
         <div aria-hidden style={{width:64,height:64,margin:'0 auto 18px',borderRadius:'50%',
-          display:'grid',placeItems:'center',fontSize:30,
-          background:'var(--brand-xl)',color:'var(--bad,#9f1239)'}}>⚠️</div>
+          display:'grid',placeItems:'center',
+          background:'var(--brand-xl)',color:'var(--bad,#9f1239)'}}>
+          <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" focusable="false">
+            <path d="M12 3 2.5 20h19L12 3Z" /><path d="M12 10v4.5" /><path d="M12 17.5v.01" />
+          </svg>
+        </div>
         <h1 style={{margin:'0 0 8px',fontSize:'clamp(17px,5vw,20px)',wordBreak:'keep-all'}}>
-          일시적인 오류가 발생했어요
+          일시적인 오류가 발생했습니다
         </h1>
         <p style={{margin:'0 0 22px',fontSize:14,color:'var(--muted)',lineHeight:1.55,wordBreak:'keep-all'}}>
-          잠시 후 다시 시도해 주세요. 문제가 계속되면 관리자에게 문의해 주세요.
+          잠시 후 다시 시도하십시오. 문제가 계속되면 관리자에게 문의하십시오.
         </p>
         <div style={{display:'flex',gap:10,justifyContent:'center',flexWrap:'wrap'}}>
           <button type="button" onClick={() => reset()} style={{background:'var(--brand)',color:'#fff',
