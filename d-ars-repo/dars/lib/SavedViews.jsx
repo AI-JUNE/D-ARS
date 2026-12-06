@@ -25,6 +25,15 @@ import {
 } from '@/lib/viewsIO';
 import useQueryString from '@/lib/useQueryString';
 
+// 단추 안 선 아이콘(장식용, currentColor)
+const Ico = ({ d, gap }) => (
+  <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+    style={{ flex: '0 0 auto', verticalAlign: 'middle', marginRight: gap ? 4 : 0 }}>
+    <path d={d} />
+  </svg>
+);
+
 const readStore = (key) => {
   try { return parseViews(window.localStorage.getItem(key)); } catch { return []; } // 사생활 보호 모드 등 → 조용히 비활성
 };
@@ -166,7 +175,7 @@ export default function SavedViews({ screen, label = '저장된 뷰', clearable 
               onClick={() => del(v)}
               style={{ border: 0, background: 'transparent', borderRadius: 0, padding: '0 8px 0 0', color: '#94a3b8', flex: '0 0 auto' }}
             >
-              ×
+              <Ico d="M6 6l12 12M18 6L6 18" />
             </button>
           </span>
         );
@@ -200,7 +209,7 @@ export default function SavedViews({ screen, label = '저장된 뷰', clearable 
           onClick={() => setNaming(true)}
           style={{ flex: '0 0 auto' }}
         >
-          ＋ 현재 조건 저장
+          <Ico d="M12 5v14M5 12h14" gap />현재 조건 저장
         </button>
       )}
 
@@ -217,7 +226,7 @@ export default function SavedViews({ screen, label = '저장된 뷰', clearable 
             onClick={doExport}
             style={{ flex: '0 0 auto' }}
           >
-            ⬇ 내보내기
+            <Ico d="M12 4v11M7 11l5 5 5-5M5 20h14" gap />내보내기
           </button>
           <button
             type="button"
@@ -226,7 +235,7 @@ export default function SavedViews({ screen, label = '저장된 뷰', clearable 
             onClick={() => fileRef.current?.click()}
             style={{ flex: '0 0 auto' }}
           >
-            ⬆ 가져오기
+            <Ico d="M12 16V5M7 9l5-5 5 5M5 20h14" gap />가져오기
           </button>
           <input
             ref={fileRef}
