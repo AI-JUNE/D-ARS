@@ -67,7 +67,8 @@ export default function PricingPage() {
               <ul style={{ listStyle:'none', padding:0, margin:'16px 0 20px', flex:1 }}>
                 {p.feats.map((f, i) => (
                   <li key={i} style={{ display:'flex', gap:8, alignItems:'flex-start', fontSize:13.5, color:'#475569', lineHeight:1.5, marginBottom:9 }}>
-                    <span style={{ color:TR, fontWeight:800, flex:'0 0 auto' }}>✓</span>{f}
+                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={TR} strokeWidth="2.5"
+                      strokeLinecap="round" strokeLinejoin="round" style={{ flex:'0 0 auto', marginTop:2 }}><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>{f}
                   </li>
                 ))}
               </ul>

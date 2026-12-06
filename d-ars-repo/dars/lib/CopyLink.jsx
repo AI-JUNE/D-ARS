@@ -1,5 +1,5 @@
 'use client';
-// lib/CopyLink.jsx — **🔗 링크 복사**(현재 조회 조건의 공유 링크를 클립보드에 복사)
+// lib/CopyLink.jsx — **링크 복사**(현재 조회 조건의 공유 링크를 클립보드에 복사)
 //
 //   <CopyLink />   ← 목록 화면 툴바(저장된 뷰 줄)에 자동 배치된다(SavedViews 가 품는다)
 //
@@ -9,7 +9,7 @@
 // 복사 실패(권한 거부·비보안 컨텍스트) 시에는 링크를 **prompt 로 띄워** 직접 복사할 수 있게 한다
 //   → 어떤 환경에서도 "복사할 수 없다"로 끝나지 않는다.
 //
-// 상태 표기: 복사 성공 시 1.6초간 '✓ 복사됨'(aria-live 로 스크린리더에도 알림).
+// 상태 표기: 복사 성공 시 1.6초간 '복사됨'(선 아이콘, aria-live 로 스크린리더에도 알림).
 // SSR 안전: 렌더에 location 을 읽지 않는다(클릭 시점에만 읽는다) → 하이드레이션 불일치 없음.
 // 모바일: flex-wrap 으로 줄바꿈 → 320px 무붕괴·무오버랩. 인쇄 시 숨김.
 
@@ -47,7 +47,13 @@ export default function CopyLink({ label = '링크 복사', style }) {
       onClick={copy}
       style={{ flex: '0 0 auto', ...style }}
     >
-      <span aria-live="polite">{done ? '✓ 복사됨' : `🔗 ${label}`}</span>
+      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flex: '0 0 auto', verticalAlign: 'middle', marginRight: 4 }}>
+        {done
+          ? <path d="M5 12.5l4.5 4.5L19 7.5" />
+          : <><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" /><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></>}
+      </svg>
+      <span aria-live="polite">{done ? '복사됨' : label}</span>
     </button>
   );
 }
