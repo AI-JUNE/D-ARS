@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { pct, fmt, fmtDur, stepLabel, fmtMD } from '@/lib/ui';
 import Counter from '@/lib/Counter';
+import DirIcon from '@/lib/DirIcon';
 import { AreaChart, GroupedBars, ProgressRow, Donut } from '@/lib/charts';
 import { getJSON, asArray } from '@/lib/fetchJson';
 import ErrorBanner from '@/lib/ErrorBanner';
@@ -20,7 +21,7 @@ function Kpi2({ icon, n, l, delta, deltaDir = 'up', spark, color = '#2563eb', de
         <div className="n"><Counter value={n} /></div>
       </div>
       <div className="l">{l}</div>
-      {delta && <div className={'delta ' + deltaDir}>{deltaDir === 'down' ? '▼' : '▲'} {delta}</div>}
+      {delta && <div className={'delta ' + deltaDir}><DirIcon dir={deltaDir === 'down' ? 'down' : 'up'} /><span className="sr-only">{deltaDir === 'down' ? '감소 ' : '증가 '}</span> {delta}</div>}
       {spark && spark.length > 1 && <div className="sp"><AreaChart data={spark} color={color} height={44} mini /></div>}
     </div>
   );

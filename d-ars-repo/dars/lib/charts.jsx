@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState, useId } from 'react';
 import Counter from '@/lib/Counter';
+import DirIcon from '@/lib/DirIcon';
 import { fmtMD, finiteNums, meterLabel, trendLabel, barsLabel } from '@/lib/ui';
 import { fmtNum } from '@/lib/kpi';   // 툴팁 수치 ko-KR 고정·비유한값(문자열/undefined/NaN) 0 방어 — 앱 전역 숫자 표기 통일(fmtNum)
 
@@ -182,7 +183,7 @@ export function KpiCard({ icon, n, l, delta, deltaDir = 'up', spark, color = '#2
         <div className="n"><Counter value={n} /></div>
       </div>
       <div className="l">{l}</div>
-      {delta && <div className={'delta ' + deltaDir}>{deltaDir === 'down' ? '▼' : '▲'} {delta}</div>}
+      {delta && <div className={'delta ' + deltaDir}><DirIcon dir={deltaDir === 'down' ? 'down' : 'up'} /><span className="sr-only">{deltaDir === 'down' ? '감소 ' : '증가 '}</span> {delta}</div>}
       {spark && spark.length > 1 && <div className="sp"><AreaChart data={spark} color={color} height={44} mini /></div>}
     </div>
   );

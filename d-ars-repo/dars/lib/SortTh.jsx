@@ -12,6 +12,7 @@
 // 사용 예)  <SortTh sort={sort} onSort={setSort} k="biz">업무</SortTh>
 
 import { nextSort, sortArrow, ariaSort } from '@/lib/ui';
+import DirIcon from '@/lib/DirIcon';
 
 export default function SortTh({ sort, onSort, k, children, style }) {
   const activate = () => onSort((s) => nextSort(s, k));
@@ -32,7 +33,7 @@ export default function SortTh({ sort, onSort, k, children, style }) {
       onClick={activate}
       onKeyDown={onKeyDown}
     >
-      {children}{sortArrow(sort, k)}
+      {children}{sortArrow(sort, k) && <> <DirIcon dir={sort.dir === 'asc' ? 'up' : 'down'} /></>}
     </th>
   );
 }
