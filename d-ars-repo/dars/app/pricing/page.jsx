@@ -12,6 +12,15 @@ const PAGE='#f8fafc', CARD='#ffffff', LINE='#e2e8f0', BADGE='#eef4ff';
 
 const wrap = { maxWidth:1120, margin:'0 auto', padding:'0 20px' };
 
+// 방향 표시용 선 아이콘(→, ← 문자 대체). 장식이므로 aria-hidden.
+function Arrow({ back = false }) {
+  return (
+    <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" style={{ verticalAlign: 'middle', margin: back ? '0 4px 0 0' : '0 0 0 4px' }}>
+      <path d={back ? 'M10 6H2M5 3L2 6l3 3' : 'M2 6h8M7 3l3 3-3 3'} />
+    </svg>
+  );
+}
+
 function CTA({ plan }) {
   const style = {
     display:'inline-block', width:'100%', textAlign:'center', boxSizing:'border-box',
@@ -20,16 +29,16 @@ function CTA({ plan }) {
     background: plan.highlight ? TR : BADGE,
   };
   if (plan.href === 'contact') {
-    return <a href={contactHref(LEGAL_META.contactEmail, plan.name)} style={style}>{plan.cta} →</a>;
+    return <a href={contactHref(LEGAL_META.contactEmail, plan.name)} style={style}>{plan.cta}<Arrow /></a>;
   }
-  return <Link href={plan.href} style={style}>{plan.cta} →</Link>;
+  return <Link href={plan.href} style={style}>{plan.cta}<Arrow /></Link>;
 }
 
 export default function PricingPage() {
   return (
     <main style={{ minHeight:'100vh', background:PAGE, color:INK }}>
       <div style={{ ...wrap, padding:'clamp(28px,5vw,56px) 20px' }}>
-        <Link href="/" style={{ color:TR, fontWeight:700, fontSize:13.5, textDecoration:'none' }}>← D-ARS 홈</Link>
+        <Link href="/" style={{ color:TR, fontWeight:700, fontSize:13.5, textDecoration:'none' }}><Arrow back />D-ARS 홈</Link>
         <div style={{ textAlign:'center', marginTop:14 }}>
           <div style={{ color:TR, fontWeight:800, fontSize:13, letterSpacing:1 }}>PRICING</div>
           <h1 style={{ fontSize:'clamp(24px,5.5vw,36px)', margin:'8px 0 6px', color:INK }}>규모에 맞는 요금제</h1>
