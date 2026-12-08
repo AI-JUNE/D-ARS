@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { trapTabKey } from '@/lib/focusTrap';
+import DirIcon from '@/lib/DirIcon';
 
 /* 전역 커맨드 팔레트 (prism-pms 빠른 이동 UX 반영)
    - Cmd/Ctrl+K 또는 상단 검색 버튼으로 열기 · 초성/영문 키워드 검색
@@ -126,13 +127,13 @@ export default function CommandPalette() {
               onClick={() => go(href)}
             >
               <span className="cmdk-t"><b>{label}</b><span>{crumb}</span></span>
-              <span className="cmdk-go" aria-hidden>↵</span>
+              <span className="cmdk-go" aria-hidden>Enter</span>
             </button>
           ))}
         </div>
         <div className="cmdk-foot">
-          <span><kbd>↑</kbd><kbd>↓</kbd> 이동</span>
-          <span><kbd>↵</kbd> 열기</span>
+          <span><kbd><DirIcon dir="up" /></kbd><kbd><DirIcon dir="down" /></kbd> 이동</span>
+          <span><kbd>Enter</kbd> 열기</span>
           <span><kbd>Esc</kbd> 닫기</span>
           <span className="sp" />
           <span className="muted">빠른 이동 <kbd>Ctrl</kbd>+<kbd>K</kbd></span>
