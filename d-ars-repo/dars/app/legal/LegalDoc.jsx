@@ -3,20 +3,32 @@ import { LEGAL_META } from '@/lib/legalContent';
 
 const TR='#2563eb', INK='#0f172a', MUT='#64748b', PAGE='#f8fafc', CARD='#ffffff', LINE='#e2e8f0', BADGE='#eef4ff';
 
+// 되돌아가기 방향 표시용 선 아이콘(← 문자 대체). 장식이므로 aria-hidden.
+function BackArrow() {
+  return (
+    <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" style={{ verticalAlign:'middle', marginRight:4 }}>
+      <path d="M10 6H2M5 3L2 6l3 3" />
+    </svg>
+  );
+}
+
 // 약관/방침 공용 렌더러 (서버 컴포넌트, 정적).
 export default function LegalDoc({ title, sections }) {
   const draft = LEGAL_META.status !== 'published';
   return (
     <main style={{ minHeight:'100vh', background:PAGE, color:INK }}>
       <div style={{ maxWidth:820, margin:'0 auto', padding:'clamp(28px,5vw,56px) 20px' }}>
-        <Link href="/" style={{ color:TR, fontWeight:700, fontSize:13.5, textDecoration:'none' }}>← D-ARS 홈</Link>
+        <Link href="/" style={{ color:TR, fontWeight:700, fontSize:13.5, textDecoration:'none' }}><BackArrow />D-ARS 홈</Link>
         <h1 style={{ fontSize:'clamp(24px,5vw,34px)', margin:'14px 0 6px', color:INK }}>{title}</h1>
         <p style={{ color:MUT, fontSize:13.5, margin:'0 0 4px' }}>
           {LEGAL_META.service} · 운영 {LEGAL_META.operator} · 시행일 {LEGAL_META.effectiveDate}
         </p>
         {draft && (
           <div style={{ background:BADGE, color:'#1d4ed8', border:'1px solid '+LINE, borderRadius:12, padding:'12px 14px', fontSize:13, lineHeight:1.6, margin:'12px 0 8px' }}>
-            ⚠️ 본 문서는 <b>법무 검토 전 초안</b>입니다. 정식 게시 전 회사 정보·연락처·보관기간·수집항목을 확정하고 검토를 받아야 합니다. <b>[승인 필요]</b>
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" style={{ verticalAlign:'middle', marginRight:6 }}>
+              <path d="M7 2L1.5 12h11L7 2zM7 6v3M7 10.5v.01" />
+            </svg>
+            본 문서는 <b>법무 검토 전 초안</b>입니다. 회사 정보, 연락처, 보관 기간, 수집 항목을 확정하고 법무 검토를 마친 뒤 게시합니다.
           </div>
         )}
         <div style={{ marginTop:18 }}>
