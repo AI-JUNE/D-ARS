@@ -206,7 +206,7 @@ export default function Scenarios() {
         <button type="button" className="btn sm" disabled={X.busy} onClick={exportCsv}>CSV 다운로드</button>
         <button type="button" className="btn sm" disabled={X.busy} onClick={exportXlsx}>Excel 다운로드</button>
         <button type="button" className="btn sm" disabled={X.busy} onClick={exportPdf}>PDF 다운로드</button>
-        <button type="button" className="btn primary sm" onClick={create}>+ 시나리오</button>
+        <button type="button" className="btn primary sm" onClick={create}>시나리오 추가</button>
       </div>
 
       <ErrorBanner message={saveErr || X.error || L.error} onRetry={reload} />
@@ -301,7 +301,7 @@ export default function Scenarios() {
               <span className="d" style={{margin:0}}>{cur.type}, v{cur.version}, {cur.updated_by||''}</span>
               <span className="sp" />
               <button type="button" className="btn sm" onClick={validate}>배포 전 점검</button>
-              <button type="button" className="btn primary sm" onClick={save}>버전 저장</button>
+              <button type="button" className="btn sm" onClick={save}>버전 저장</button>
             </div>
             {pre && (
               <div role="status" className="d" style={{margin:'0 0 10px', wordBreak:'break-word'}}>
