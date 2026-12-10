@@ -24,7 +24,7 @@ const EVENT_META = {
 };
 
 function fmtTs(ts) {
-  if (!ts) return '—';
+  if (!ts) return '-';
   const d = new Date(ts);
   if (Number.isNaN(d.getTime())) return String(ts);
   const p = (n) => String(n).padStart(2, '0');
@@ -36,7 +36,7 @@ function fmtDetail(detail) {
   if (!detail || typeof detail !== 'object') return '';
   const order = ['path', 'method', 'reason', 'need'];
   const keys = [...order.filter((k) => detail[k] != null), ...Object.keys(detail).filter((k) => !order.includes(k))];
-  return keys.map((k) => `${k}=${detail[k]}`).join(' · ');
+  return keys.map((k) => `${k}=${detail[k]}`).join(', ');
 }
 
 export default function AdminAudit() {
@@ -103,7 +103,7 @@ export default function AdminAudit() {
       <div className="card" style={{ marginBottom: 14 }}>
         <h3>접근 감사 로그</h3>
         <p className="d">
-          인증·가드 거부 이벤트 열람(관리자 전용). 계정·IP는 <b>기록 시점에 마스킹된 값만</b> 저장·표시됩니다 — 원문 개인정보는 어디에도 없습니다.
+          인증과 접근 거부 이벤트를 조회합니다. 관리자 전용 화면입니다. 계정과 IP는 <b>기록 시점에 마스킹된 값만</b> 저장하고 표시하며, 원문 개인정보는 저장하지 않습니다.
         </p>
         <div className="seg" role="group" aria-label="이벤트 필터">
           {filters.map(([key, label]) => (
@@ -117,11 +117,11 @@ export default function AdminAudit() {
 
       {!persisted && !loading && (
         <div className="card" style={{ marginBottom: 14 }}>
-          <h3>ℹ️ 콘솔 로그 모드</h3>
+          <h3>콘솔 로그 모드</h3>
           <p className="d" style={{ margin: 0 }}>
             감사 이벤트 DB 영속화(<code>AUDIT_DB=1</code>)가 꺼져 있어 여기 표시할 데이터가 없습니다.
             현재도 이벤트는 서버 함수 로그에 <code>[AUDIT]</code> JSON 한 줄로 남고 있습니다(Vercel 로그에서 확인).
-            영속화 켜기(운영 DB에 <code>db/audit.sql</code> 적용 + 환경변수)는 <b>[승인 필요]</b> — docs/STAGING_OPERATIONS.md 참조.
+            DB 저장을 켜려면 운영 DB에 <code>db/audit.sql</code>을 적용하고 환경변수를 설정해야 합니다. 운영 책임자의 승인 후 진행합니다.
           </p>
         </div>
       )}
@@ -140,17 +140,17 @@ export default function AdminAudit() {
               {loading ? (
                 <tr><td colSpan={6} className="muted">불러오는 중…</td></tr>
               ) : events.length === 0 ? (
-                <tr><td colSpan={6} className="muted">{persisted ? '기록된 이벤트가 없습니다.' : '영속화 OFF — 표시할 데이터가 없습니다.'}</td></tr>
+                <tr><td colSpan={6} className="muted">{persisted ? '기록된 이벤트가 없습니다.' : 'DB 저장이 꺼져 있어 표시할 데이터가 없습니다.'}</td></tr>
               ) : events.map((e) => {
-                const m = EVENT_META[e.event] || { label: e.event || '—', tag: 't-mut' };
+                const m = EVENT_META[e.event] || { label: e.event || '-', tag: 't-mut' };
                 return (
                   <tr key={e.id}>
                     <td style={{ whiteSpace: 'nowrap' }}>{fmtTs(e.ts)}</td>
                     <td><span className={`tag ${m.tag}`}>{m.label}</span></td>
-                    <td>{e.actor || '—'}</td>
-                    <td>{e.role || '—'}</td>
-                    <td>{e.ip || '—'}</td>
-                    <td className="muted" style={{ fontSize: 12 }}>{fmtDetail(e.detail) || '—'}</td>
+                    <td>{e.actor || '-'}</td>
+                    <td>{e.role || '-'}</td>
+                    <td>{e.ip || '-'}</td>
+                    <td className="muted" style={{ fontSize: 12 }}>{fmtDetail(e.detail) || '-'}</td>
                   </tr>
                 );
               })}
