@@ -78,6 +78,8 @@ a{color:inherit;text-decoration:none}
 section{padding:88px 0}
 .center{text-align:center}
 .grid{display:grid;gap:22px}
+/* 한국어 본문은 어절 단위로 줄을 바꾼다 — 기본값(break-all)은 「다.」 한 글자를 다음 줄에 홀로 남긴다. */
+.h2,.sub,.chatb,.card h3,.card p,.pstep h4,.pstep p,details summary,details p,.cta p,footer p{word-break:keep-all;overflow-wrap:break-word}
 
 /* NAV */
 header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
@@ -275,11 +277,11 @@ footer a:hover{color:#fff}
 <!-- HERO -->
 <div class="hero"><div class="wrap"><div class="hero-in">
   <div>
-    <div class="hero-badge">콘택트센터용 보이는 ARS</div>
-    <h1>전화로 길게 설명하던 안내를<br><span class="accent">고객 휴대폰 화면으로</span></h1>
-    <p>통화 중인 고객에게 문자로 링크를 보내면 메뉴와 입력 화면이 휴대폰에 열립니다. 말로 불러 주던 계좌와 인증번호를 화면에서 입력하게 하고, 화면이 끊기면 음성 안내로 이어 갑니다.</p>
-    <div class="hero-cta"><a class="btn btn-primary" href="/visual">체험 화면 보기</a><a class="btn btn-outline" href="#lp-solution">서비스 소개</a></div>
-    <p class="hero-note">이 서비스의 일부 응대와 안내문은 인공지능이 생성합니다. 요금과 도입 조건은 <a href="/pricing">요금 안내</a>에서 확인할 수 있습니다.</p>
+    <div class="hero-badge">컨택센터 보이는 ARS</div>
+    <h1>음성 ARS 안내를<br><span class="accent">고객 휴대폰 화면으로</span></h1>
+    <p>통화 중인 고객에게 문자로 링크를 발송해 메뉴 선택과 정보 입력 화면을 휴대폰에 제공합니다. 계좌번호와 인증번호는 화면에서 입력받고, 화면 연결이 끊기면 음성 안내로 전환합니다.</p>
+    <div class="hero-cta"><a class="btn btn-primary" href="/visual">데모 화면</a><a class="btn btn-outline" href="#lp-solution">서비스 소개</a></div>
+    <p class="hero-note">이 서비스의 일부 응대와 안내문은 인공지능이 생성합니다. 요금과 도입 조건은 <a href="/pricing">요금 안내</a>에 정리되어 있습니다.</p>
   </div>
   <div class="viz">
     <div class="glow"></div>
@@ -298,68 +300,68 @@ footer a:hover{color:#fff}
 <!-- 운영 원칙 -->
 <section id="lp-why" class="band"><div class="wrap">
   <div class="grid cards4">
-    <div class="card"><div class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M9 18h6"/></svg></div><h3>앱 설치 없이 이용</h3><p>고객은 문자로 받은 링크만 열면 됩니다. 가입도 앱 설치도 필요하지 않습니다.</p></div>
-    <div class="card"><div class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12a7 7 0 0 1 14 0v4a3 3 0 0 1-3 3h-2"/><path d="M3 12v3a2 2 0 0 0 2 2h1v-5H5a2 2 0 0 0-2 2zM21 12v3a2 2 0 0 1-2 2h-1v-5h1a2 2 0 0 1 2 2z"/></svg></div><h3>통화는 그대로 유지</h3><p>안내 화면은 통화와 별개로 열립니다. 고객은 상담사나 음성 안내와 계속 통화합니다.</p></div>
-    <div class="card"><div class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 4 6v6c0 4.5 3.2 7.8 8 9 4.8-1.2 8-4.5 8-9V6l-8-3z"/><path d="m9 12 2 2 4-4"/></svg></div><h3>끊겨도 음성으로 이어짐</h3><p>화면 연결이 끊기면 기존 음성 안내가 이어받아 고객이 통화를 다시 시작하지 않아도 됩니다.</p></div>
-    <div class="card"><div class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5M4 19h16M8 16v-5M12 16V7M16 16v-3"/></svg></div><h3>응대 내역을 남김</h3><p>선택과 입력 내역은 콘솔에서 확인하고, 감사 로그로 점검할 수 있습니다.</p></div>
+    <div class="card"><div class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M9 18h6"/></svg></div><h3>앱 설치 불필요</h3><p>문자로 받은 링크를 휴대폰 브라우저에서 엽니다. 회원 가입과 앱 설치가 필요하지 않습니다.</p></div>
+    <div class="card"><div class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12a7 7 0 0 1 14 0v4a3 3 0 0 1-3 3h-2"/><path d="M3 12v3a2 2 0 0 0 2 2h1v-5H5a2 2 0 0 0-2 2zM21 12v3a2 2 0 0 1-2 2h-1v-5h1a2 2 0 0 1 2 2z"/></svg></div><h3>통화 유지</h3><p>안내 화면은 통화와 별도로 열리며, 상담사 또는 음성 안내와의 통화는 그대로 유지됩니다.</p></div>
+    <div class="card"><div class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 4 6v6c0 4.5 3.2 7.8 8 9 4.8-1.2 8-4.5 8-9V6l-8-3z"/><path d="m9 12 2 2 4-4"/></svg></div><h3>음성 폴백</h3><p>화면 연결이 끊기면 기존 음성 안내로 전환되어 재통화 없이 응대가 이어집니다.</p></div>
+    <div class="card"><div class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5M4 19h16M8 16v-5M12 16V7M16 16v-3"/></svg></div><h3>처리 이력 기록</h3><p>고객의 선택과 입력 내역을 콘솔에 기록하고 감사 로그로 관리합니다.</p></div>
   </div>
 </div></section>
 
 <!-- 흐름 -->
 <section id="lp-solution" class="alt"><div class="wrap">
-  <div class="center"><div class="eyebrow">서비스 흐름</div><h2 class="h2" style="margin-top:10px">전화가 걸려 온 순간부터 처리까지</h2><p class="sub">고객 한 건이 들어와 끝나는 과정을 네 단계로 나눕니다.</p></div>
+  <div class="center"><div class="eyebrow">서비스 흐름</div><h2 class="h2" style="margin-top:10px">서비스 처리 흐름</h2><p class="sub">인입 콜부터 처리 완료와 이력 기록까지의 과정입니다.</p></div>
   <div class="proc" style="margin-top:44px">
-    <div class="pstep"><div class="pnum">1</div><h4>전화 인입</h4><p>대표번호로 걸려 온 통화를 기존 전화 시스템이 받습니다.</p></div>
-    <div class="pstep"><div class="pnum">2</div><h4>링크 발송</h4><p>고객 휴대폰으로 안내 화면 링크를 문자로 보냅니다.</p></div>
-    <div class="pstep"><div class="pnum">3</div><h4>화면 처리</h4><p>고객이 메뉴를 고르고 번호나 서류 정보를 화면에 입력합니다.</p></div>
-    <div class="pstep"><div class="pnum">4</div><h4>종료와 기록</h4><p>처리가 끝나면 이력이 남고, 필요한 건은 상담사 전환으로 이어집니다.</p></div>
+    <div class="pstep"><div class="pnum">1</div><h4>인입 콜 수신</h4><p>대표번호로 인입된 통화를 기존 전화 시스템이 수신합니다.</p></div>
+    <div class="pstep"><div class="pnum">2</div><h4>링크 발송</h4><p>고객 휴대폰으로 안내 화면 링크를 문자로 발송합니다.</p></div>
+    <div class="pstep"><div class="pnum">3</div><h4>화면 처리</h4><p>고객이 화면에서 메뉴를 선택하고 번호와 서류 정보를 입력합니다.</p></div>
+    <div class="pstep"><div class="pnum">4</div><h4>종료와 기록</h4><p>처리 이력을 기록하고, 상담이 필요한 건은 상담사에게 이관합니다.</p></div>
   </div>
 </div></section>
 
 <!-- 활용 장면 -->
 <section id="lp-cases"><div class="wrap">
-  <div class="center"><div class="eyebrow">적용 업무</div><h2 class="h2" style="margin-top:10px">말로 하면 길어지는 업무에 씁니다</h2><p class="sub">효과는 도입 환경에서 실측해 산출하며, 특정 고객사의 실적을 나타내지 않습니다.</p></div>
+  <div class="center"><div class="eyebrow">적용 업무</div><h2 class="h2" style="margin-top:10px">적용 분야</h2><p class="sub">효과는 도입 환경에서 실측해 산출하며, 특정 고객사의 실적을 나타내지 않습니다.</p></div>
   <div class="grid cards3" style="margin-top:44px">
-    <div class="card"><div class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></div><h3>본인확인과 인증</h3><p>음성으로 불러 주기 어려운 계좌와 인증번호를 화면 입력으로 바꿔 오입력과 재문의를 줄입니다.</p></div>
-    <div class="card"><div class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="6" r="2.4"/><circle cx="18" cy="6" r="2.4"/><circle cx="12" cy="18" r="2.4"/><path d="M7.5 7.5 11 15.5M16.5 7.5 13 15.5"/></svg></div><h3>복잡한 메뉴 안내</h3><p>번호를 여러 번 눌러야 하는 ARS 메뉴를 화면 버튼으로 보여 주어 안내 시간을 줄입니다.</p></div>
-    <div class="card"><div class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg></div><h3>서류와 접수</h3><p>양식 입력과 전자서명을 통화 중에 화면에서 받아 후속 전화를 줄입니다.</p></div>
+    <div class="card"><div class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></div><h3>본인확인과 인증</h3><p>계좌번호와 인증번호를 음성 대신 화면으로 입력받아 오입력과 재문의를 줄입니다.</p></div>
+    <div class="card"><div class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="6" r="2.4"/><circle cx="18" cy="6" r="2.4"/><circle cx="12" cy="18" r="2.4"/><path d="M7.5 7.5 11 15.5M16.5 7.5 13 15.5"/></svg></div><h3>다단계 메뉴 안내</h3><p>여러 단계로 구성된 ARS 메뉴를 화면 버튼으로 제공해 안내 시간을 단축합니다.</p></div>
+    <div class="card"><div class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg></div><h3>서류 접수</h3><p>통화 중 화면에서 양식 입력과 전자서명을 받아 후속 통화를 줄입니다.</p></div>
   </div>
 </div></section>
 
 <!-- 기능 -->
 <section id="lp-product" class="alt"><div class="wrap">
-  <div class="center"><div class="eyebrow">제품 구성</div><h2 class="h2" style="margin-top:10px">고객 화면과 운영 콘솔을 함께 제공합니다</h2></div>
+  <div class="center"><div class="eyebrow">제품 구성</div><h2 class="h2" style="margin-top:10px">고객 화면과 운영 콘솔</h2></div>
   <div class="grid cards3" style="margin-top:44px">
-    <div class="card"><div class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M9 18h6M8 7h8M8 11h5"/></svg></div><h3>고객 안내 화면</h3><p>휴대폰 폭에 맞춘 큰 글자와 버튼으로 메뉴 선택, 정보 입력, 확인까지 한 화면 흐름으로 안내합니다.</p></div>
-    <div class="card"><div class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="6" r="2.4"/><circle cx="18" cy="6" r="2.4"/><circle cx="6" cy="18" r="2.4"/><circle cx="18" cy="18" r="2.4"/><path d="M8.4 6h7.2M6 8.4v7.2M18 8.4v7.2M8.4 18h7.2"/></svg></div><h3>시나리오 편집</h3><p>안내 노드를 이어 업무별 메뉴 흐름을 만들고, 고객 화면 모양으로 미리 확인합니다.</p></div>
+    <div class="card"><div class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M9 18h6M8 7h8M8 11h5"/></svg></div><h3>고객 안내 화면</h3><p>휴대폰 폭에 맞춘 큰 글자와 버튼으로 메뉴 선택, 정보 입력, 확인 절차를 안내합니다.</p></div>
+    <div class="card"><div class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="6" r="2.4"/><circle cx="18" cy="6" r="2.4"/><circle cx="6" cy="18" r="2.4"/><circle cx="18" cy="18" r="2.4"/><path d="M8.4 6h7.2M6 8.4v7.2M18 8.4v7.2M8.4 18h7.2"/></svg></div><h3>시나리오 설계</h3><p>안내 노드를 연결해 업무별 메뉴 흐름을 설계하고, 고객 화면 기준으로 미리보기를 제공합니다.</p></div>
     <div class="card"><div class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5M4 19h16M8 16v-5M12 16V7M16 16v-3"/></svg></div><h3>운영 콘솔</h3><p>처리 이력과 감사 로그를 표로 조회하고 다운로드합니다.</p></div>
   </div>
 </div></section>
 
 <!-- 연동 기술 -->
 <section id="lp-tech"><div class="wrap">
-  <div class="center"><div class="eyebrow">연동 기술</div><h2 class="h2" style="margin-top:10px">기존 전화 시스템에 붙여 씁니다</h2><p class="sub">교환기와 상담 시스템을 바꾸지 않고 표준 규격으로 연결합니다.</p></div>
+  <div class="center"><div class="eyebrow">연동 기술</div><h2 class="h2" style="margin-top:10px">기존 전화 시스템 연동</h2><p class="sub">교환기와 상담 시스템을 유지한 채 표준 규격으로 연결합니다.</p></div>
   <div class="techrow" style="margin-top:36px"><span>SIP</span><span>SIPREC</span><span>MRCPv2</span><span>RFC 4733 DTMF</span><span>WebSocket</span><span>CTI 연동</span><span>E.164</span></div>
   <div class="grid cards3" style="margin-top:36px">
-    <div class="card"><h3>화면 동기화</h3><p>음성 안내의 진행에 맞춰 고객 화면을 바꿉니다.</p></div>
-    <div class="card"><h3>음성 폴백</h3><p>화면이 끊기거나 문자 발송에 실패하면 음성 안내로 넘깁니다.</p></div>
-    <div class="card"><h3>이중화 구성</h3><p>장애가 나도 기존 ARS 안내가 통화를 이어받도록 설계합니다.</p></div>
+    <div class="card"><h3>화면 동기화</h3><p>음성 안내의 진행 단계에 맞춰 고객 화면을 전환합니다.</p></div>
+    <div class="card"><h3>장애 시 음성 전환</h3><p>화면 연결이 끊기거나 문자 발송에 실패하면 음성 안내로 전환합니다.</p></div>
+    <div class="card"><h3>이중화 구성</h3><p>장애 발생 시 기존 ARS 안내가 통화를 이어받도록 구성합니다.</p></div>
   </div>
 </div></section>
 
 <!-- 원칙과 신뢰 -->
 <section id="lp-trust" class="alt"><div class="wrap">
-  <div class="center"><div class="eyebrow">운영 약속</div><h2 class="h2" style="margin-top:10px">고객 정보와 응대 방식을 분명히 밝힙니다</h2></div>
+  <div class="center"><div class="eyebrow">운영 정책</div><h2 class="h2" style="margin-top:10px">개인정보 보호와 응대 고지</h2></div>
   <div class="grid cards3" style="margin-top:44px">
-    <div class="card"><h3>개인정보 보호</h3><p>수집 항목과 보관 기간은 개인정보처리방침에 적고, 고객 화면에서도 먼저 안내합니다.</p><a class="more" href="/legal/privacy">개인정보처리방침 보기</a></div>
-    <div class="card"><h3>인공지능 응대 고지</h3><p>인공지능이 응대하거나 안내문을 만든 경우 고객에게 그 사실을 알립니다.</p></div>
-    <div class="card"><h3>상담사 전환</h3><p>고객이 요청하면 언제든 상담사 전환이 가능하도록 안내합니다.</p><a class="more" href="/legal/terms">이용약관 보기</a></div>
+    <div class="card"><h3>개인정보 보호</h3><p>수집 항목과 보관 기간을 개인정보처리방침에 명시하고, 고객 화면에서도 사전에 고지합니다.</p><a class="more" href="/legal/privacy">개인정보처리방침 보기</a></div>
+    <div class="card"><h3>인공지능 응대 고지</h3><p>인공지능이 응대하거나 안내문을 생성한 경우 고객에게 해당 사실을 고지합니다.</p></div>
+    <div class="card"><h3>상담사 전환</h3><p>고객 요청 시 상담사 전환 경로를 안내합니다.</p><a class="more" href="/legal/terms">이용약관 보기</a></div>
   </div>
 </div></section>
 
 <!-- PRICING -->
 <section id="lp-pricing"><div class="wrap">
-  <div class="center"><div class="eyebrow">요금 안내</div><h2 class="h2" style="margin-top:10px">파일럿으로 검증하고 확대합니다</h2><p class="sub">파일럿으로 먼저 확인한 뒤 표준 또는 기관 요금제로 넓혀 갑니다.</p></div>
+  <div class="center"><div class="eyebrow">요금 안내</div><h2 class="h2" style="margin-top:10px">요금제</h2><p class="sub">파일럿으로 적용 효과를 검증한 뒤 표준 또는 기관 요금제로 전환합니다.</p></div>
   <div class="grid price" style="margin-top:48px">
     ${PLANS.map(planCard).join('\n    ')}
   </div>
@@ -368,39 +370,39 @@ footer a:hover{color:#fff}
 
 <!-- 도입 절차 -->
 <section id="lp-process" class="alt"><div class="wrap">
-  <div class="center"><div class="eyebrow">도입 절차</div><h2 class="h2" style="margin-top:10px">상담에서 운영까지 네 단계</h2></div>
+  <div class="center"><div class="eyebrow">도입 절차</div><h2 class="h2" style="margin-top:10px">도입 절차</h2></div>
   <div class="proc" style="margin-top:48px">
-    <div class="pstep"><div class="pnum">1</div><h4>상담과 분석</h4><p>현재 ARS 메뉴와 문의 유형을 확인하고 적용 업무를 정합니다.</p></div>
-    <div class="pstep"><div class="pnum">2</div><h4>설계와 구축</h4><p>업무별 안내 시나리오를 만들고 전화 시스템과 연결합니다.</p></div>
-    <div class="pstep"><div class="pnum">3</div><h4>시험 운영</h4><p>일부 회선에서 먼저 운영하며 끊김과 입력 오류를 점검합니다.</p></div>
-    <div class="pstep"><div class="pnum">4</div><h4>운영과 개선</h4><p>콘솔의 처리 내역을 보며 메뉴와 문구를 고쳐 갑니다.</p></div>
+    <div class="pstep"><div class="pnum">1</div><h4>현황 분석</h4><p>현재 ARS 메뉴와 문의 유형을 분석하고 적용 업무를 정의합니다.</p></div>
+    <div class="pstep"><div class="pnum">2</div><h4>설계와 구축</h4><p>업무별 안내 시나리오를 설계하고 전화 시스템과 연동합니다.</p></div>
+    <div class="pstep"><div class="pnum">3</div><h4>시범 운영</h4><p>일부 회선에서 우선 운영하며 연결 끊김과 입력 오류를 점검합니다.</p></div>
+    <div class="pstep"><div class="pnum">4</div><h4>운영과 개선</h4><p>콘솔의 처리 내역을 기준으로 메뉴와 안내 문구를 개선합니다.</p></div>
   </div>
 </div></section>
 
 <!-- FAQ -->
 <section id="lp-faq"><div class="wrap" style="max-width:820px">
-  <div class="center"><div class="eyebrow">자주 묻는 질문</div><h2 class="h2" style="margin-top:10px">도입 전에 많이 확인하시는 내용</h2></div>
+  <div class="center"><div class="eyebrow">자주 묻는 질문</div><h2 class="h2" style="margin-top:10px">도입 관련 문의</h2></div>
   <div class="faq" style="margin-top:36px">
-    <details><summary>고객이 앱을 설치해야 하나요?</summary><p>설치하지 않습니다. 문자로 받은 링크를 휴대폰 브라우저에서 열면 됩니다.</p></details>
-    <details><summary>문자가 가지 않거나 화면이 끊기면 어떻게 되나요?</summary><p>음성 안내로 전환해 통화를 이어 갑니다. 고객은 처음부터 다시 걸지 않아도 됩니다.</p></details>
+    <details><summary>고객이 앱을 설치해야 하나요?</summary><p>설치가 필요하지 않습니다. 문자로 받은 링크를 휴대폰 브라우저에서 엽니다.</p></details>
+    <details><summary>문자가 가지 않거나 화면이 끊기면 어떻게 되나요?</summary><p>음성 안내로 전환되어 통화가 유지됩니다. 고객이 다시 전화할 필요가 없습니다.</p></details>
     <details><summary>기존 전화 시스템을 바꿔야 하나요?</summary><p>교환기와 상담 시스템을 유지한 채 SIP 같은 표준 규격으로 연결하는 것을 기본으로 합니다. 환경별 조건은 상담에서 확인합니다.</p></details>
-    <details><summary>고객 정보는 어떻게 다루나요?</summary><p>수집 항목과 보관 기간을 개인정보처리방침에 적습니다. 자세한 내용은 방침 문서를 확인해 주십시오.</p></details>
-    <details><summary>도입 비용은 어떻게 정해지나요?</summary><p>파일럿, 표준, 기관 세 가지 요금제가 있고 실제 조건은 개별 계약으로 정합니다. 요금 안내 구역에서 항목을 확인하실 수 있습니다.</p></details>
+    <details><summary>고객 정보는 어떻게 다루나요?</summary><p>수집 항목과 보관 기간을 개인정보처리방침에 명시합니다.</p></details>
+    <details><summary>도입 비용은 어떻게 정해지나요?</summary><p>파일럿, 표준, 기관 요금제로 구성되며 실제 조건은 개별 계약으로 정합니다. 항목별 내용은 요금 안내에 정리되어 있습니다.</p></details>
   </div>
 </div></section>
 
 <!-- 마무리 띠 -->
 <div class="wrap" style="padding-bottom:80px"><div class="cta">
-  <div><h2>우리 센터의 ARS 메뉴부터 함께 살펴보겠습니다</h2><p>현재 안내 흐름과 문의 유형을 알려 주시면 적용 범위를 정리해 답변드립니다.</p></div>
+  <div><h2>도입 문의</h2><p>현재 ARS 안내 흐름과 문의 유형을 기준으로 적용 범위를 검토해 회신합니다.</p></div>
   <div><a class="btn btn-white" href="${contactHref(LEGAL_META.contactEmail, '')}">도입 문의</a></div>
 </div></div>
 
 <!-- FOOTER -->
 <footer><div class="wrap">
   <div class="fgrid">
-    <div><div class="logo" style="color:#fff;margin-bottom:14px"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><rect x="1" y="9" width="3" height="6" rx="1.5" fill="#3b82f6"/><rect x="6" y="5" width="3" height="14" rx="1.5" fill="#60a5fa"/><rect x="11" y="2" width="3" height="20" rx="1.5" fill="#3b82f6"/><rect x="16" y="6" width="3" height="12" rx="1.5" fill="#60a5fa"/><rect x="21" y="9" width="2.4" height="6" rx="1.2" fill="#3b82f6"/></svg>D-ARS</div><p style="font-size:14px;max-width:300px">전화 중에 고객 휴대폰으로 안내 화면을 보내는 보이는 ARS 서비스입니다.</p></div>
+    <div><div class="logo" style="color:#fff;margin-bottom:14px"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><rect x="1" y="9" width="3" height="6" rx="1.5" fill="#3b82f6"/><rect x="6" y="5" width="3" height="14" rx="1.5" fill="#60a5fa"/><rect x="11" y="2" width="3" height="20" rx="1.5" fill="#3b82f6"/><rect x="16" y="6" width="3" height="12" rx="1.5" fill="#60a5fa"/><rect x="21" y="9" width="2.4" height="6" rx="1.2" fill="#3b82f6"/></svg>D-ARS</div><p style="font-size:14px;max-width:300px">통화 중 고객 휴대폰으로 안내 화면을 제공하는 보이는 ARS 서비스입니다.</p></div>
     <div><h5>서비스</h5><a href="#lp-solution">서비스 소개</a><a href="#lp-product">제품 구성</a><a href="#lp-cases">적용 업무</a><a href="#lp-process">도입 절차</a></div>
-    <div><h5>이용 안내</h5><a href="#lp-pricing">요금 안내</a><a href="/visual">체험 화면</a><a href="/login">로그인</a></div>
+    <div><h5>이용 안내</h5><a href="#lp-pricing">요금 안내</a><a href="/visual">데모 화면</a><a href="/login">로그인</a></div>
     <div><h5>문의</h5><a href="${contactHref(LEGAL_META.contactEmail, '')}">도입 문의</a><a href="mailto:${LEGAL_META.contactEmail}">${LEGAL_META.contactEmail}</a></div>
   </div>
   <div class="fbottom"><span>${LEGAL_META.operator}${LEGAL_META.businessNumber ? ` | 사업자등록번호 ${LEGAL_META.businessNumber}` : ''} | 문의 ${LEGAL_META.contactEmail}</span><span class="badge-ai"><a href="/legal/privacy" class="flink">개인정보처리방침</a><a href="/legal/terms" class="flink">이용약관</a></span></div>

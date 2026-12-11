@@ -41,7 +41,7 @@ export default function PricingPage() {
         <Link href="/" style={{ color:TR, fontWeight:700, fontSize:13.5, textDecoration:'none' }}><Arrow back />D-ARS 홈</Link>
         <div style={{ textAlign:'center', marginTop:14 }}>
           <div style={{ color:TR, fontWeight:800, fontSize:13, letterSpacing:1 }}>PRICING</div>
-          <h1 style={{ fontSize:'clamp(24px,5.5vw,36px)', margin:'8px 0 6px', color:INK }}>규모에 맞는 요금제</h1>
+          <h1 style={{ fontSize:'clamp(24px,5.5vw,36px)', margin:'8px 0 6px', color:INK }}>요금제</h1>
           <p style={{ color:MUT, fontSize:'clamp(14px,3.5vw,16px)', maxWidth:600, margin:'0 auto', lineHeight:1.6 }}>
             파일럿으로 먼저 검증한 뒤 표준 또는 기관 요금제로 확장합니다. 공공 및 대규모 도입은 맞춤 견적으로 안내합니다.
           </p>
