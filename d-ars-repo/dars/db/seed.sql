@@ -1,7 +1,7 @@
 -- Seed data (개발/데모)
 insert into scenarios (id,name,type,status,version,nodes,updated_by,updated_at) values
 ('SC-01','반품·교환·환불','인바운드','운영',7,
- '[{"id":1,"type":"VISUAL_LAUNCH","label":"상담 시작 화면 런칭"},{"id":2,"type":"SHOW_CARD","label":"주문 상세 카드"},{"id":3,"type":"REQUEST_DOC","label":"반품 접수서 안내+문자"},{"id":4,"type":"CHANNEL_SWITCH","label":"상담원 전환(미해결)"},{"id":5,"type":"END","label":"만족도 조사"}]'::jsonb,
+ '[{"id":1,"type":"VISUAL_LAUNCH","label":"상담 시작 화면 런칭"},{"id":2,"type":"SHOW_CARD","label":"주문 상세 카드"},{"id":3,"type":"REQUEST_DOC","label":"반품 접수서 안내+문자"},{"id":4,"type":"CHANNEL_SWITCH","label":"상담사 전환(미해결)"},{"id":5,"type":"END","label":"만족도 조사"}]'::jsonb,
  '김운영','2026-06-28'),
 ('SC-02','주문/배송 조회','인바운드','운영',4,
  '[{"id":1,"type":"VISUAL_LAUNCH","label":"조회 화면 런칭"},{"id":2,"type":"SHOW_CARD","label":"배송 추적 카드"},{"id":3,"type":"RAG_ANSWER","label":"배송 FAQ"},{"id":4,"type":"END","label":"종료"}]'::jsonb,

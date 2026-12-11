@@ -2,7 +2,7 @@
 // Neon 연결 후에는 DB 값이 우선합니다.
 export const demoScenarios = [
   { id:'SC-01', name:'반품·교환·환불', type:'인바운드', status:'운영', version:7, updated_by:'김운영', updated_at:'2026-06-28',
-    nodes:[{id:1,type:'VISUAL_LAUNCH',label:'상담 시작 화면 런칭'},{id:2,type:'SHOW_CARD',label:'주문 상세 카드'},{id:3,type:'REQUEST_DOC',label:'반품 접수서 안내+문자'},{id:4,type:'CHANNEL_SWITCH',label:'상담원 전환(미해결)'},{id:5,type:'END',label:'만족도 조사'}] },
+    nodes:[{id:1,type:'VISUAL_LAUNCH',label:'상담 시작 화면 런칭'},{id:2,type:'SHOW_CARD',label:'주문 상세 카드'},{id:3,type:'REQUEST_DOC',label:'반품 접수서 안내+문자'},{id:4,type:'CHANNEL_SWITCH',label:'상담사 전환(미해결)'},{id:5,type:'END',label:'만족도 조사'}] },
   { id:'SC-02', name:'주문/배송 조회', type:'인바운드', status:'운영', version:4, updated_by:'김운영', updated_at:'2026-06-20',
     nodes:[{id:1,type:'VISUAL_LAUNCH',label:'조회 화면 런칭'},{id:2,type:'SHOW_CARD',label:'배송 추적 카드'},{id:3,type:'RAG_ANSWER',label:'배송 FAQ'},{id:4,type:'END',label:'종료'}] },
   { id:'SC-03', name:'영수증·증빙 발급', type:'인바운드', status:'운영', version:2, updated_by:'박환불', updated_at:'2026-06-25',
