@@ -21,7 +21,7 @@ export default function LegalDoc({ title, sections }) {
         <Link href="/" style={{ color:TR, fontWeight:700, fontSize:13.5, textDecoration:'none' }}><BackArrow />D-ARS 홈</Link>
         <h1 style={{ fontSize:'clamp(24px,5vw,34px)', margin:'14px 0 6px', color:INK }}>{title}</h1>
         <p style={{ color:MUT, fontSize:13.5, margin:'0 0 4px' }}>
-          {LEGAL_META.service} · 운영 {LEGAL_META.operator} · 시행일 {LEGAL_META.effectiveDate}
+          {LEGAL_META.service}, 운영 {LEGAL_META.operator}, 시행일 {LEGAL_META.effectiveDate}
         </p>
         {draft && (
           <div style={{ background:BADGE, color:'#1d4ed8', border:'1px solid '+LINE, borderRadius:12, padding:'12px 14px', fontSize:13, lineHeight:1.6, margin:'12px 0 8px' }}>
@@ -41,11 +41,9 @@ export default function LegalDoc({ title, sections }) {
         </div>
         <footer style={{ color:MUT, fontSize:12.5, textAlign:'center', padding:'24px 0 8px', lineHeight:1.8 }}>
           문의: {LEGAL_META.contactEmail}<br/>
-          <Link href="/legal/terms" style={{ color:TR, textDecoration:'none' }}>이용약관</Link>
-          {'  ·  '}
-          <Link href="/legal/privacy" style={{ color:TR, textDecoration:'none' }}>개인정보처리방침</Link>
-          {'  ·  '}
-          <Link href="/pricing" style={{ color:TR, textDecoration:'none' }}>요금제</Link>
+          <Link href="/legal/terms" style={{ color:TR, textDecoration:'none', margin:'0 10px' }}>이용약관</Link>
+          <Link href="/legal/privacy" style={{ color:TR, textDecoration:'none', margin:'0 10px' }}>개인정보처리방침</Link>
+          <Link href="/pricing" style={{ color:TR, textDecoration:'none', margin:'0 10px' }}>요금제</Link>
         </footer>
       </div>
     </main>
