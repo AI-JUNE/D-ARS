@@ -92,9 +92,9 @@ export default function Stats() {
           ))}
         </div>
         <button type="button" className="btn primary" disabled={services.length === 0} onClick={downloadReport}
-          title={services.length === 0 ? '조회 기간에 내려받을 서비스 이력이 없습니다' : undefined}>리포트 다운로드</button>
+          title={services.length === 0 ? '조회 기간에 다운로드할 서비스 이력이 없습니다' : undefined}>리포트 다운로드</button>
         <button type="button" className="btn" disabled={services.length === 0} onClick={downloadXlsx}
-          title={services.length === 0 ? '조회 기간에 내려받을 서비스 이력이 없습니다' : undefined}>XLSX 다운로드</button>
+          title={services.length === 0 ? '조회 기간에 다운로드할 서비스 이력이 없습니다' : undefined}>XLSX 다운로드</button>
       </div>
 
       <ErrorBanner message={err} onRetry={load} />
