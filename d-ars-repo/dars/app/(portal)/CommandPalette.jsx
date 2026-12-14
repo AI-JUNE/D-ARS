@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { trapTabKey } from '@/lib/focusTrap';
 import DirIcon from '@/lib/DirIcon';
+import { isSearchShortcut } from '@/lib/searchShortcut';
 
 /* 전역 커맨드 팔레트 (prism-pms 빠른 이동 UX 반영)
    - Cmd/Ctrl+K 또는 상단 검색 버튼으로 열기 · 초성/영문 키워드 검색
@@ -40,6 +41,8 @@ export default function CommandPalette() {
     const onKey = (e) => {
       if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K')) {
         e.preventDefault(); setOpen((v) => !v);
+      } else if (isSearchShortcut(e)) {
+        e.preventDefault(); setOpen(true);
       }
     };
     const onOpen = () => setOpen(true);
