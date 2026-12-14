@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { getJSON } from '@/lib/fetchJson';
+import { SHORTCUTS } from '@/lib/helpShortcut';
 
 const FAQ = [
   ['보이는 ARS(Visual ARS)란 무엇인가요?',
@@ -56,6 +57,19 @@ export default function Help() {
             </details>
           ))}
         </div>
+      </div>
+
+      <div className="card" id="shortcuts" style={{marginTop:16}}>
+        <h3>단축키</h3>
+        <table aria-label="단축키 목록" style={{marginTop:8}}>
+          <thead><tr><th scope="col">키</th><th scope="col">동작</th></tr></thead>
+          <tbody>
+            {SHORTCUTS.map(([k, d]) => (
+              <tr key={k}><td><kbd>{k}</kbd></td><td>{d}</td></tr>
+            ))}
+          </tbody>
+        </table>
+        <div className="muted" style={{marginTop:8, fontSize:12.5}}>입력란에 글자를 치는 중에는 단축키가 동작하지 않습니다.</div>
       </div>
 
       <div className="card" style={{marginTop:16}}>

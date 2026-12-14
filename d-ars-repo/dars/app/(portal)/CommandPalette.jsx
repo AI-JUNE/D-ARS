@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { trapTabKey } from '@/lib/focusTrap';
 import DirIcon from '@/lib/DirIcon';
 import { isSearchShortcut } from '@/lib/searchShortcut';
+import { isHelpShortcut, HELP_HREF } from '@/lib/helpShortcut';
 
 /* 전역 커맨드 팔레트 (prism-pms 빠른 이동 UX 반영)
    - Cmd/Ctrl+K 또는 상단 검색 버튼으로 열기 · 초성/영문 키워드 검색
@@ -43,13 +44,15 @@ export default function CommandPalette() {
         e.preventDefault(); setOpen((v) => !v);
       } else if (isSearchShortcut(e)) {
         e.preventDefault(); setOpen(true);
+      } else if (isHelpShortcut(e)) {
+        e.preventDefault(); router.push(HELP_HREF);
       }
     };
     const onOpen = () => setOpen(true);
     window.addEventListener('keydown', onKey);
     window.addEventListener('dars:cmdk', onOpen);
     return () => { window.removeEventListener('keydown', onKey); window.removeEventListener('dars:cmdk', onOpen); };
-  }, []);
+  }, [router]);
 
   useEffect(() => {
     if (open) {
