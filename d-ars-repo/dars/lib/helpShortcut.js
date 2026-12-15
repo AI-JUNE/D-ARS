@@ -12,6 +12,7 @@ export const HELP_HREF = '/help#shortcuts';
 export const SHORTCUTS = [
   ['/', '검색(빠른 이동) 열기'],
   ['Ctrl+K', '검색(빠른 이동) 열기와 닫기'],
+  ['[', '사이드바 접기와 펼치기(넓은 화면)'],
   ['?', '단축키 안내 열기'],
   ['Esc', '열린 창 닫기'],
 ];

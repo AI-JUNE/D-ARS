@@ -122,6 +122,12 @@ svg{max-width:100%;height:auto}
 .overlay{display:none}
 .botnav{display:none}
 
+/* 넓은 화면에서 「[」 키로 사이드바 접기 */
+@media(min-width:901px){
+  .app.fold{grid-template-columns:0 1fr}
+  .app.fold .side{display:none}
+}
+
 /* ============ MOBILE ============ */
 @media(max-width:900px){
   .app{grid-template-columns:1fr}

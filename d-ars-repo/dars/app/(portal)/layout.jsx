@@ -10,6 +10,7 @@ import { aggUrl } from '@/lib/aggregate';
 import { readSessionAgg } from '@/lib/sessionsAgg';
 import { activeSessions } from '@/lib/kpi';
 import { breadcrumbItems } from '@/lib/breadcrumb';
+import { isSidebarShortcut, SIDEBAR_KEY } from '@/lib/sidebarShortcut';
 import { notifyUrl, loadThresholds, CHANGE_EVENT } from '@/lib/notifyRules';
 
 // 메뉴 아이콘: 이모지 대신 선 아이콘(SVG, currentColor). 장식이라 aria-hidden, 이름은 옆 글자가 낸다.
@@ -61,6 +62,7 @@ export default function PortalLayout({ children }) {
   const [live, setLive] = useState(0);
   const [noti, setNoti] = useState(0);
   const [me, setMe] = useState(null);
+  const [folded, setFolded] = useState(false); // 넓은 화면 사이드바 접기
   const prevOverlay = useRef(null); // 메뉴·드로어 닫힘 시 포커스 복귀용(WCAG 2.4.3)
   const meta = TITLES[path] || ['D-ARS',''];
   const crumbItems = breadcrumbItems(path, TITLES[path] ? meta[0] : '');
@@ -73,6 +75,21 @@ export default function PortalLayout({ children }) {
   );
 
   useEffect(() => { setOpen(false); setMenu(false); }, [path]);
+  // 「[」 키로 사이드바 접기와 펼치기. 선택은 브라우저에 기억한다(저장소 접근 실패는 무시).
+  useEffect(() => {
+    try { setFolded(window.localStorage.getItem(SIDEBAR_KEY) === '1'); } catch (_) {}
+    const onKey = (e) => {
+      if (!isSidebarShortcut(e)) return;
+      e.preventDefault();
+      setFolded((v) => {
+        const next = !v;
+        try { window.localStorage.setItem(SIDEBAR_KEY, next ? '1' : '0'); } catch (_) {}
+        return next;
+      });
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
   // Esc 로 사용자 메뉴·모바일 드로어 닫기(키보드 사용자 — 기존엔 스크림 클릭으로만 닫혀 키보드로는 못 닫았다)
   useEffect(() => {
     if (!menu && !open) return;
@@ -149,7 +166,7 @@ export default function PortalLayout({ children }) {
   );
 
   return (
-    <div className={'app' + (open ? ' open' : '')}>
+    <div className={'app' + (open ? ' open' : '') + (folded ? ' fold' : '')}>
       <div className="overlay" onClick={() => setOpen(false)} />
       <aside className="side">
         <Link href="/" className="brand" title="서비스 홈으로">
