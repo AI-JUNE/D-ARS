@@ -57,7 +57,7 @@ button{font-family:inherit}
 .chip i{width:7px;height:7px;border-radius:50%;background:var(--ok);animation:blink 1.3s infinite}
 @keyframes blink{50%{opacity:.4}}
 .who{display:flex;align-items:center;gap:9px}
-.who .av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#3b82f6);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px;flex:0 0 auto}
+.who .av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--brand),var(--brand-d));color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px;flex:0 0 auto}
 
 .wrap{padding:22px;max-width:1240px;width:100%;margin:0 auto}
 
@@ -179,7 +179,7 @@ svg{max-width:100%;height:auto}
 .gw-stat{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);margin-top:4px}
 .gw-stat .d{width:7px;height:7px;border-radius:50%;background:var(--ok);animation:blink 1.4s infinite}
 .gw-build{font-size:10px;color:var(--muted);margin-top:3px}
-.av-btn{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#3b82f6);color:#fff;border:0;font-size:16px;cursor:pointer;display:grid;place-items:center;flex:0 0 auto}
+.av-btn{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--brand),var(--brand-d));color:#fff;border:0;font-size:16px;cursor:pointer;display:grid;place-items:center;flex:0 0 auto}
 .av-btn:hover{background:linear-gradient(135deg,var(--brand-d),var(--brand))}
 .usermenu{position:absolute;right:0;top:46px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 34px rgba(15,23,42,.16);width:224px;padding:8px;z-index:60}
 .um-head{display:flex;align-items:center;gap:10px;padding:6px 8px 10px;border-bottom:1px solid var(--line);margin-bottom:6px}

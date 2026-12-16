@@ -100,7 +100,7 @@ export default function Stats() {
       <ErrorBanner message={err} onRetry={load} />
 
       <div className="grid g4">
-        <KpiCard n={kIn.n} l="총 인입" delta={kIn.d?.text} deltaDir={kIn.d?.dir} spark={col('inbound')} color="#1d4ed8" delay={0} />
+        <KpiCard n={kIn.n} l="총 인입" delta={kIn.d?.text} deltaDir={kIn.d?.dir} spark={col('inbound')} color="var(--brand-d)" delay={0} />
         <KpiCard n={kMm.n} l="멀티모달 전환" delta={kMm.d?.text} deltaDir={kMm.d?.dir} spark={col('multimodal')} color="var(--brand)" delay={0.06} />
         <KpiCard n={kDone.n} l="완료" delta={kDone.d?.text} deltaDir={kDone.d?.dir} spark={col('completed')} color="#0f6b37" delay={0.12} />
         <KpiCard n={kDrop.n} l="이탈" delta={kDrop.d?.text} deltaDir={kDrop.d?.dir} spark={col('dropped')} color="#9f1239" delay={0.18} />

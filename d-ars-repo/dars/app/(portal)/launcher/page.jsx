@@ -165,7 +165,7 @@ export default function Launcher() {
             <div className="muted" style={{ fontSize: 11, marginBottom: 6 }}>② 런처 화면</div>
             <div style={{ border: '9px solid #0f172a', borderRadius: 30, overflow: 'hidden', boxShadow: 'var(--shadow)', background: '#0f172a' }}>
               <div style={{ background: '#f4f1ee' }}>
-                <div style={{ background: 'linear-gradient(135deg,#2563eb,#1d4ed8)', color: '#fff', padding: '14px 14px 12px' }}>
+                <div style={{ background: 'linear-gradient(135deg,var(--brand),var(--brand-d))', color: '#fff', padding: '14px 14px 12px' }}>
                   <div style={{ fontSize: 10.5, opacity: .85, fontWeight: 700, letterSpacing: .3 }}>{cfg.brandName || 'GOWON'}</div>
                   <div style={{ fontSize: 14, fontWeight: 800, marginTop: 3 }}>{cfg.header || '보이는 ARS'}</div>
                 </div>

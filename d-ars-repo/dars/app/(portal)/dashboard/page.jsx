@@ -126,7 +126,7 @@ export default function Dashboard() {
         {/* 증감 배지는 시계열이 있는 지표에만 표시(가짜 증감률 제거) */}
         <Kpi2 n={fmtNum(activeSessions(sessAgg))} l="진행 중 세션" spark={col('inbound')} color="var(--brand)" delay={0} />
         <Kpi2 n={fmtNum(mmSum)} l={`멀티모달 전환 (${days})`} delta={dMm?.text} deltaDir={dMm?.dir} spark={col('multimodal')} color="var(--brand)" delay={0.06} />
-        <Kpi2 n={fmtNum(umsTotal)} l="문자발송(UMS)" spark={col('completed')} color="#1d4ed8" delay={0.12} />
+        <Kpi2 n={fmtNum(umsTotal)} l="문자발송(UMS)" spark={col('completed')} color="var(--brand-d)" delay={0.12} />
         <Kpi2 n={`${done}%`} l="사용 완료율" delta={dDone?.text} deltaDir={dDone?.dir} spark={col('completed')} color="#0f6b37" delay={0.18} />
       </div>
 

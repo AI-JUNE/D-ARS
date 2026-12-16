@@ -5,7 +5,7 @@ import { PLANS, contactHref } from '@/lib/plans';
 // 루트 템플릿 '%s · D-ARS' 가 접미를 붙이므로 세그먼트 제목만 지정(중복 '· D-ARS · D-ARS' 방지).
 export const metadata = { title: '요금제', description: 'D-ARS(보이는 ARS) 요금제: 파일럿, 표준, 기관' };
 
-const TR='#2563eb', TRD='#1d4ed8', INK='#0f172a', MUT='#64748b';
+const TR='var(--brand)', TRD='var(--brand-d)', INK='#0f172a', MUT='#64748b';
 const PAGE='#f8fafc', CARD='#ffffff', LINE='#e2e8f0', BADGE='#eef4ff';
 
 // 요금제 데이터는 `lib/plans.js` 한 곳에서만 적는다 — 랜딩이 같은 값을 그린다([승인 필요] 금액 초안).

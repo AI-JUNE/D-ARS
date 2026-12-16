@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { LEGAL_META } from '@/lib/legalContent';
 
-const TR='#2563eb', INK='#0f172a', MUT='#64748b', PAGE='#f8fafc', CARD='#ffffff', LINE='#e2e8f0', BADGE='#eef4ff';
+const TR='var(--brand)', INK='#0f172a', MUT='#64748b', PAGE='#f8fafc', CARD='#ffffff', LINE='#e2e8f0', BADGE='#eef4ff';
 
 // 되돌아가기 방향 표시용 선 아이콘(← 문자 대체). 장식이므로 aria-hidden.
 function BackArrow() {
@@ -24,7 +24,7 @@ export default function LegalDoc({ title, sections }) {
           {LEGAL_META.service}, 운영 {LEGAL_META.operator}, 시행일 {LEGAL_META.effectiveDate}
         </p>
         {draft && (
-          <div style={{ background:BADGE, color:'#1d4ed8', border:'1px solid '+LINE, borderRadius:12, padding:'12px 14px', fontSize:13, lineHeight:1.6, margin:'12px 0 8px' }}>
+          <div style={{ background:BADGE, color:'var(--brand-d)', border:'1px solid '+LINE, borderRadius:12, padding:'12px 14px', fontSize:13, lineHeight:1.6, margin:'12px 0 8px' }}>
             <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" style={{ verticalAlign:'middle', marginRight:6 }}>
               <path d="M7 2L1.5 12h11L7 2zM7 6v3M7 10.5v.01" />
             </svg>
