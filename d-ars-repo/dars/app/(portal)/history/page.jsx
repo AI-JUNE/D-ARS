@@ -138,7 +138,7 @@ export default function History() {
         <div className="card reveal" style={{ animationDelay: '.16s' }}>
           <h3>채널별 상호작용</h3><div className="d">건수 비중, 상위 채널 (현재 조건 전체)</div>
           {chDist.length > 0
-            ? chDist.map(c => <ProgressRow key={c.name} label={c.name} value={c.count} total={total} suffix="건" color="#2563eb" />)
+            ? chDist.map(c => <ProgressRow key={c.name} label={c.name} value={c.count} total={total} suffix="건" color="var(--brand)" />)
             : <div className="muted" style={{ padding: '18px 0', textAlign: 'center' }}>조건에 맞는 이력이 없습니다.</div>}
         </div>
       </div>

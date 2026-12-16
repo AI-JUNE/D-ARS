@@ -51,7 +51,7 @@ export default function Help() {
           {FAQ.map(([q, a], i) => (
             <details key={i} style={{borderBottom:'1px solid #eef2f7', padding:'10px 2px'}}>
               <summary style={{cursor:'pointer', fontWeight:700, fontSize:14.5, listStyle:'none'}}>
-                <span style={{color:'#2563eb', marginRight:8}}>Q</span>{q}
+                <span style={{color:'var(--brand)', marginRight:8}}>Q</span>{q}
               </summary>
               <div className="muted" style={{marginTop:8, lineHeight:1.6, fontSize:13.5, paddingLeft:22}}>{a}</div>
             </details>

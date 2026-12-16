@@ -19,7 +19,7 @@ function usePlay() {
 }
 
 /* ── 그라데이션 영역 차트 (라인 드로우 + 영역 페이드 + 포인트 + 툴팁) ── */
-export function AreaChart({ data = [], labels = [], color = '#2563eb', height = 176, unit = '', mini = false }) {
+export function AreaChart({ data = [], labels = [], color = 'var(--brand)', height = 176, unit = '', mini = false }) {
   const on = usePlay();
   const [idx, setIdx] = useState(-1);
   const uid = useId().replace(/:/g, '');
@@ -134,24 +134,24 @@ export function GroupedBars({ data = [], series = [], height = 210, labelKey = '
 }
 
 /* ── 채워지는 진행바 (퍼센트 카운트업) ── */
-export function ProgressRow({ label, value, total, color = '#2563eb', suffix = '' }) {
+export function ProgressRow({ label, value, total, color = 'var(--brand)', suffix = '' }) {
   const on = usePlay();
   const p = total ? Math.round((value / total) * 100) : 0;
   return (
     <div style={{ margin: '12px 0' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, marginBottom: 5 }}>
         <b>{label}</b>
-        <span className="muted">{value}/{total}{suffix} · <b style={{ color: '#1d4ed8' }}><Counter value={`${p}%`} /></b></span>
+        <span className="muted">{value}/{total}{suffix} · <b style={{ color: 'var(--brand-d)' }}><Counter value={`${p}%`} /></b></span>
       </div>
       <div className="bar2" role="progressbar" aria-valuenow={Math.max(0, Math.min(100, p))} aria-valuemin={0} aria-valuemax={100} aria-label={meterLabel(label, value, total, suffix)}>
-        <i style={{ width: on ? `${p}%` : '0%', background: `linear-gradient(90deg,${color},${color}cc)`, transition: 'width 1s cubic-bezier(.25,.8,.3,1)' }} />
+        <i style={{ width: on ? `${p}%` : '0%', background: `linear-gradient(90deg,${color},color-mix(in srgb,${color} 80%,transparent))`, transition: 'width 1s cubic-bezier(.25,.8,.3,1)' }} />
       </div>
     </div>
   );
 }
 
 /* ── 도넛 (원호 스윕 + 중앙 퍼센트 카운트업) ── */
-export function Donut({ value = 0, size = 96, stroke = 11, color = '#2563eb', label = '' }) {
+export function Donut({ value = 0, size = 96, stroke = 11, color = 'var(--brand)', label = '' }) {
   const on = usePlay();
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
@@ -165,7 +165,7 @@ export function Donut({ value = 0, size = 96, stroke = 11, color = '#2563eb', la
             transform={`rotate(-90 ${size / 2} ${size / 2})`}
             style={{ strokeDasharray: c, strokeDashoffset: on ? c * (1 - p / 100) : c, transition: 'stroke-dashoffset 1.1s cubic-bezier(.3,.8,.3,1)' }} />
         </svg>
-        <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', fontWeight: 800, color: '#1d4ed8', fontSize: size * 0.22 }}>
+        <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', fontWeight: 800, color: 'var(--brand-d)', fontSize: size * 0.22 }}>
           <Counter value={`${p}%`} />
         </div>
       </div>
@@ -175,7 +175,7 @@ export function Donut({ value = 0, size = 96, stroke = 11, color = '#2563eb', la
 }
 
 /* ── 공통 KPI 카드 (아이콘·카운트업·델타 배지·스파크라인·등장) ── */
-export function KpiCard({ icon, n, l, delta, deltaDir = 'up', spark, color = '#2563eb', delay = 0 }) {
+export function KpiCard({ icon, n, l, delta, deltaDir = 'up', spark, color = 'var(--brand)', delay = 0 }) {
   return (
     <div className="card kpi2 reveal" style={{ animationDelay: `${delay}s` }}>
       <div className="top">

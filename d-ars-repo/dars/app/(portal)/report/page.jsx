@@ -15,7 +15,7 @@ import { exportSubtitle } from '@/lib/conditionSummary';
 // 기간 선택(2026-07-13 야간): 7·30·90일/전체를 골라 인쇄할 수 있다. 선택 컨트롤은 인쇄에서 숨기고(noprint),
 // 리포트 머리말에는 **서버가 실제로 적용한 구간**을 찍는다(라벨-숫자 불일치 방지). 기본값 '전체' = 기존 동작.
 const BAR_SERIES = [
-  { key: 'multimodal', label: '멀티모달', color: '#2563eb' },
+  { key: 'multimodal', label: '멀티모달', color: 'var(--brand)' },
   { key: 'completed', label: '완료', color: '#0f6b37' },
   { key: 'dropped', label: '이탈', color: '#9f1239' },
 ];

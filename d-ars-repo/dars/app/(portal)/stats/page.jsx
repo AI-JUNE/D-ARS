@@ -14,7 +14,7 @@ import { useRangeParam } from '@/lib/useRangeParam';
 import { UNIT_PRESETS, DEFAULT_UNIT, groupDaily, unitSuffix } from '@/lib/statsGroup';
 
 const BAR_SERIES = [
-  { key: 'multimodal', label: '멀티모달', color: '#2563eb' },
+  { key: 'multimodal', label: '멀티모달', color: 'var(--brand)' },
   { key: 'completed', label: '완료', color: '#0f6b37' },
   { key: 'dropped', label: '이탈', color: '#9f1239' },
 ];
@@ -101,7 +101,7 @@ export default function Stats() {
 
       <div className="grid g4">
         <KpiCard n={kIn.n} l="총 인입" delta={kIn.d?.text} deltaDir={kIn.d?.dir} spark={col('inbound')} color="#1d4ed8" delay={0} />
-        <KpiCard n={kMm.n} l="멀티모달 전환" delta={kMm.d?.text} deltaDir={kMm.d?.dir} spark={col('multimodal')} color="#2563eb" delay={0.06} />
+        <KpiCard n={kMm.n} l="멀티모달 전환" delta={kMm.d?.text} deltaDir={kMm.d?.dir} spark={col('multimodal')} color="var(--brand)" delay={0.06} />
         <KpiCard n={kDone.n} l="완료" delta={kDone.d?.text} deltaDir={kDone.d?.dir} spark={col('completed')} color="#0f6b37" delay={0.12} />
         <KpiCard n={kDrop.n} l="이탈" delta={kDrop.d?.text} deltaDir={kDrop.d?.dir} spark={col('dropped')} color="#9f1239" delay={0.18} />
       </div>
@@ -109,7 +109,7 @@ export default function Stats() {
       <div className="grid g2" style={{ marginTop: 16 }}>
         <div className="card reveal" style={{ animationDelay: '.1s' }}>
           <h3>{UNIT_PRESETS.find(u => u.key === unit)?.label} 멀티모달 전환</h3><div className="d">{days} 기준, 단위 건</div>
-          {grouped.length > 0 ? <AreaChart data={gcol('multimodal')} labels={labels} unit="건" color="#2563eb" /> : <div className="skl" style={{ height: 176 }} />}
+          {grouped.length > 0 ? <AreaChart data={gcol('multimodal')} labels={labels} unit="건" color="var(--brand)" /> : <div className="skl" style={{ height: 176 }} />}
         </div>
         <div className="card reveal" style={{ animationDelay: '.16s' }}>
           <h3>{UNIT_PRESETS.find(u => u.key === unit)?.label} 전환, 완료, 이탈</h3><div className="d">{days}</div>
@@ -131,7 +131,7 @@ export default function Stats() {
         <table className="tbl" aria-label="서비스별 상세 통계"><thead><tr><th scope="col">서비스</th><th scope="col" style={{ textAlign: 'right' }}>발송</th><th scope="col" style={{ textAlign: 'right' }}>화면 전환</th><th scope="col" style={{ textAlign: 'right' }}>문자 발송</th><th scope="col" style={{ textAlign: 'right' }}>이탈</th><th scope="col" style={{ textAlign: 'right' }}>완료</th><th scope="col">완료율</th></tr></thead>
           <tbody>{services.map(r => { const p = pct(r.done, r.sent); return (<tr key={r.name}>
             <td><b>{r.name}</b></td><td style={{ textAlign: 'right' }}>{r.sent}</td><td style={{ textAlign: 'right' }}>{r.launch}</td><td style={{ textAlign: 'right' }}>{r.sms}</td><td style={{ textAlign: 'right' }}>{r.drop}</td><td style={{ textAlign: 'right' }}><b>{r.done}</b></td>
-            <td style={{ minWidth: 120 }}><div style={{ display: 'flex', alignItems: 'center', gap: 8 }}><div className="bar2" style={{ flex: 1 }}><i style={{ width: p + '%', background: 'linear-gradient(90deg,#2563eb,#2563ebcc)' }} /></div><span className="muted" style={{ fontSize: 11, fontWeight: 700 }}>{p}%</span></div></td></tr>); })}</tbody>
+            <td style={{ minWidth: 120 }}><div style={{ display: 'flex', alignItems: 'center', gap: 8 }}><div className="bar2" style={{ flex: 1 }}><i style={{ width: p + '%', background: 'linear-gradient(90deg,var(--brand),color-mix(in srgb,var(--brand) 80%,transparent))' }} /></div><span className="muted" style={{ fontSize: 11, fontWeight: 700 }}>{p}%</span></div></td></tr>); })}</tbody>
           <tfoot>
             <tr><th scope="row">합계</th><td style={{ textAlign: 'right' }}><b>{svcSum.sent}</b></td><td style={{ textAlign: 'right' }}><b>{svcSum.launch}</b></td><td style={{ textAlign: 'right' }}><b>{svcSum.sms}</b></td><td style={{ textAlign: 'right' }}><b>{svcSum.drop}</b></td><td style={{ textAlign: 'right' }}><b>{svcSum.done}</b></td><td><b>{pct(svcSum.done, svcSum.sent)}%</b></td></tr>
           </tfoot></table>

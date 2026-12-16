@@ -149,7 +149,7 @@ export default function SavedViews({ screen, label = '저장된 뷰', clearable 
             key={v.name}
             style={{
               display: 'inline-flex', alignItems: 'center', gap: 2, maxWidth: '100%',
-              border: '1px solid ' + (on ? '#2563eb' : '#e2e8f0'), borderRadius: 999,
+              border: '1px solid ' + (on ? 'var(--brand)' : '#e2e8f0'), borderRadius: 999,
               background: on ? 'rgba(190,85,53,.08)' : '#fff', overflow: 'hidden',
             }}
           >
@@ -162,7 +162,7 @@ export default function SavedViews({ screen, label = '저장된 뷰', clearable 
               style={{
                 border: 0, background: 'transparent', borderRadius: 0, maxWidth: 180,
                 overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
-                color: on ? '#2563eb' : 'inherit', fontWeight: on ? 700 : 500,
+                color: on ? 'var(--brand)' : 'inherit', fontWeight: on ? 700 : 500,
               }}
             >
               {v.name}
