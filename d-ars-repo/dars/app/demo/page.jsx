@@ -30,7 +30,6 @@ export default function DemoPage() {
   const pickMenu = (i) => {
     setTopic(menu[i][1]);
     if (i === 0) setScreen('verify');
-    else if (i === menu.length - 1) setScreen('agent');
     else setScreen('info');
   };
   const speak = () => {
@@ -191,8 +190,8 @@ export default function DemoPage() {
               <div className="vd-kpi" style={{ '--vd-tone': 'var(--gw-danger)' }}><span>도중 종료</span><b>12%</b></div>
             </div>
             <ul className="vd-bars">
-              {menu.slice(0, 5).map(([, label], i) => {
-                const pct = [82, 74, 58, 66, 49][i];
+              {menu.map(([, label], i) => {
+                const pct = [82, 74, 58, 66, 49, 71][i];
                 return <li key={i}><span><span>{label}</span><b>완료 {pct}%</b></span><i aria-hidden="true"><b style={{ width: `${pct}%` }} /></i></li>;
               })}
             </ul>
