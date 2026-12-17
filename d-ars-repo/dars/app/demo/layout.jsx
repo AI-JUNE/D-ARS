@@ -8,7 +8,7 @@ export const metadata = {
 export default function DemoLayout({ children }) {
   return (
     <div className="vd">
-      <div className="vd-badge">시연 데이터</div>
+      <div className="vd-badge">시연 환경입니다. 실제 구축 때 고객사 대표번호와 연결합니다.</div>
       {children}
     </div>
   );

@@ -1,5 +1,5 @@
 .vd{min-height:100vh;background:var(--gw-surface-sunken);color:var(--gw-text);padding-bottom:40px}
-.vd-badge{background:var(--gw-text);color:var(--gw-surface);font-size:11px;line-height:16px;padding:3px 16px;text-align:center}
+.vd-badge{background:var(--gw-surface-sunken);color:var(--gw-text-subtle);font-size:12px;line-height:1.5;padding:5px 24px;text-align:center;border-bottom:1px solid var(--gw-border);word-break:keep-all}
 .vd-wrap{max-width:1160px;margin:0 auto;padding:20px 16px}
 .vd-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
 .vd-top h1{font-size:22px;line-height:31px;font-weight:700;margin:0;word-break:keep-all}
