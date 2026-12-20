@@ -6,6 +6,7 @@ const PATHS = {
   REQUEST_DOC: <><path d="M6 3h8l4 4v14H6z" /><path d="M9 12h6M9 16h6" /></>,
   RAG_ANSWER: <><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z" /><path d="M8 8h8" /></>,
   CHANNEL_SWITCH: <><path d="M4 8h14l-3-3M20 16H6l3 3" /></>,
+  HOURS_BRANCH: <><circle cx="12" cy="12" r="8" /><path d="M12 7v5l3 2" /></>,
   END: <><circle cx="12" cy="12" r="8" /><rect x="9" y="9" width="6" height="6" rx="1" /></>,
 };
 const FALLBACK = <circle cx="12" cy="12" r="3" />;

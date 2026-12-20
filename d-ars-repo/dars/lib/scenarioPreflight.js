@@ -1,6 +1,6 @@
 // 시나리오 배포 전 점검(PolyFlow 23). 순수 함수, 저장소와 네트워크를 쓰지 않는다.
 // 노드 목록은 위에서 아래로 이어지는 흐름이므로 「끊긴 노드」는 종료 이후에 남은 노드로 판단한다.
-const KNOWN = ['VISUAL_LAUNCH', 'SHOW_MENU', 'SHOW_CARD', 'REQUEST_DOC', 'RAG_ANSWER', 'CHANNEL_SWITCH', 'END'];
+const KNOWN = ['VISUAL_LAUNCH', 'SHOW_MENU', 'SHOW_CARD', 'REQUEST_DOC', 'RAG_ANSWER', 'CHANNEL_SWITCH', 'HOURS_BRANCH', 'END'];
 
 export function preflight(nodes, opts = {}) {
   const list = Array.isArray(nodes) ? nodes : [];
