@@ -5,6 +5,7 @@ export const NODE_TYPES = {
   REQUEST_DOC:{c:'#92400e',name:'필요서류 안내'},
   RAG_ANSWER:{c:'#7d5ba6',name:'RAG 응답'},
   CHANNEL_SWITCH:{c:'#9f1239',name:'채널 전환'},
+  HOURS_BRANCH:{c:'#0e6b73',name:'운영 시간 분기'},
   END:{c:'#555',name:'종료'},
 };
 export const journey=['런칭','본인확인','상담','안내·발송','완료'];

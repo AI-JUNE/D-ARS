@@ -4,6 +4,7 @@
 // 설계: 하위호환 — 값이 없으면 기존 기본값 흐름을 그대로 유지, 있으면 길이/타입만 안전화.
 
 import { badRequest as apiBadRequest } from './apiError.js';
+import { sanitizeConfig } from './hoursBranch.js';
 
 // 문자열을 문자열로 강제하고 최대 길이로 자름(제어문자·양끝 공백 제거).
 export function clampStr(v, max = 200) {
@@ -32,9 +33,14 @@ export function badRequest(error = 'invalid request') {
 // 시나리오 노드 배열 안전화: 배열이 아니면 null, 최대 개수 제한.
 export function clampNodes(nodes, maxNodes = 100) {
   if (!Array.isArray(nodes)) return null;
-  return nodes.slice(0, maxNodes).map((n) => ({
-    id: n?.id,
-    type: clampStr(n?.type, 40),
-    label: clampStr(n?.label, 120),
-  }));
+  return nodes.slice(0, maxNodes).map((n) => {
+    const out = {
+      id: n?.id,
+      type: clampStr(n?.type, 40),
+      label: clampStr(n?.label, 120),
+    };
+    // 운영 시간 분기 노드만 설정(요일, 시각, 공휴일)을 보관한다.
+    if (out.type === 'HOURS_BRANCH') out.config = sanitizeConfig(n?.config);
+    return out;
+  });
 }

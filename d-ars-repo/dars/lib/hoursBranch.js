@@ -44,6 +44,32 @@ export function classify(now, hours, holidays = []) {
   return open ? { exit: '업무시간', reason: 'open', date: ymd } : { exit: '시간 외', reason: 'closed', date: ymd };
 }
 
+// 새 노드의 기본 설정(평일 09:00~18:00, 공휴일 없음).
+export function defaultConfig() {
+  return { hours: { weekdays: [1, 2, 3, 4, 5], start: '09:00', end: '18:00' }, holidays: [] };
+}
+
+// 저장 전 설정 정리. 알 수 없는 값은 버리고, 날짜 형식이 틀린 공휴일은 제외하며 최대 400건으로 자른다.
+export function sanitizeConfig(cfg) {
+  const base = defaultConfig();
+  const c = cfg && typeof cfg === 'object' ? cfg : {};
+  const h = c.hours && typeof c.hours === 'object' ? c.hours : {};
+  const weekdays = Array.isArray(h.weekdays)
+    ? [...new Set(h.weekdays.filter((d) => Number.isInteger(d) && d >= 0 && d <= 6))].sort()
+    : base.hours.weekdays;
+  const holidays = Array.isArray(c.holidays)
+    ? [...new Set(c.holidays.map((d) => String(d).trim()).filter(isValidDate))].sort().slice(0, 400)
+    : [];
+  return {
+    hours: {
+      weekdays,
+      start: parseHHMM(h.start) === null ? base.hours.start : h.start,
+      end: parseHHMM(h.end) === null ? base.hours.end : h.end,
+    },
+    holidays,
+  };
+}
+
 // 노드 연결 점검: 출구 3개가 모두 다음 노드를 가리켜야 한다. exits: { '업무시간': id, '공휴일': id, '시간 외': id }
 export function checkExits(exits) {
   const missing = EXITS.filter((x) => !exits || exits[x] === undefined || exits[x] === null || exits[x] === '');

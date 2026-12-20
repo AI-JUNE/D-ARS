@@ -32,6 +32,8 @@ import { pressableProps } from '@/lib/keyActivate';
 // (회귀 방지: tests/importcase.test.mjs)
 import Toast, { useToast } from '@/lib/Toast.jsx';
 import { preflight } from '@/lib/scenarioPreflight';
+import { defaultConfig } from '@/lib/hoursBranch';
+import HoursBranchEditor from '@/lib/HoursBranchEditor.jsx';
 import { diffNodes, summarizeDiff, pushVersion, loadVersions, saveVersions } from '@/lib/scenarioVersions';
 
 /* 표 뷰 + 서버 전체 기준 정렬(2026-07-13 야간 · 14회차).
@@ -166,7 +168,8 @@ export default function Scenarios() {
 
   if (!cur) return <div className="card">불러오는 중…</div>;
 
-  const addNode = (type) => setCur({ ...cur, nodes: [...cur.nodes, { id: Math.max(0,...cur.nodes.map(n=>n.id))+1, type, label: NODE_TYPES[type].name }] });
+  const addNode = (type) => setCur({ ...cur, nodes: [...cur.nodes, { id: Math.max(0,...cur.nodes.map(n=>n.id))+1, type, label: NODE_TYPES[type].name, ...(type==='HOURS_BRANCH' ? { config: defaultConfig() } : {}) }] });
+  const setConfig = (id, config) => setCur({ ...cur, nodes: cur.nodes.map(x=>x.id===id?{...x,config}:x) });
   const delNode = (id) => setCur({ ...cur, nodes: cur.nodes.filter(n=>n.id!==id) });
   const move = (id, dir) => { const ns=[...cur.nodes]; const i=ns.findIndex(n=>n.id===id); const j=i+dir; if(j<0||j>=ns.length)return; [ns[i],ns[j]]=[ns[j],ns[i]]; setCur({...cur,nodes:ns}); };
   const editLabel = (id) => { const n=cur.nodes.find(x=>x.id===id); const v=prompt('라벨', n.label); if(v===null)return; setCur({...cur,nodes:cur.nodes.map(x=>x.id===id?{...x,label:v}:x)}); };
@@ -310,7 +313,8 @@ export default function Scenarios() {
               </div>
             )}
             {cur.nodes.map((n,i)=>{const t=NODE_TYPES[n.type]||{c:'#999',name:n.type};return (
-              <div className="node" key={n.id}>
+              <div key={n.id}>
+              <div className="node">
                 <div className="ic" style={{background:t.c}}><NodeIcon type={n.type} size={18} /></div>
                 <div className="body"><b>{t.name}</b><span>{n.label}</span></div>
                 <span className="muted" style={{fontSize:11,fontWeight:700}}>#{i+1}</span>
@@ -320,6 +324,8 @@ export default function Scenarios() {
                 <button type="button" className="btn sm" aria-label={`${t.name} 노드 #${i+1} 위로 이동`} onClick={()=>move(n.id,-1)}>위로</button>
                 <button type="button" className="btn sm" aria-label={`${t.name} 노드 #${i+1} 아래로 이동`} onClick={()=>move(n.id,1)}>아래로</button>
                 <button type="button" className="btn sm danger" aria-label={`${t.name} 노드 #${i+1} 삭제`} onClick={()=>delNode(n.id)}>삭제</button>
+              </div>
+              {n.type==='HOURS_BRANCH' && <HoursBranchEditor node={n} onChange={(c)=>setConfig(n.id,c)} />}
               </div>);})}
             {cur.nodes.length===0 && <div className="d">노드가 없습니다. 오른쪽 팔레트에서 추가하세요.</div>}
           </div>

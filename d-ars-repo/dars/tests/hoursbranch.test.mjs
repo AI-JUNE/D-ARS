@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { classify, validateHours, checkExits, parseHHMM, isValidDate } from '../lib/hoursBranch.js';
+import { classify, validateHours, checkExits, parseHHMM, isValidDate, defaultConfig, sanitizeConfig } from '../lib/hoursBranch.js';
+import { clampNodes } from '../lib/validate.js';
+import { NODE_TYPES } from '../lib/ui.js';
 import { preflight } from '../lib/scenarioPreflight.js';
 
 const hours = { weekdays: [1, 2, 3, 4, 5], start: '09:00', end: '18:00' };
@@ -45,8 +47,42 @@ test('출구 3개가 모두 연결돼야 한다', () => {
 test('배포 전 점검이 운영 시간 분기 노드 유형을 알고 있다', () => {
   const r = preflight([
     { id: 1, type: 'VISUAL_LAUNCH', label: '시작' },
-    { id: 2, type: 'HOURS_BRANCH', label: '운영 시간 분기' },
+    { id: 2, type: 'HOURS_BRANCH', label: '운영 시간 분기', config: defaultConfig() },
     { id: 3, type: 'END', label: '종료' },
   ]);
   assert.equal(r.ok, true);
+});
+
+test('설정이 없거나 잘못된 운영 시간 분기 노드는 배포 전 점검에서 막힌다', () => {
+  const base = [{ id: 1, type: 'VISUAL_LAUNCH', label: '시작' }, { id: 3, type: 'END', label: '종료' }];
+  const none = preflight([base[0], { id: 2, type: 'HOURS_BRANCH', label: '분기' }, base[1]]);
+  assert.equal(none.ok, false);
+  assert.ok(none.issues.some((i) => i.code === 'hours-config'));
+  const bad = defaultConfig();
+  bad.hours.start = '19:00';
+  const r = preflight([base[0], { id: 2, type: 'HOURS_BRANCH', label: '분기', config: bad }, base[1]]);
+  assert.equal(r.ok, false);
+});
+
+test('sanitizeConfig: 잘못된 값은 버리고 기본값으로 채운다', () => {
+  const c = sanitizeConfig({ hours: { weekdays: [1, 1, 9, 'x', 3], start: '25:00', end: '17:30' }, holidays: ['2026-12-25', '2026-13-40', '2026-12-25', 'abc'] });
+  assert.deepEqual(c.hours.weekdays, [1, 3]);
+  assert.equal(c.hours.start, '09:00');
+  assert.equal(c.hours.end, '17:30');
+  assert.deepEqual(c.holidays, ['2026-12-25']);
+  assert.deepEqual(sanitizeConfig(null), defaultConfig());
+});
+
+test('clampNodes: 운영 시간 분기 노드만 설정을 보관한다', () => {
+  const out = clampNodes([
+    { id: 1, type: 'HOURS_BRANCH', label: 'a', config: { hours: { weekdays: [0], start: '08:00', end: '12:00' }, holidays: ['2027-01-01'] } },
+    { id: 2, type: 'END', label: 'b', config: { x: 1 } },
+  ]);
+  assert.equal(out[0].config.hours.start, '08:00');
+  assert.deepEqual(out[0].config.holidays, ['2027-01-01']);
+  assert.equal('config' in out[1], false);
+});
+
+test('팔레트에 운영 시간 분기 노드가 등록되어 있다', () => {
+  assert.equal(NODE_TYPES.HOURS_BRANCH.name, '운영 시간 분기');
 });
