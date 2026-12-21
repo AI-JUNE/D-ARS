@@ -8,6 +8,8 @@ export const dynamic = 'force-static';
 // 제품 소개 화면이 '관리자'로 표기된다. 이 페이지에서만 제품 기준 제목·설명으로 덮어쓴다.
 export const metadata = {
   title: 'D-ARS 보이는 ARS 솔루션',
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true } },
+  alternates: { canonical: 'https://dars.gowon.co.kr/' },
   description: 'AI 음성봇과 보이는 ARS로 전화 인입부터 화면 안내까지 잇는 디지털 ARS 솔루션.',
   openGraph: {
     title: 'D-ARS 보이는 ARS 솔루션',

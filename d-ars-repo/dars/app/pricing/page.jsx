@@ -3,7 +3,11 @@ import { LEGAL_META } from '@/lib/legalContent';
 import { PLANS, contactHref } from '@/lib/plans';
 
 // 루트 템플릿 '%s · D-ARS' 가 접미를 붙이므로 세그먼트 제목만 지정(중복 '· D-ARS · D-ARS' 방지).
-export const metadata = { title: '요금제', description: 'D-ARS(보이는 ARS) 요금제: 파일럿, 표준, 기관' };
+export const metadata = {
+  title: '요금제', description: 'D-ARS(보이는 ARS) 요금제: 파일럿, 표준, 기관',
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true } },
+  alternates: { canonical: 'https://dars.gowon.co.kr/pricing' },
+};
 
 const TR='var(--brand)', TRD='var(--brand-d)', INK='#0f172a', MUT='#64748b';
 const PAGE='#f8fafc', CARD='#ffffff', LINE='#e2e8f0', BADGE='#eef4ff';
