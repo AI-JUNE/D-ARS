@@ -322,3 +322,8 @@ AICC 라인 규격: primary `#2563EB` · ink `#0F172A` · line `#E2E8F0` · bg `
 - 운영 시간 분기 노드의 출구 3개(업무시간, 공휴일, 시간 외)마다 연결할 노드를 고르는 선택 상자를 편집 구역에 넣었다(lib/HoursBranchEditor.jsx). 지정하지 않으면 기존대로 순서상 다음 노드로 이어진다. 연결은 config.exits 에 노드 id 로 저장하고 정수 id 만 보관한다(sanitizeConfig). 배포 전 점검이 없는 노드, 자기 자신, 앞쪽 노드로 되돌아가는 연결, 다음 노드 없음을 막는다(lib/hoursBranch.js resolveExit, checkExitTargets, lib/scenarioPreflight.js). 테스트 5건 추가(tests/hoursbranch.test.mjs).
 - 남은 항목: 흐름도 캔버스에 분기선 그리기, hub 공통 달력 연결, 로고 규칙(원본 이미지가 작업 폴더 밖), 세 폭 육안 확인.
 - 검증: 테스트 1,504건 통과(글롭 기준), next build 통과. 1440, 1024, 390 폭 육안 확인은 하지 못했다(화면 캡처 도구를 쓰지 못함).
+
+## 2026-12-21 (3) PolyFlow 보이는 ARS 줄: 운영 시간 분기 요약과 일시 미리 보기 (「DS 7단계 완료」 아님)
+- 운영 시간 분기 편집 구역에 출구 3개의 연결 대상을 순번과 이름으로 보여 주는 분기 요약과, 한국 시간 일시를 넣으면 어느 출구로 어느 노드에 이어지는지 알려 주는 미리 보기를 넣었다(lib/HoursBranchEditor.jsx, lib/hoursBranch.js describeBranches, previewAt). 흐름도 캔버스는 이 앱에 없어 선 그리기 대신 목록으로 표시했다. 테스트 4건(tests/hoursbranch-preview.test.mjs).
+- 남은 항목: hub 공통 달력 연결, 로고 규칙(원본 이미지가 작업 폴더 밖), 세 폭 육안 확인.
+- 검증: 테스트 1,508건 통과(글롭 기준), next build 통과. 1440, 1024, 390 폭 육안 확인은 하지 못했다(화면 캡처 도구를 쓰지 못함).

@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { EXITS, isValidDate, validateHours, resolveExit } from '@/lib/hoursBranch';
+import { EXITS, isValidDate, validateHours, resolveExit, describeBranches, previewAt } from '@/lib/hoursBranch';
 
 const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
 
@@ -10,6 +10,7 @@ export default function HoursBranchEditor({ node, nodes = [], onChange }) {
   const cfg = node.config;
   const [day, setDay] = useState('');
   const [err, setErr] = useState('');
+  const [pv, setPv] = useState('');
   if (!cfg) return null;
   const v = validateHours(cfg.hours);
   const set = (patch) => onChange({ ...cfg, ...patch });
@@ -34,6 +35,7 @@ export default function HoursBranchEditor({ node, nodes = [], onChange }) {
     onChange(next);
   };
   const id = `hb-${node.id}`;
+  const pr = pv ? previewAt(nodes, nodes.findIndex((m) => m.id === node.id), pv) : null;
   return (
     <div style={{ margin: '4px 0 12px 46px', fontSize: 12, wordBreak: 'break-word' }}>
       <div className="d" style={{ margin: '0 0 6px' }}>출구 3개의 연결 노드(한국 시간 기준). 지정하지 않으면 다음 노드로 이어집니다.</div>
@@ -86,6 +88,23 @@ export default function HoursBranchEditor({ node, nodes = [], onChange }) {
           ))}
         </ul>
       )}
+      <div style={{ margin: '10px 0 0' }}>
+        <div className="d" style={{ margin: '0 0 4px' }}>분기 요약</div>
+        <ul style={{ margin: 0, paddingLeft: 16 }}>
+          {describeBranches(nodes, nodes.findIndex((m) => m.id === node.id)).map((b) => (
+            <li key={b.exit}>{b.exit}: {b.pos >= 0 ? `#${b.pos + 1} ${b.label}${b.explicit ? '' : '(다음 노드)'}` : '연결 없음'}</li>
+          ))}
+        </ul>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 6 }}>
+          <label htmlFor={id + '-p'}>미리 보기 일시(한국 시간)</label>
+          <input id={id + '-p'} className="input" type="datetime-local" value={pv} onChange={(e) => setPv(e.target.value)} />
+        </div>
+        {pv && (pr ? (
+          <div role="status" className="d" style={{ margin: '4px 0 0' }}>
+            {pr.exit} 출구로 나가 {pr.target && pr.target.pos >= 0 ? `#${pr.target.pos + 1} ${pr.target.label}` : '연결 없음'}(으)로 이어집니다.
+          </div>
+        ) : <div role="status" className="d" style={{ margin: '4px 0 0' }}>일시 형식이 올바르지 않거나 설정에 오류가 있습니다.</div>)}
+      </div>
       {!v.ok && <ul role="status" style={{ margin: '6px 0 0', paddingLeft: 16 }}>{v.issues.map((t) => <li key={t}>{t}</li>)}</ul>}
     </div>
   );

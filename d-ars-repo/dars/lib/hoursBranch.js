@@ -105,6 +105,28 @@ export function checkExitTargets(nodes, index) {
   return issues;
 }
 
+// 분기 요약: 출구마다 연결 대상(순번, 이름)을 돌려준다. 화면의 분기 목록과 미리 보기에 쓴다.
+export function describeBranches(nodes, index) {
+  const list = Array.isArray(nodes) ? nodes : [];
+  return EXITS.map((x) => {
+    const id = resolveExit(list, index, x);
+    const pos = id === null ? -1 : list.findIndex((m) => m && m.id === id);
+    return { exit: x, id, pos, label: pos >= 0 ? String(list[pos].label || '') : '', explicit: !!(list[index] && list[index].config && list[index].config.exits && list[index].config.exits[x] !== undefined) };
+  });
+}
+
+// 미리 보기: 'YYYY-MM-DDTHH:mm'(한국 시간으로 해석)에 해당하는 출구와 연결 대상. 형식이 틀리면 null.
+export function previewAt(nodes, index, localKst) {
+  const m = /^(\d{4}-\d{2}-\d{2})T([01]\d|2[0-3]):([0-5]\d)$/.exec(String(localKst || ''));
+  if (!m || !isValidDate(m[1])) return null;
+  const n = (nodes || [])[index];
+  if (!n || !n.config) return null;
+  const at = new Date(`${m[1]}T${m[2]}:${m[3]}:00+09:00`);
+  const r = classify(at, n.config.hours, n.config.holidays);
+  const b = describeBranches(nodes, index).find((x) => x.exit === r.exit);
+  return { exit: r.exit, reason: r.reason, target: b || null };
+}
+
 // 노드 연결 점검: 출구 3개가 모두 다음 노드를 가리켜야 한다. exits: { '업무시간': id, '공휴일': id, '시간 외': id }
 export function checkExits(exits) {
   const missing = EXITS.filter((x) => !exits || exits[x] === undefined || exits[x] === null || exits[x] === '');
