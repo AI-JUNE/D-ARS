@@ -280,7 +280,7 @@ footer a:hover{color:#fff}
     <div class="hero-badge">컨택센터 보이는 ARS</div>
     <h1>음성 ARS 안내를<br><span class="accent">고객 휴대폰 화면으로</span></h1>
     <p>통화 중인 고객에게 문자로 링크를 발송해 메뉴 선택과 정보 입력 화면을 휴대폰에 제공합니다. 계좌번호와 인증번호는 화면에서 입력받고, 화면 연결이 끊기면 음성 안내로 전환합니다.</p>
-    <div class="hero-cta"><a class="btn btn-primary" href="/visual">데모 화면</a><a class="btn btn-outline" href="#lp-solution">서비스 소개</a></div>
+    <div class="hero-cta"><a class="btn btn-primary" href="/demo">데모 화면</a><a class="btn btn-outline" href="#lp-solution">서비스 소개</a></div>
     <p class="hero-note">이 서비스의 일부 응대와 안내문은 인공지능이 생성합니다. 요금과 도입 조건은 <a href="/pricing">요금 안내</a>에 정리되어 있습니다.</p>
   </div>
   <div class="viz">
@@ -402,7 +402,7 @@ footer a:hover{color:#fff}
   <div class="fgrid">
     <div><div class="logo" style="color:#fff;margin-bottom:14px"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><rect x="1" y="9" width="3" height="6" rx="1.5" fill="#3b82f6"/><rect x="6" y="5" width="3" height="14" rx="1.5" fill="#60a5fa"/><rect x="11" y="2" width="3" height="20" rx="1.5" fill="#3b82f6"/><rect x="16" y="6" width="3" height="12" rx="1.5" fill="#60a5fa"/><rect x="21" y="9" width="2.4" height="6" rx="1.2" fill="#3b82f6"/></svg>D-ARS</div><p style="font-size:14px;max-width:300px">통화 중 고객 휴대폰으로 안내 화면을 제공하는 보이는 ARS 서비스입니다.</p></div>
     <div><h5>서비스</h5><a href="#lp-solution">서비스 소개</a><a href="#lp-product">제품 구성</a><a href="#lp-cases">적용 업무</a><a href="#lp-process">도입 절차</a></div>
-    <div><h5>이용 안내</h5><a href="#lp-pricing">요금 안내</a><a href="/visual">데모 화면</a><a href="/login">로그인</a></div>
+    <div><h5>이용 안내</h5><a href="#lp-pricing">요금 안내</a><a href="/demo">데모 화면</a><a href="/login">로그인</a></div>
     <div><h5>문의</h5><a href="${contactHref(LEGAL_META.contactEmail, '')}">도입 문의</a><a href="mailto:${LEGAL_META.contactEmail}">${LEGAL_META.contactEmail}</a></div>
   </div>
   <div class="fbottom"><span>${LEGAL_META.operator}${LEGAL_META.businessNumber ? ` | 사업자등록번호 ${LEGAL_META.businessNumber}` : ''} | 문의 ${LEGAL_META.contactEmail}</span><span class="badge-ai"><a href="/legal/privacy" class="flink">개인정보처리방침</a><a href="/legal/terms" class="flink">이용약관</a></span></div>
