@@ -1,12 +1,12 @@
 'use client';
 import { useState } from 'react';
-import { EXITS, isValidDate, validateHours } from '@/lib/hoursBranch';
+import { EXITS, isValidDate, validateHours, resolveExit } from '@/lib/hoursBranch';
 
 const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
 
 // 운영 시간 분기 노드의 설정 편집(요일, 시작과 종료 시각, 공휴일 날짜 목록).
 // 출구 3개(업무시간, 공휴일, 시간 외)는 노드 순서상 다음 노드로 이어진다. hub 공통 달력 연결 전까지 공휴일은 직접 입력한다.
-export default function HoursBranchEditor({ node, onChange }) {
+export default function HoursBranchEditor({ node, nodes = [], onChange }) {
   const cfg = node.config;
   const [day, setDay] = useState('');
   const [err, setErr] = useState('');
@@ -26,10 +26,36 @@ export default function HoursBranchEditor({ node, onChange }) {
     set({ holidays: [...cfg.holidays, s].sort() });
     setDay('');
   };
+  const setExit = (x, val) => {
+    const exits = { ...(cfg.exits || {}) };
+    if (val === '') delete exits[x]; else exits[x] = Number(val);
+    const next = { ...cfg, exits };
+    if (Object.keys(exits).length === 0) delete next.exits;
+    onChange(next);
+  };
   const id = `hb-${node.id}`;
   return (
     <div style={{ margin: '4px 0 12px 46px', fontSize: 12, wordBreak: 'break-word' }}>
-      <div className="d" style={{ margin: '0 0 6px' }}>출구: {EXITS.join(', ')} (한국 시간 기준)</div>
+      <div className="d" style={{ margin: '0 0 6px' }}>출구 3개의 연결 노드(한국 시간 기준). 지정하지 않으면 다음 노드로 이어집니다.</div>
+      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 8 }}>
+        {EXITS.map((x) => {
+          const cur = cfg.exits && cfg.exits[x] !== undefined ? String(cfg.exits[x]) : '';
+          const idx = nodes.findIndex((m) => m.id === node.id);
+          const auto = resolveExit(nodes, idx, x);
+          const autoNode = nodes.find((m) => m.id === auto);
+          return (
+            <div key={x}>
+              <label className="d" htmlFor={`${id}-x-${x}`} style={{ display: 'block' }}>{x}</label>
+              <select id={`${id}-x-${x}`} className="input" value={cur} onChange={(e) => setExit(x, e.target.value)}>
+                <option value="">{autoNode ? `다음 노드(${autoNode.label})` : '다음 노드 없음'}</option>
+                {nodes.filter((m) => m.id !== node.id).map((m) => (
+                  <option key={m.id} value={m.id}>{`#${nodes.indexOf(m) + 1} ${m.label}`}</option>
+                ))}
+              </select>
+            </div>
+          );
+        })}
+      </div>
       <fieldset style={{ border: 0, padding: 0, margin: '0 0 6px' }}>
         <legend className="d">운영 요일</legend>
         {DAYS.map((name, d) => (

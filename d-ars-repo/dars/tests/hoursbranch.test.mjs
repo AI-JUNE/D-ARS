@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { classify, validateHours, checkExits, parseHHMM, isValidDate, defaultConfig, sanitizeConfig } from '../lib/hoursBranch.js';
+import { classify, validateHours, checkExits, parseHHMM, isValidDate, defaultConfig, sanitizeConfig, resolveExit, checkExitTargets } from '../lib/hoursBranch.js';
 import { clampNodes } from '../lib/validate.js';
 import { NODE_TYPES } from '../lib/ui.js';
 import { preflight } from '../lib/scenarioPreflight.js';
@@ -81,6 +81,40 @@ test('clampNodes: 운영 시간 분기 노드만 설정을 보관한다', () => 
   assert.equal(out[0].config.hours.start, '08:00');
   assert.deepEqual(out[0].config.holidays, ['2027-01-01']);
   assert.equal('config' in out[1], false);
+});
+
+test('출구 연결: 지정이 없으면 다음 노드, 지정하면 그 노드로 이어진다', () => {
+  const nodes = [
+    { id: 1, type: 'VISUAL_LAUNCH', label: '시작' },
+    { id: 2, type: 'HOURS_BRANCH', label: '분기', config: { ...defaultConfig(), exits: { 공휴일: 5 } } },
+    { id: 3, type: 'SHOW_MENU', label: '메뉴' },
+    { id: 5, type: 'END', label: '종료' },
+  ];
+  assert.equal(resolveExit(nodes, 1, '업무시간'), 3);
+  assert.equal(resolveExit(nodes, 1, '공휴일'), 5);
+  assert.deepEqual(checkExitTargets(nodes, 1), []);
+});
+
+test('출구 연결 점검: 없는 노드, 자기 자신, 되돌아가기, 다음 노드 없음을 막는다', () => {
+  const mk = (exits) => [
+    { id: 1, type: 'VISUAL_LAUNCH', label: '시작' },
+    { id: 2, type: 'HOURS_BRANCH', label: '분기', config: { ...defaultConfig(), exits } },
+    { id: 3, type: 'END', label: '종료' },
+  ];
+  assert.equal(checkExitTargets(mk({ 업무시간: 99 }), 1).length, 1);
+  assert.equal(checkExitTargets(mk({ 공휴일: 2 }), 1).length, 1);
+  assert.equal(checkExitTargets(mk({ '시간 외': 1 }), 1).length, 1);
+  const last = [{ id: 1, type: 'HOURS_BRANCH', label: '분기', config: defaultConfig() }];
+  assert.equal(checkExitTargets(last, 0).length, 3);
+  const r = preflight(mk({ 업무시간: 99 }));
+  assert.equal(r.ok, false);
+  assert.ok(r.issues.some((i) => i.code === 'hours-exit'));
+});
+
+test('sanitizeConfig: 출구 연결은 정수 id 만 보관한다', () => {
+  const c = sanitizeConfig({ exits: { 업무시간: 3, 공휴일: 'x', '시간 외': -1, 기타: 2 } });
+  assert.deepEqual(c.exits, { 업무시간: 3 });
+  assert.equal('exits' in sanitizeConfig({ exits: { 공휴일: 'x' } }), false);
 });
 
 test('팔레트에 운영 시간 분기 노드가 등록되어 있다', () => {

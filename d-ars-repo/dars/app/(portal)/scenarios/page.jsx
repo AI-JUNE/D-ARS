@@ -325,7 +325,7 @@ export default function Scenarios() {
                 <button type="button" className="btn sm" aria-label={`${t.name} 노드 #${i+1} 아래로 이동`} onClick={()=>move(n.id,1)}>아래로</button>
                 <button type="button" className="btn sm danger" aria-label={`${t.name} 노드 #${i+1} 삭제`} onClick={()=>delNode(n.id)}>삭제</button>
               </div>
-              {n.type==='HOURS_BRANCH' && <HoursBranchEditor node={n} onChange={(c)=>setConfig(n.id,c)} />}
+              {n.type==='HOURS_BRANCH' && <HoursBranchEditor node={n} nodes={cur.nodes} onChange={(c)=>setConfig(n.id,c)} />}
               </div>);})}
             {cur.nodes.length===0 && <div className="d">노드가 없습니다. 오른쪽 팔레트에서 추가하세요.</div>}
           </div>

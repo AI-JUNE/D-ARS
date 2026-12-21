@@ -60,7 +60,7 @@ export function sanitizeConfig(cfg) {
   const holidays = Array.isArray(c.holidays)
     ? [...new Set(c.holidays.map((d) => String(d).trim()).filter(isValidDate))].sort().slice(0, 400)
     : [];
-  return {
+  const out = {
     hours: {
       weekdays,
       start: parseHHMM(h.start) === null ? base.hours.start : h.start,
@@ -68,6 +68,41 @@ export function sanitizeConfig(cfg) {
     },
     holidays,
   };
+  // 출구별 연결 노드 id. 지정하지 않은 출구는 노드 순서상 다음 노드로 이어진다.
+  if (c.exits && typeof c.exits === 'object') {
+    const exits = {};
+    for (const x of EXITS) {
+      const t = c.exits[x];
+      if (Number.isInteger(t) && t >= 0) exits[x] = t;
+    }
+    if (Object.keys(exits).length > 0) out.exits = exits;
+  }
+  return out;
+}
+
+// 출구가 가리키는 노드 id. 지정이 없으면 순서상 다음 노드, 다음 노드가 없으면 null.
+export function resolveExit(nodes, index, exitName) {
+  const list = Array.isArray(nodes) ? nodes : [];
+  const n = list[index];
+  const t = n && n.config && n.config.exits ? n.config.exits[exitName] : undefined;
+  if (t !== undefined && t !== null) return t;
+  const next = list[index + 1];
+  return next ? next.id : null;
+}
+
+// 출구 연결 대상 점검: 없는 노드, 자기 자신, 앞쪽 노드(되돌아가는 연결)를 찾아 문구로 돌려준다.
+export function checkExitTargets(nodes, index) {
+  const list = Array.isArray(nodes) ? nodes : [];
+  const issues = [];
+  EXITS.forEach((x) => {
+    const target = resolveExit(list, index, x);
+    if (target === null) { issues.push(`${x} 출구가 이어질 노드가 없습니다.`); return; }
+    const pos = list.findIndex((m) => m && m.id === target);
+    if (pos < 0) issues.push(`${x} 출구가 없는 노드를 가리킵니다.`);
+    else if (pos === index) issues.push(`${x} 출구가 자기 자신을 가리킵니다.`);
+    else if (pos < index) issues.push(`${x} 출구가 앞쪽 노드(#${pos + 1})로 되돌아갑니다.`);
+  });
+  return issues;
 }
 
 // 노드 연결 점검: 출구 3개가 모두 다음 노드를 가리켜야 한다. exits: { '업무시간': id, '공휴일': id, '시간 외': id }
