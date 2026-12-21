@@ -13,7 +13,7 @@ export function diffNodes(a, b) {
   const B = Array.isArray(b) ? b : [];
   const am = new Map(A.map((n, i) => [nodeKey(n), { n, i }]));
   const bm = new Map(B.map((n, i) => [nodeKey(n), { n, i }]));
-  const out = { added: [], removed: [], relabeled: [], retyped: [], moved: [], unchanged: 0 };
+  const out = { added: [], removed: [], relabeled: [], retyped: [], moved: [], reconfigured: [], unchanged: 0 };
   for (const [k, { n, i }] of bm) {
     const prev = am.get(k);
     if (!prev) { out.added.push({ id: n.id, type: n.type, label: n.label, pos: i + 1 }); continue; }
@@ -21,12 +21,13 @@ export function diffNodes(a, b) {
     if (prev.n.label !== n.label) { same = false; out.relabeled.push({ id: n.id, from: prev.n.label, to: n.label }); }
     if (prev.n.type !== n.type) { same = false; out.retyped.push({ id: n.id, from: prev.n.type, to: n.type }); }
     if (prev.i !== i) { same = false; out.moved.push({ id: n.id, from: prev.i + 1, to: i + 1 }); }
+    if (JSON.stringify(prev.n.config ?? null) !== JSON.stringify(n.config ?? null)) { same = false; out.reconfigured.push({ id: n.id, label: n.label }); }
     if (same) out.unchanged += 1;
   }
   for (const [k, { n, i }] of am) {
     if (!bm.has(k)) out.removed.push({ id: n.id, type: n.type, label: n.label, pos: i + 1 });
   }
-  out.changed = out.added.length + out.removed.length + out.relabeled.length + out.retyped.length + out.moved.length;
+  out.changed = out.added.length + out.removed.length + out.relabeled.length + out.retyped.length + out.moved.length + out.reconfigured.length;
   return out;
 }
 
@@ -39,6 +40,7 @@ export function summarizeDiff(d) {
   if (d.relabeled.length) parts.push(`라벨 변경 ${d.relabeled.length}`);
   if (d.retyped.length) parts.push(`유형 변경 ${d.retyped.length}`);
   if (d.moved.length) parts.push(`순서 변경 ${d.moved.length}`);
+  if (d.reconfigured && d.reconfigured.length) parts.push(`설정 변경 ${d.reconfigured.length}`);
   return parts.join(', ');
 }
 

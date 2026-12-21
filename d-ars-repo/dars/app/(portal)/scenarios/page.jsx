@@ -349,6 +349,7 @@ export default function Scenarios() {
                       {cmpDiff.relabeled.map(n=><li key={'l'+n.id}>라벨: {n.from}에서 {n.to}로</li>)}
                       {cmpDiff.retyped.map(n=><li key={'t'+n.id}>유형: {n.from}에서 {n.to}로</li>)}
                       {cmpDiff.moved.map(n=><li key={'m'+n.id}>순서: #{n.from}에서 #{n.to}로</li>)}
+                      {(cmpDiff.reconfigured||[]).map(n=><li key={'c'+n.id}>설정: {n.label}</li>)}
                     </ul>
                   </div>
                 )}

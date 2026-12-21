@@ -327,3 +327,8 @@ AICC 라인 규격: primary `#2563EB` · ink `#0F172A` · line `#E2E8F0` · bg `
 - 운영 시간 분기 편집 구역에 출구 3개의 연결 대상을 순번과 이름으로 보여 주는 분기 요약과, 한국 시간 일시를 넣으면 어느 출구로 어느 노드에 이어지는지 알려 주는 미리 보기를 넣었다(lib/HoursBranchEditor.jsx, lib/hoursBranch.js describeBranches, previewAt). 흐름도 캔버스는 이 앱에 없어 선 그리기 대신 목록으로 표시했다. 테스트 4건(tests/hoursbranch-preview.test.mjs).
 - 남은 항목: hub 공통 달력 연결, 로고 규칙(원본 이미지가 작업 폴더 밖), 세 폭 육안 확인.
 - 검증: 테스트 1,508건 통과(글롭 기준), next build 통과. 1440, 1024, 390 폭 육안 확인은 하지 못했다(화면 캡처 도구를 쓰지 못함).
+
+## 2026-12-22 PolyFlow 22 보강: 시나리오 버전 비교에 노드 설정 변경 반영 (「DS 7단계 완료」 아님)
+- 버전 비교(lib/scenarioVersions.js diffNodes)가 노드 설정(config, 운영 시간 분기의 요일, 시각, 공휴일, 출구 연결)을 보지 않아 설정만 바뀐 버전은 「변경 없음」으로 나오던 빈틈을 막았다. 결과에 reconfigured 를 더하고 요약에 「설정 변경 n」, 비교 목록에 「설정: 노드 이름」을 표시한다(app/(portal)/scenarios/page.jsx). 테스트 3건(tests/scenarioversions-config.test.mjs).
+- 남은 항목: hub 공통 달력 연결, 로고 규칙(원본 이미지가 작업 폴더 밖), 세 폭 육안 확인.
+- 검증: 테스트 1,511건 통과(글롭 기준), next build 통과. 화면 검사(12-21 15:00) 문제 0건. 1440, 1024, 390 폭 육안 확인은 하지 못했다(화면 캡처 도구를 쓰지 못함).
