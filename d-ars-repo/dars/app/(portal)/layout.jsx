@@ -12,6 +12,7 @@ import { activeSessions } from '@/lib/kpi';
 import { breadcrumbItems } from '@/lib/breadcrumb';
 import { isSidebarShortcut, SIDEBAR_KEY } from '@/lib/sidebarShortcut';
 import { notifyUrl, loadThresholds, CHANGE_EVENT } from '@/lib/notifyRules';
+import { linkStatus } from '@/lib/linkStatus';
 
 // 메뉴 아이콘: 이모지 대신 선 아이콘(SVG, currentColor). 장식이라 aria-hidden, 이름은 옆 글자가 낸다.
 const ICON_PATHS = {
@@ -62,6 +63,7 @@ export default function PortalLayout({ children }) {
   const [live, setLive] = useState(0);
   const [noti, setNoti] = useState(0);
   const [me, setMe] = useState(null);
+  const [link, setLink] = useState(linkStatus(null)); // 머리 연동 상태: /api/health 의 콜봇 설정 여부
   const [folded, setFolded] = useState(false); // 넓은 화면 사이드바 접기
   const prevOverlay = useRef(null); // 메뉴·드로어 닫힘 시 포커스 복귀용(WCAG 2.4.3)
   const meta = TITLES[path] || ['D-ARS',''];
@@ -144,6 +146,18 @@ export default function PortalLayout({ children }) {
     return () => { stopped = true; clearInterval(t); window.removeEventListener(CHANGE_EVENT, pn); };
   }, []);
 
+  // 연동 상태는 5분마다 다시 읽는다. 조회가 안 되면(503 포함) 확인 중으로 둔다.
+  useEffect(() => {
+    let stopped = false;
+    const ph = async () => {
+      const { data } = await getJSON('/api/health', { retries: 0 });
+      if (!stopped) setLink(linkStatus(data));
+    };
+    ph();
+    const t = setInterval(ph, 300000);
+    return () => { stopped = true; clearInterval(t); };
+  }, []);
+
   useEffect(() => { getJSON('/api/auth/me').then(({ data }) => { if (data) setMe(data); }); }, [path]);
   // 로그아웃은 서버 응답을 기다리되 **무한정은 아니다** — 상한이 없으면 응답 없는 서버에서
   // 버튼을 눌러도 아무 일도 일어나지 않는 것처럼 보인다. 실패해도 로그인 화면으로는 간다
@@ -211,7 +225,7 @@ export default function PortalLayout({ children }) {
           <div className="sp" />
           <button type="button" className="cmdk-btn" onClick={openCmdk} aria-label="빠른 이동 (Ctrl+K)" title="빠른 이동 (Ctrl+K)"><Ic n="search" size={16} /><span className="cmdk-btn-t">빠른 이동</span><kbd>Ctrl K</kbd></button>
           <button type="button" className="btn sm" onClick={() => setBig(v => !v)} aria-pressed={big}>가 {big ? '작게' : '큰글씨'}</button>
-          <span className="chip"><i />콜봇 연동 정상</span>
+          <span className={'chip chip-' + link.tone} role="status"><i />{link.label}</span>
           <Link href="/notifications" className="bell" aria-label="알림 센터"><Ic n="bell" />{noti>0 && <span className="bell-badge">{noti>9?'9+':noti}</span>}</Link>
           <div className="who" style={{position:'relative'}}>
             <button type="button" className="av-btn" onClick={() => setMenu(v=>!v)} aria-label="사용자 메뉴" aria-haspopup="menu" aria-expanded={menu}><Ic n="user" /></button>
