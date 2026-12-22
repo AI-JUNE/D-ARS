@@ -32,6 +32,7 @@ import { pressableProps } from '@/lib/keyActivate';
 // (회귀 방지: tests/importcase.test.mjs)
 import Toast, { useToast } from '@/lib/Toast.jsx';
 import { preflight } from '@/lib/scenarioPreflight';
+import { deployNotice } from '@/lib/deployNotice';
 import { defaultConfig } from '@/lib/hoursBranch';
 import HoursBranchEditor from '@/lib/HoursBranchEditor.jsx';
 import { diffNodes, summarizeDiff, pushVersion, loadVersions, saveVersions } from '@/lib/scenarioVersions';
@@ -306,6 +307,11 @@ export default function Scenarios() {
               <button type="button" className="btn sm" onClick={validate}>배포 전 점검</button>
               <button type="button" className="btn sm" onClick={save}>버전 저장</button>
             </div>
+            {cur.id !== '-' && (() => { const dn = deployNotice(cur.version); return dn ? (
+              <div className="d" style={{margin:'0 0 10px', wordBreak:'break-word'}}>
+                <span className="tag t-mut" style={{marginRight:6}}>{dn.label}</span>{dn.text}
+                <div className="muted" style={{fontSize:12, marginTop:2}}>{dn.note}</div>
+              </div>) : null; })()}
             {pre && (
               <div role="status" className="d" style={{margin:'0 0 10px', wordBreak:'break-word'}}>
                 <b>{pre.ok ? '배포 전 점검: 이상 없음' : `배포 전 점검: ${pre.issues.length}건 확인 필요`}</b>
