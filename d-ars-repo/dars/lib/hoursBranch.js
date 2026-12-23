@@ -17,6 +17,23 @@ export function isValidDate(s) {
   return d.getUTCFullYear() === +m[1] && d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3];
 }
 
+// 공휴일 여러 건 한 번에 추가. 쉼표, 공백, 줄바꿈으로 구분한 텍스트를 읽는다.
+// 반환: { added: 새로 추가된 날짜(정렬 목록 전체), invalid: 형식 오류 입력, duplicates: 이미 있거나 중복된 날짜 }
+export function parseHolidayBulk(text, existing = []) {
+  const tokens = String(text || '').split(/[\s,;]+/).filter(Boolean);
+  const set = new Set(existing);
+  const invalid = [];
+  const duplicates = [];
+  let count = 0;
+  for (const t of tokens) {
+    if (!isValidDate(t)) { invalid.push(t); continue; }
+    if (set.has(t)) { duplicates.push(t); continue; }
+    set.add(t);
+    count += 1;
+  }
+  return { holidays: [...set].sort(), count, invalid, duplicates };
+}
+
 // 설정 검증. hours: { weekdays:[0..6], start:'09:00', end:'18:00' }(0=일요일)
 export function validateHours(hours) {
   const issues = [];

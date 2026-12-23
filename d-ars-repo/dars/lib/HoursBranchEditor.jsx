@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { EXITS, isValidDate, validateHours, resolveExit, describeBranches, previewAt } from '@/lib/hoursBranch';
+import { EXITS, parseHolidayBulk, validateHours, resolveExit, describeBranches, previewAt } from '@/lib/hoursBranch';
 
 const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
 
@@ -20,11 +20,11 @@ export default function HoursBranchEditor({ node, nodes = [], onChange }) {
     setHours({ weekdays: (cur.includes(d) ? cur.filter((x) => x !== d) : [...cur, d]).sort() });
   };
   const addHoliday = () => {
-    const s = day.trim();
-    if (!isValidDate(s)) { setErr('날짜는 2026-12-25 형식으로 입력하세요.'); return; }
-    if (cfg.holidays.includes(s)) { setErr('이미 등록된 날짜입니다.'); return; }
+    const r = parseHolidayBulk(day, cfg.holidays);
+    if (r.invalid.length) { setErr(`날짜는 2026-12-25 형식으로 입력하세요. 읽지 못한 값: ${r.invalid.join(', ')}`); return; }
+    if (r.count === 0) { setErr(r.duplicates.length ? '이미 등록된 날짜입니다.' : '날짜는 2026-12-25 형식으로 입력하세요.'); return; }
     setErr('');
-    set({ holidays: [...cfg.holidays, s].sort() });
+    set({ holidays: r.holidays });
     setDay('');
   };
   const setExit = (x, val) => {
@@ -74,10 +74,11 @@ export default function HoursBranchEditor({ node, nodes = [], onChange }) {
       </div>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
         <label htmlFor={id + '-h'}>공휴일 추가</label>
-        <input id={id + '-h'} className="input" placeholder="2026-12-25" value={day} onChange={(e) => setDay(e.target.value)}
-          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addHoliday(); } }} style={{ maxWidth: 140 }} />
+        <input id={id + '-h'} className="input" placeholder="2026-12-25, 2027-01-01" value={day} onChange={(e) => setDay(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addHoliday(); } }} style={{ maxWidth: 240 }} aria-describedby={id + '-hh'} />
         <button type="button" className="btn sm" onClick={addHoliday}>추가</button>
       </div>
+      <div id={id + '-hh'} className="d" style={{ margin: '4px 0 0' }}>여러 날짜는 쉼표나 공백으로 구분해 한 번에 추가합니다.</div>
       {err && <div role="alert" className="d" style={{ color: 'var(--danger, #b42318)', margin: '4px 0 0' }}>{err}</div>}
       {cfg.holidays.length === 0 ? <div className="d" style={{ margin: '4px 0 0' }}>등록된 공휴일이 없습니다.</div> : (
         <ul style={{ margin: '6px 0 0', padding: 0, listStyle: 'none', display: 'flex', gap: 6, flexWrap: 'wrap' }}>
