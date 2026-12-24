@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { EXITS, parseHolidayBulk, validateHours, resolveExit, describeBranches, previewAt } from '@/lib/hoursBranch';
+import { EXITS, fixedHolidays, parseHolidayBulk, validateHours, resolveExit, describeBranches, previewAt } from '@/lib/hoursBranch';
 
 const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
 
@@ -11,6 +11,8 @@ export default function HoursBranchEditor({ node, nodes = [], onChange }) {
   const [day, setDay] = useState('');
   const [err, setErr] = useState('');
   const [pv, setPv] = useState('');
+  const [year, setYear] = useState(String(new Date(Date.now() + 9 * 3600 * 1000).getUTCFullYear()));
+  const [note, setNote] = useState('');
   if (!cfg) return null;
   const v = validateHours(cfg.hours);
   const set = (patch) => onChange({ ...cfg, ...patch });
@@ -26,6 +28,14 @@ export default function HoursBranchEditor({ node, nodes = [], onChange }) {
     setErr('');
     set({ holidays: r.holidays });
     setDay('');
+  };
+  const addFixed = () => {
+    const list = fixedHolidays(year);
+    if (list.length === 0) { setErr('연도는 2000~2100 사이 숫자로 입력하세요.'); return; }
+    const r = parseHolidayBulk(list.join(' '), cfg.holidays);
+    setErr('');
+    set({ holidays: r.holidays });
+    setNote(r.count === 0 ? `${year}년 고정 공휴일은 이미 모두 등록되어 있습니다.` : `${year}년 고정 공휴일 ${r.count}건을 추가했습니다. 설날, 추석, 부처님오신날, 대체공휴일은 직접 추가하세요.`);
   };
   const setExit = (x, val) => {
     const exits = { ...(cfg.exits || {}) };
@@ -79,6 +89,12 @@ export default function HoursBranchEditor({ node, nodes = [], onChange }) {
         <button type="button" className="btn sm" onClick={addHoliday}>추가</button>
       </div>
       <div id={id + '-hh'} className="d" style={{ margin: '4px 0 0' }}>여러 날짜는 쉼표나 공백으로 구분해 한 번에 추가합니다.</div>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 6 }}>
+        <label htmlFor={id + '-y'}>고정 공휴일 연도</label>
+        <input id={id + '-y'} className="input" type="number" min="2000" max="2100" value={year} onChange={(e) => setYear(e.target.value)} style={{ maxWidth: 100 }} />
+        <button type="button" className="btn sm" onClick={addFixed}>양력 고정 공휴일 추가</button>
+      </div>
+      {note && <div role="status" className="d" style={{ margin: '4px 0 0' }}>{note}</div>}
       {err && <div role="alert" className="d" style={{ color: 'var(--danger, #b42318)', margin: '4px 0 0' }}>{err}</div>}
       {cfg.holidays.length === 0 ? <div className="d" style={{ margin: '4px 0 0' }}>등록된 공휴일이 없습니다.</div> : (
         <ul style={{ margin: '6px 0 0', padding: 0, listStyle: 'none', display: 'flex', gap: 6, flexWrap: 'wrap' }}>

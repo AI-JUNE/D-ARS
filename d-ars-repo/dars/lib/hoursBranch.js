@@ -34,6 +34,15 @@ export function parseHolidayBulk(text, existing = []) {
   return { holidays: [...set].sort(), count, invalid, duplicates };
 }
 
+// 양력 고정일 공휴일(신정, 삼일절, 어린이날, 현충일, 광복절, 개천절, 한글날, 성탄절)을 연도별 날짜 문자열로 돌려준다.
+// 설날, 추석, 부처님오신날, 대체공휴일, 임시공휴일은 해마다 달라 포함하지 않으므로 사용자가 직접 추가해야 한다.
+export const FIXED_HOLIDAY_MD = ['01-01', '03-01', '05-05', '06-06', '08-15', '10-03', '10-09', '12-25'];
+export function fixedHolidays(year) {
+  const y = Number(year);
+  if (!Number.isInteger(y) || y < 2000 || y > 2100) return [];
+  return FIXED_HOLIDAY_MD.map((md) => `${y}-${md}`);
+}
+
 // 설정 검증. hours: { weekdays:[0..6], start:'09:00', end:'18:00' }(0=일요일)
 export function validateHours(hours) {
   const issues = [];
