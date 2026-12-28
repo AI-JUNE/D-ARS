@@ -2,6 +2,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { pollInitial, pollNext, SCREEN_LOST_MESSAGE, SCREEN_POLL_INTERVAL_MS, SCREEN_POLL_TIMEOUT_MS } from '@/lib/ivrFallback';
 import { fetchOnce } from '@/lib/fetchJson';
+import { menuReply, cardAction, noticeText, idleHint } from '@/lib/visualLive';
 
 // 보이는 ARS 고객 화면 데모 — 통화 중 화면 동반 안내 시연
 // 콜봇 events node 키(합의안): SHOW_WELFARE_FORM · SHOW_TRIO_MATCH · SHOW_SAFETY_CHECK
@@ -132,11 +133,12 @@ export default function Visual() {
 
   const pick = async (node) => {
     const id = ++runId.current; setPlaying(false);
-    if (node === 'SHOW_WELFARE_FORM') { setStep(2); await cust('복지 신청하고 싶어요', id); await bot('말씀하시는 내용으로 신청서를 작성합니다.', node, id); }
-    if (node === 'SHOW_TRIO_MATCH') { setStep(3); await cust('3세대 매칭 신청할래요', id); await bot('청년, 어르신, 아동 3세대로 매칭합니다.', node, id); }
-    if (node === 'SHOW_SAFETY_CHECK') { setStep(3); await cust('안전한지 걱정돼요', id); await bot('매칭 전에 4단계 안전검증을 진행합니다.', node, id); }
-    if (node === 'SHOW_CARD_POINTS') { setStep(2); await cust('내 봉사시간이랑 상생카드 얼마예요?', id); await bot('적립 내역입니다.', node, id); }
-    if (node === 'TRANSFER_COORDINATOR') { setStep(3); await cust('사람이랑 얘기하고 싶어요', id); await bot('지역 코디네이터로 연결합니다.', node, id); }
+    // D10: 실제 연결(live)에서는 견본 고객 말과 견본 카드 없이 「전화로 말씀해 주세요」만 안내한다(lib/visualLive).
+    const r = menuReply(node, live);
+    if (!r) return;
+    if (r.step != null) setStep(r.step);
+    if (r.cust) await cust(r.cust, id);
+    await bot(r.bot, r.node, id);
   };
 
   // 109회차: 루트 div → main 랜드마크(WCAG 1.3.1). 인라인 스타일 그대로 — 표시 불변
@@ -154,10 +156,10 @@ export default function Visual() {
               <b style={{ fontSize: 15.5 }}>D-ARS 보이는 ARS</b>
               <span style={{ fontSize: 12, background: 'rgba(255,255,255,.18)', padding: '4px 9px', borderRadius: 999 }}>{live ? '실시간 연동' : '통화 연결'}</span>
             </div>
-            <div style={{ fontSize: 12, opacity: .92, marginTop: 5 }}>통화 중 화면 안내, 체험 화면</div>
+            <div style={{ fontSize: 12, opacity: .92, marginTop: 5 }}>{live ? '통화 중 화면 안내' : '통화 중 화면 안내, 체험 화면'}</div>
           </div>
           <div style={{ background: '#eef4ff', borderBottom: '1px solid #e2e8f0', color: 'var(--brand-d)', fontSize: 12, padding: '7px 16px' }}>
-            본 상담은 생성형 AI가 함께 응대합니다(AI 기본법 제31조 고지). 본 화면은 체험용이며 실제 고객 데이터가 아닙니다.</div>
+            {noticeText(live)}</div>
           {/* 장애 폴백 안내: 항상 DOM 에 두고(display:none 이면 aria-live 낭독이 누락된다) 끊겼을 때만 내용·높이를 채운다.
               색 대비: #9f1239 on #fbe2e7 ≈ 6.5:1 (어르신 배율에도 S() 로 확대). */}
           <div role="status" aria-live="assertive" style={{ background: '#fbe2e7', borderBottom: lost ? '1px solid #f3cbd5' : 0, color: '#9f1239', fontSize: S(13), fontWeight: 700, padding: lost ? '9px 16px' : 0, lineHeight: 1.45 }}>
@@ -177,16 +179,17 @@ export default function Visual() {
                 <div aria-hidden="true" style={{ width: 16, height: 16, borderRadius: '50%', margin: '0 auto 4px', background: i <= step ? 'var(--brand)' : '#e2e8f0', transition: 'background .4s' }} />{j}</div>))}
           </div>
           <div ref={boxRef} role="log" aria-live="polite" aria-label="통화 안내 내용" style={{ flex: 1, overflowY: 'auto', padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 10, scrollBehavior: 'smooth' }}>
-            {msgs.map((m, i) => (<Bubble key={i} m={m} S={S} />))}
+            {msgs.map((m, i) => (<Bubble key={i} m={m} S={S} live={live} />))}
             {typing && <Typing S={S} />}
           </div>
           <div style={{ padding: '8px 14px', minHeight: 34, fontSize: S(12), color: listening ? 'var(--brand-d)' : '#64748b', fontWeight: 600 }}>
-            {listening ? '음성을 인식하는 중입니다' : (typing ? '안내를 준비하는 중입니다' : '메뉴를 누르거나 통화를 시작하세요')}</div>
+            {listening ? '음성을 인식하는 중입니다' : (typing ? '안내를 준비하는 중입니다' : idleHint(live))}</div>
           <div style={{ padding: '6px 12px 10px', display: 'flex', flexWrap: 'wrap', gap: 7 }}>
             {MENU.map(([node, label]) => (
               <button type="button" key={node} onClick={() => pick(node)} style={{ ...btnStyle, fontSize: S(12.5) }}>{label}</button>))}
-            <button type="button" onClick={play} disabled={playing} style={{ ...btnStyle, background: playing ? '#93b4f5' : 'var(--brand)', color: '#fff', flex: '1 1 100%', fontSize: S(13), cursor: playing ? 'default' : 'pointer' }}>
-              {playing ? '시연 진행 중' : '자동 시연'}</button>
+            {/* 자동 시연(견본 대화)은 체험에서만 — 실제 통화 화면에 견본 이름과 접수 완료 문장이 섞이지 않게 */}
+            {!live && <button type="button" onClick={play} disabled={playing} style={{ ...btnStyle, background: playing ? '#93b4f5' : 'var(--brand)', color: '#fff', flex: '1 1 100%', fontSize: S(13), cursor: playing ? 'default' : 'pointer' }}>
+              {playing ? '시연 진행 중' : '자동 시연'}</button>}
           </div>
         </div>
       </div>
@@ -204,7 +207,7 @@ function Typing({ S }) {
   );
 }
 
-function Bubble({ m, S }) {
+function Bubble({ m, S, live }) {
   const bot = m.who === 'bot';
   return (
     <div style={{
@@ -215,14 +218,30 @@ function Bubble({ m, S }) {
           옮기면서 종전(테라코타/브라운)이 갖고 있던 두 화자의 구분이 사라지지 않게. */}
       <div style={{ fontSize: S(12), fontWeight: 800, marginBottom: 3, color: bot ? 'var(--brand)' : '#64748b' }}>{bot ? '보이는 ARS AI' : '고객 발화 (STT)'}</div>
       {m.text}
-      {m.node && <NodeCard node={m.node} S={S} />}
+      {m.node && <NodeCard node={m.node} S={S} live={live} />}
     </div>
   );
 }
 
-function NodeCard({ node, S }) {
+const CARD_TITLE = {
+  SHOW_WELFARE_FORM: '복지 신청(음성 신청)', SHOW_TRIO_MATCH: '3세대 매칭', SHOW_SAFETY_CHECK: '4단계 안전검증',
+  SHOW_CARD_POINTS: '상생카드와 봉사시간', TRANSFER_COORDINATOR: '코디네이터 연결', SHOW_DOCS: '필요 서류와 접수',
+};
+
+function NodeCard({ node, S, live }) {
   const box = { background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: 11, marginTop: 8, fontSize: S(12.5) };
   const title = (t) => <b style={{ fontSize: S(13), color: 'var(--brand-d)' }}>{t}</b>;
+  // D10: 실제 연결(live)에서 콜봇이 보낸 노드는 제목만 보이고, 견본 이름·값과 글자만 바뀌는 단추는 두지 않는다.
+  if (live) {
+    if (!CARD_TITLE[node]) return null;
+    const act = node === 'SHOW_DOCS' ? cardAction('sms', true) : node === 'TRANSFER_COORDINATOR' ? cardAction('agent', true) : null;
+    return (
+      <div style={box}>{title(CARD_TITLE[node])}
+        <div style={{ marginTop: 7, color: '#64748b', fontSize: S(12) }}>{act ? act.note : '자세한 내용은 통화로 안내합니다.'}</div>
+      </div>);
+  }
+  const sms = cardAction('sms', false);
+  const agent = cardAction('agent', false);
   const kv = (k, v) => (<div style={{ display: 'flex', justifyContent: 'space-between', padding: '5px 0', borderBottom: '1px dashed #eee' }}><span style={{ color: '#64748b' }}>{k}</span><b>{v}</b></div>);
   const chip = (t, done) => (<span style={{ fontSize: S(12), fontWeight: 700, padding: '3px 8px', borderRadius: 999, marginRight: 5, marginTop: 5, display: 'inline-block', background: done ? '#e7f7ee' : '#eef4ff', color: done ? '#0f6b37' : 'var(--brand-d)' }}>{done ? '완료 ' : ''}{t}</span>);
 
@@ -254,8 +273,8 @@ function NodeCard({ node, S }) {
     <div style={box}>{title('코디네이터 연결')}
       <div style={{ display: 'flex', gap: 8, marginTop: 7, alignItems: 'center' }}>
         <span style={{ flex: 1, color: '#64748b' }}>담당 상담사 연결, 예상 대기 30초</span>
-        <button type="button" onClick={(e) => { e.currentTarget.textContent = '연결 중'; e.currentTarget.style.background = '#0f6b37'; }}
-          style={{ border: 0, background: 'var(--brand)', color: '#fff', fontWeight: 800, fontSize: S(12), padding: '8px 12px', minHeight: 44, borderRadius: 9, cursor: 'pointer' }}>연결</button>
+        <button type="button" onClick={(e) => { e.currentTarget.textContent = agent.done; e.currentTarget.style.background = '#0f6b37'; }}
+          style={{ border: 0, background: 'var(--brand)', color: '#fff', fontWeight: 800, fontSize: S(12), padding: '8px 12px', minHeight: 44, borderRadius: 9, cursor: 'pointer' }}>{agent.label}</button>
       </div>
     </div>);
   if (node === 'SHOW_DOCS') return (
@@ -263,8 +282,8 @@ function NodeCard({ node, S }) {
       <div style={{ margin: '6px 0' }}>{chip('신분증')}{chip('통장 사본')}{chip('주민등록등본')}</div>
       <div style={{ display: 'flex', gap: 8, marginTop: 4, alignItems: 'center' }}>
         <span style={{ flex: 1, color: '#64748b' }}>서류 안내를 문자로 받기</span>
-        <button type="button" onClick={(e) => { e.currentTarget.textContent = '발송 완료'; e.currentTarget.style.background = '#0f6b37'; }}
-          style={{ border: 0, background: 'var(--brand)', color: '#fff', fontWeight: 800, fontSize: S(12), padding: '8px 12px', minHeight: 44, borderRadius: 9, cursor: 'pointer' }}>문자 발송</button>
+        <button type="button" onClick={(e) => { e.currentTarget.textContent = sms.done; e.currentTarget.style.background = '#0f6b37'; }}
+          style={{ border: 0, background: 'var(--brand)', color: '#fff', fontWeight: 800, fontSize: S(12), padding: '8px 12px', minHeight: 44, borderRadius: 9, cursor: 'pointer' }}>{sms.label}</button>
       </div>
     </div>);
   return null;

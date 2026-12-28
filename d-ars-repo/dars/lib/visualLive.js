@@ -1,0 +1,65 @@
+// lib/visualLive.js — D10: 고객 화면이 하지 않은 일을 했다고 하지 않기
+//
+// 문자 링크로 연 실제 고객 화면(live, ?s=서명토큰)에서는 단추가 콜봇이나 접수 API 에 이어져 있지 않다.
+// 그래서 live 일 때는
+//   - 메뉴를 눌러도 견본 고객 말과 견본 이름이 든 안내 카드를 띄우지 않고 「전화로 말씀해 주세요」로 안내하고
+//   - 「문자 발송」, 「연결」 단추가 글자만 「발송 완료」, 「연결 중」으로 바뀌지 않으며
+//   - 견본 대화(자동 시연)를 틀지 않는다.
+// 체험 상태(토큰 없음)는 지금처럼 견본으로 흐름을 보여 준다.
+// 단추를 새로 콜봇이나 접수 API 에 잇지 않는다(통화와 화면을 묶는 새 기능은 특허 확인 전 금지).
+
+export const LIVE_SPEAK_PROMPT = '전화로 말씀해 주세요.';
+
+// 메뉴 이름(화면 표시와 같은 값) — 안내 문장에만 쓴다.
+const MENU_LABEL = {
+  SHOW_WELFARE_FORM: '복지 신청',
+  SHOW_TRIO_MATCH: '3세대 매칭',
+  SHOW_SAFETY_CHECK: 'AI 안부 확인',
+  SHOW_CARD_POINTS: '상생카드와 봉사',
+  TRANSFER_COORDINATOR: '코디네이터 연결',
+};
+
+// 체험 상태의 견본 대화(종전 화면과 같은 문장).
+const DEMO_REPLY = {
+  SHOW_WELFARE_FORM: { step: 2, cust: '복지 신청하고 싶어요', bot: '말씀하시는 내용으로 신청서를 작성합니다.' },
+  SHOW_TRIO_MATCH: { step: 3, cust: '3세대 매칭 신청할래요', bot: '청년, 어르신, 아동 3세대로 매칭합니다.' },
+  SHOW_SAFETY_CHECK: { step: 3, cust: '안전한지 걱정돼요', bot: '매칭 전에 4단계 안전검증을 진행합니다.' },
+  SHOW_CARD_POINTS: { step: 2, cust: '내 봉사시간이랑 상생카드 얼마예요?', bot: '적립 내역입니다.' },
+  TRANSFER_COORDINATOR: { step: 3, cust: '사람이랑 얘기하고 싶어요', bot: '지역 코디네이터로 연결합니다.' },
+};
+
+// 메뉴를 눌렀을 때 화면에 낼 말. 모르는 메뉴는 null.
+//   체험: { step, cust, bot, node }  — 견본 고객 말과 견본 카드
+//   live: { step:null, cust:null, bot, node:null } — 견본 없이 통화로 말해 달라는 안내만
+export function menuReply(node, live) {
+  const demo = DEMO_REPLY[node];
+  if (!demo) return null;
+  if (!live) return { ...demo, node };
+  const label = MENU_LABEL[node];
+  return { step: null, cust: null, node: null, bot: `${label}${topic(label)} 통화로 진행합니다. ${LIVE_SPEAK_PROMPT}` };
+}
+
+// 받침에 맞춘 「은/는」.
+function topic(word) {
+  const c = word.charCodeAt(word.length - 1);
+  if (c < 0xac00 || c > 0xd7a3) return '은(는)';
+  return (c - 0xac00) % 28 ? '은' : '는';
+}
+
+// 안내 카드 단추: 체험이면 눌렀을 때 바꿀 글자, live 면 단추 대신 보일 안내.
+export function cardAction(kind, live) {
+  const demo = kind === 'sms' ? { label: '문자 발송', done: '발송 완료' } : { label: '연결', done: '연결 중' };
+  if (!live) return { button: true, ...demo };
+  return { button: false, note: kind === 'sms' ? `서류 안내 문자가 필요하면 ${LIVE_SPEAK_PROMPT}` : `상담사 연결이 필요하면 ${LIVE_SPEAK_PROMPT}` };
+}
+
+// 화면 위 고지 띠. live 에는 「체험용, 실제 고객 데이터 아님」이 사실이 아니므로 빼고 AI 고지만 둔다.
+export const AI_NOTICE = '본 상담은 생성형 AI가 함께 응대합니다(AI 기본법 제31조 고지).';
+export function noticeText(live) {
+  return live ? AI_NOTICE : `${AI_NOTICE} 본 화면은 체험용이며 실제 고객 데이터가 아닙니다.`;
+}
+
+// 아래 안내 줄(듣는 중, 준비 중이 아닐 때).
+export function idleHint(live) {
+  return live ? `통화 안내에 맞춰 화면이 바뀝니다. ${LIVE_SPEAK_PROMPT}` : '메뉴를 누르거나 통화를 시작하세요';
+}
