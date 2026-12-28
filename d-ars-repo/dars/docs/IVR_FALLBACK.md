@@ -30,7 +30,11 @@
 | `ENGINE_ERROR` | `/api/cpaas/voice` | 처리 중 예외(DB 드라이버 오류 등). 오류 원문은 서버 로그에만 남고 응답에는 실리지 않는다 | 503 |
 | `SCREEN_LOST` | 고객 화면 `/visual` | 서버 상태 조회가 연속 실패 — 화면이 스스로 음성 전환을 안내 | — |
 
-멱등 재호출(같은 callId 로 콜봇이 재시도)은 이미 링크가 나간 상태이므로 `visual` 이다.
+멱등 재호출(같은 callId 로 콜봇이 재시도)은 앞선 발송이 성공했을 때만 다시 보내지 않고 `visual` 이다.
+앞선 발송이 실패했으면 다시 보내 성공하면 `visual`, 실패하면 `ivr`(`SMS_FAILED`)이다. 동시에 들어온 재호출은
+진행 중인 발송을 기다려 같은 결과를 쓴다. 세션은 있는데 이 서버가 앞선 결과를 모르면(서버가 여러 대이거나
+재시작) 다시 보내지 않고 `ivr`(`SMS_FAILED`, `sms.reason=unconfirmed`)이다. 발송 결과는 서버 메모리에
+30분 동안 둔다(`lib/cpaas/linkSms`, DB 구조는 바꾸지 않았다). DB 오류 중의 중복 발송도 같은 서버 안에서만 막는다.
 
 ### 봉투 옆자리 — 아웃바운드 결과(`sms` · `relayed`)
 두 라우트는 `fallback` 봉투와 **나란히** 아웃바운드 호출 결과를 싣는다(`sms` · `relayed`).
@@ -43,7 +47,7 @@
 | `provider` | `mock` \| `http` |
 | `mocked` | mock 프로바이더에서만 `true` |
 | `status` | 응답이 도착했을 때의 HTTP 상태 |
-| `reason` | 실패 사유 — `not_configured` \| `timeout` \| `network` \| `http` \| `no_mobile`(휴대폰 번호가 아님: 번호 없음, anonymous, 유선, 1588 — 문자를 보내지 않고 `SMS_FAILED`) |
+| `reason` | 실패 사유 — `not_configured` \| `timeout` \| `network` \| `http` \| `no_mobile`(휴대폰 번호가 아님: 번호 없음, anonymous, 유선, 1588 — 문자를 보내지 않고 `SMS_FAILED`) \| `unconfirmed`(재호출인데 앞선 발송 결과를 모름 — 다시 보내지 않고 `SMS_FAILED`) |
 | `attempts` · `failed` | 릴레이 재시도 횟수와 소진 여부(`relayed` 전용) |
 
 한동안 이 자리는 `error: <오류 원문>` 을 들고 있었고, `fetch` 실패 메시지에는 대상 주소가 붙으므로

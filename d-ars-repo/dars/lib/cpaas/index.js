@@ -86,6 +86,9 @@ export const CPAAS_FAIL_REASONS = Object.freeze({
   network: '연결 실패·중단',
   http: '2xx 가 아닌 응답',
   no_mobile: '문자를 받을 휴대폰 번호가 아니다(번호 없음, anonymous, 유선, 대표번호) — 발송하지 않았다',
+  // D38: 같은 통화의 세션은 있는데 이 서버가 앞선 발송 결과를 모른다(다른 서버가 받았거나 재시작).
+  // 링크가 나갔다고 말할 근거가 없으니 visual 이라고 하지 않는다(lib/cpaas/linkSms).
+  unconfirmed: '앞선 링크 문자의 발송 결과를 확인하지 못했다 — 다시 보내지 않았다',
 });
 
 // 상한이 걸린 단발 POST. **절대 throw 하지 않는다** — 모니터링·릴레이가 본 요청을

@@ -7,6 +7,7 @@ import { sql, safe } from '@/lib/db';
 import { unauthorized, fail } from '@/lib/apiError';
 import { consume, ipKey } from '@/lib/apiLimits';
 import { decideInbound, decideEngineError, fallbackEnvelope } from '@/lib/ivrFallback';
+import { sendLinkSmsOnce, linkSmsLedger } from '@/lib/cpaas/linkSms';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
@@ -53,15 +54,14 @@ async function handleInbound(req) {
   const token = signLink(id);
   const link = `${baseUrl()}/visual?s=${token}${gen ? `&gen=${gen}` : ''}`;
 
-  // 기존 세션(콜봇 재시도)이면 SMS 재발송 안 함 → 중복 문자·과금 방지
+  // 콜봇 재시도: 앞서 보낸 것이 확인되면 다시 보내지 않고(중복 문자·과금 방지) visual.
+  // D38: 앞선 발송이 실패했으면 다시 보내고, 결과를 모르면 visual 이라고 하지 않는다(lib/cpaas/linkSms).
   // 번호가 없으면 재시도여도 링크가 나간 적이 없으므로 skipped(visual)가 아니다 —
   // sendSms 가 휴대폰 번호가 아니면 요청 없이 no_mobile 을 돌려준다(→ ivr, SMS_FAILED).
-  let sms;
-  if (to && isExisting) {
-    sms = { ok: true, skipped: true, reason: 'idempotent: 기존 세션 재사용' };
-  } else {
-    sms = await sendSms(to || from, `[복지 보이는 ARS] 상담 화면을 열어주세요 (15분 유효): ${link}`);
-  }
+  const sms = await sendLinkSmsOnce(linkSmsLedger, {
+    id, hasMobile: !!to, isExisting, provider: PROVIDER,
+    send: () => sendSms(to || from, `[복지 보이는 ARS] 상담 화면을 열어주세요 (15분 유효): ${link}`),
+  });
 
   return Response.json({ ok: true, provider: PROVIDER, sessionId: id, callId, idempotent: isExisting, link, sms, ...fallbackEnvelope(decideInbound({ sms })) });
 }
