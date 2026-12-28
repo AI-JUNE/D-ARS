@@ -3,6 +3,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { INDUSTRIES } from './industries';
 import DemoIcon from './DemoIcon';
+import DemoStats from './DemoStats';
 
 const CAPTIONS = {
   sms: '고객님, 화면으로 보면서 처리하실 수 있게 문자를 보내 드렸습니다.',
@@ -181,22 +182,7 @@ export default function DemoPage() {
               ))}
             </div>
           </section>
-          <section className="vd-panel" aria-labelledby="vd-stat">
-            <h2 id="vd-stat">운영자가 보는 최근 30일</h2>
-            <p>어느 메뉴에서 끝나고 어디에서 상담사로 넘어가는지 봅니다.</p>
-            <div className="vd-kpis">
-              <div className="vd-kpi" style={{ '--vd-tone': 'var(--gw-info)' }}><span>화면 열림</span><b>3,482</b></div>
-              <div className="vd-kpi" style={{ '--vd-tone': 'var(--gw-success)' }}><span>화면에서 완료</span><b>61%</b></div>
-              <div className="vd-kpi" style={{ '--vd-tone': 'var(--gw-warning)' }}><span>상담사 연결</span><b>27%</b></div>
-              <div className="vd-kpi" style={{ '--vd-tone': 'var(--gw-danger)' }}><span>도중 종료</span><b>12%</b></div>
-            </div>
-            <ul className="vd-bars">
-              {menu.map(([, label], i) => {
-                const pct = [82, 74, 58, 66, 49, 71][i];
-                return <li key={i}><span><span>{label}</span><b>완료 {pct}%</b></span><i aria-hidden="true"><b style={{ width: `${pct}%` }} /></i></li>;
-              })}
-            </ul>
-          </section>
+          <DemoStats industry={key} labels={menu.map(([, label]) => label)} />
         </aside>
       </div>
     </main>
