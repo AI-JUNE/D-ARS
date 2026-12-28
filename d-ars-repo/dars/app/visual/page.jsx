@@ -152,31 +152,31 @@ export default function Visual() {
           <div style={{ background: 'linear-gradient(135deg,var(--brand),var(--brand-d))', color: '#fff', padding: '20px 18px 13px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <b style={{ fontSize: 15.5 }}>D-ARS 보이는 ARS</b>
-              <span style={{ fontSize: 11, background: 'rgba(255,255,255,.18)', padding: '4px 9px', borderRadius: 999 }}>{live ? '실시간 연동' : '통화 연결'}</span>
+              <span style={{ fontSize: 12, background: 'rgba(255,255,255,.18)', padding: '4px 9px', borderRadius: 999 }}>{live ? '실시간 연동' : '통화 연결'}</span>
             </div>
             <div style={{ fontSize: 12, opacity: .92, marginTop: 5 }}>통화 중 화면 안내, 체험 화면</div>
           </div>
-          <div style={{ background: '#eef4ff', borderBottom: '1px solid #e2e8f0', color: 'var(--brand-d)', fontSize: 11, padding: '7px 16px' }}>
+          <div style={{ background: '#eef4ff', borderBottom: '1px solid #e2e8f0', color: 'var(--brand-d)', fontSize: 12, padding: '7px 16px' }}>
             본 상담은 생성형 AI가 함께 응대합니다(AI 기본법 제31조 고지). 본 화면은 체험용이며 실제 고객 데이터가 아닙니다.</div>
           {/* 장애 폴백 안내: 항상 DOM 에 두고(display:none 이면 aria-live 낭독이 누락된다) 끊겼을 때만 내용·높이를 채운다.
               색 대비: #9f1239 on #fbe2e7 ≈ 6.5:1 (어르신 배율에도 S() 로 확대). */}
           <div role="status" aria-live="assertive" style={{ background: '#fbe2e7', borderBottom: lost ? '1px solid #f3cbd5' : 0, color: '#9f1239', fontSize: S(13), fontWeight: 700, padding: lost ? '9px 16px' : 0, lineHeight: 1.45 }}>
             {lost ? SCREEN_LOST_MESSAGE : ''}</div>
           <div style={{ display: 'flex', gap: 6, padding: '9px 14px 4px', alignItems: 'center' }}>
-            <span style={{ fontSize: 10.5, color: '#64748b', fontWeight: 700 }}>세대별 화면</span>
+            <span style={{ fontSize: 12, color: '#64748b', fontWeight: 700 }}>세대별 화면</span>
             {GENS.map((g) => (
               <button key={g.k} type="button" aria-pressed={gen === g.k} onClick={() => setGen(g.k)} style={{
-                fontSize: 11, fontWeight: 700, padding: '4px 10px', borderRadius: 999, cursor: 'pointer', fontFamily: 'inherit',
+                fontSize: 12, fontWeight: 700, padding: '4px 12px', minHeight: 44, borderRadius: 999, cursor: 'pointer', fontFamily: 'inherit',
                 border: gen === g.k ? '0' : '1px solid #e2e8f0', background: gen === g.k ? 'var(--brand)' : '#fff', color: gen === g.k ? '#fff' : '#64748b',
               }}>{g.label}</button>
             ))}
           </div>
-          <div style={{ display: 'flex', padding: '6px 14px 4px' }}>
+          <div role="group" aria-label={`진행 단계 ${journey.length}단계 중 ${step + 1}단계, ${journey[step]}`} style={{ display: 'flex', padding: '6px 14px 4px' }}>
             {journey.map((j, i) => (
-              <div key={i} style={{ flex: 1, textAlign: 'center', fontSize: 10, color: i <= step ? 'var(--brand-d)' : '#64748b', fontWeight: 600 }}>
-                <div style={{ width: 16, height: 16, borderRadius: '50%', margin: '0 auto 4px', background: i <= step ? 'var(--brand)' : '#e2e8f0', transition: 'background .4s' }} />{j}</div>))}
+              <div key={i} aria-current={i === step ? 'step' : undefined} style={{ flex: 1, textAlign: 'center', fontSize: 12, color: i <= step ? 'var(--brand-d)' : '#64748b', fontWeight: 600 }}>
+                <div aria-hidden="true" style={{ width: 16, height: 16, borderRadius: '50%', margin: '0 auto 4px', background: i <= step ? 'var(--brand)' : '#e2e8f0', transition: 'background .4s' }} />{j}</div>))}
           </div>
-          <div ref={boxRef} style={{ flex: 1, overflowY: 'auto', padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 10, scrollBehavior: 'smooth' }}>
+          <div ref={boxRef} role="log" aria-live="polite" aria-label="통화 안내 내용" style={{ flex: 1, overflowY: 'auto', padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 10, scrollBehavior: 'smooth' }}>
             {msgs.map((m, i) => (<Bubble key={i} m={m} S={S} />))}
             {typing && <Typing S={S} />}
           </div>
@@ -194,7 +194,7 @@ export default function Visual() {
   );
 }
 
-const btnStyle = { flex: '1 1 30%', border: '1px solid #e2e8f0', background: '#fff', borderRadius: 11, padding: '11px 6px', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', color: '#0f172a' };
+const btnStyle = { flex: '1 1 30%', minHeight: 44, border: '1px solid #e2e8f0', background: '#fff', borderRadius: 11, padding: '11px 6px', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', color: '#0f172a' };
 
 function Typing({ S }) {
   return (
@@ -213,7 +213,7 @@ function Bubble({ m, S }) {
     }}>
       {/* 말한 쪽 표시: 브랜드색은 봇에만 쓰고 고객 쪽은 중립 회색으로 둔다 — 블루 한 색으로
           옮기면서 종전(테라코타/브라운)이 갖고 있던 두 화자의 구분이 사라지지 않게. */}
-      <div style={{ fontSize: S(10), fontWeight: 800, marginBottom: 3, color: bot ? 'var(--brand)' : '#64748b' }}>{bot ? '보이는 ARS AI' : '고객 발화 (STT)'}</div>
+      <div style={{ fontSize: S(12), fontWeight: 800, marginBottom: 3, color: bot ? 'var(--brand)' : '#64748b' }}>{bot ? '보이는 ARS AI' : '고객 발화 (STT)'}</div>
       {m.text}
       {m.node && <NodeCard node={m.node} S={S} />}
     </div>
@@ -224,27 +224,27 @@ function NodeCard({ node, S }) {
   const box = { background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: 11, marginTop: 8, fontSize: S(12.5) };
   const title = (t) => <b style={{ fontSize: S(13), color: 'var(--brand-d)' }}>{t}</b>;
   const kv = (k, v) => (<div style={{ display: 'flex', justifyContent: 'space-between', padding: '5px 0', borderBottom: '1px dashed #eee' }}><span style={{ color: '#64748b' }}>{k}</span><b>{v}</b></div>);
-  const chip = (t, done) => (<span style={{ fontSize: S(11), fontWeight: 700, padding: '3px 8px', borderRadius: 999, marginRight: 5, marginTop: 5, display: 'inline-block', background: done ? '#e7f7ee' : '#eef4ff', color: done ? '#0f6b37' : 'var(--brand-d)' }}>{done ? '완료 ' : ''}{t}</span>);
+  const chip = (t, done) => (<span style={{ fontSize: S(12), fontWeight: 700, padding: '3px 8px', borderRadius: 999, marginRight: 5, marginTop: 5, display: 'inline-block', background: done ? '#e7f7ee' : '#eef4ff', color: done ? '#0f6b37' : 'var(--brand-d)' }}>{done ? '완료 ' : ''}{t}</span>);
 
   if (node === 'SHOW_WELFARE_FORM') return (
     <div style={box}>{title('복지 신청(음성 신청)')}
       <div style={{ margin: '7px 0 3px' }}>{chip('기초연금')}{chip('노인맞춤돌봄')}{chip('에너지바우처')}</div>
       {kv('신청자', '김순자 어르신')}{kv('대상 확인', '자동 조회, 적격')}
-      <div style={{ marginTop: 7, color: 'var(--brand-d)', fontSize: S(11.5) }}>말씀하신 내용이 신청서에 자동 입력됩니다. 금액과 자격은 코디네이터가 확인합니다.</div>
+      <div style={{ marginTop: 7, color: 'var(--brand-d)', fontSize: S(12) }}>말씀하신 내용이 신청서에 자동 입력됩니다. 금액과 자격은 코디네이터가 확인합니다.</div>
     </div>);
   if (node === 'SHOW_TRIO_MATCH') return (
     <div style={box}>{title('3세대 매칭')}
       <div style={{ display: 'flex', gap: 6, margin: '8px 0' }}>
         {[['어르신', '김순자'], ['청년', '이도윤'], ['아동', '박서아']].map(([r, n]) => (
           <div key={r} style={{ flex: 1, textAlign: 'center', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 10, padding: '8px 4px' }}>
-            <div style={{ fontSize: S(10.5), color: 'var(--brand-d)', fontWeight: 700 }}>{r}</div><b style={{ fontSize: S(12) }}>{n}</b></div>))}
+            <div style={{ fontSize: S(12), color: 'var(--brand-d)', fontWeight: 700 }}>{r}</div><b style={{ fontSize: S(12) }}>{n}</b></div>))}
       </div>
       {kv('근접', '도보 800m, 같은 동')}{kv('활동', '주 2회, 말동무와 돌봄')}
     </div>);
   if (node === 'SHOW_SAFETY_CHECK') return (
     <div style={box}>{title('4단계 안전검증')}
       <div style={{ marginTop: 6 }}>{chip('본인 면접', 1)}{chip('범죄경력 조회', 1)}{chip('아동학대 전력', 1)}{chip('추천인 확인')}</div>
-      <div style={{ marginTop: 7, color: 'var(--brand-d)', fontSize: S(11.5) }}>검증을 통과한 이웃만 매칭됩니다.</div>
+      <div style={{ marginTop: 7, color: 'var(--brand-d)', fontSize: S(12) }}>검증을 통과한 이웃만 매칭됩니다.</div>
     </div>);
   if (node === 'SHOW_CARD_POINTS') return (
     <div style={box}>{title('상생카드와 봉사시간')}
@@ -255,7 +255,7 @@ function NodeCard({ node, S }) {
       <div style={{ display: 'flex', gap: 8, marginTop: 7, alignItems: 'center' }}>
         <span style={{ flex: 1, color: '#64748b' }}>담당 상담사 연결, 예상 대기 30초</span>
         <button type="button" onClick={(e) => { e.currentTarget.textContent = '연결 중'; e.currentTarget.style.background = '#0f6b37'; }}
-          style={{ border: 0, background: 'var(--brand)', color: '#fff', fontWeight: 800, fontSize: S(12), padding: '8px 12px', borderRadius: 9, cursor: 'pointer' }}>연결</button>
+          style={{ border: 0, background: 'var(--brand)', color: '#fff', fontWeight: 800, fontSize: S(12), padding: '8px 12px', minHeight: 44, borderRadius: 9, cursor: 'pointer' }}>연결</button>
       </div>
     </div>);
   if (node === 'SHOW_DOCS') return (
@@ -264,7 +264,7 @@ function NodeCard({ node, S }) {
       <div style={{ display: 'flex', gap: 8, marginTop: 4, alignItems: 'center' }}>
         <span style={{ flex: 1, color: '#64748b' }}>서류 안내를 문자로 받기</span>
         <button type="button" onClick={(e) => { e.currentTarget.textContent = '발송 완료'; e.currentTarget.style.background = '#0f6b37'; }}
-          style={{ border: 0, background: 'var(--brand)', color: '#fff', fontWeight: 800, fontSize: S(12), padding: '8px 12px', borderRadius: 9, cursor: 'pointer' }}>문자 발송</button>
+          style={{ border: 0, background: 'var(--brand)', color: '#fff', fontWeight: 800, fontSize: S(12), padding: '8px 12px', minHeight: 44, borderRadius: 9, cursor: 'pointer' }}>문자 발송</button>
       </div>
     </div>);
   return null;
