@@ -92,6 +92,16 @@ test('4. 서비스별 문자 건수: 시험 기록이 실발송 건수로 덮어
   assert.match(stats, /where status = \$\{SMS_SENT_STATUS\}/);
 });
 
+test('6. 알림의 「최근 발송 100건」 조회도 시험 기록을 뺀다(다시 봄)', async () => {
+  const notifications = await import('../app/api/notifications/route.js');
+  seen.length = 0; countN = 0;
+  const r = await notifications.GET(get('/api/notifications'));
+  assert.equal(r.status, 200);
+  const q = seen.find((x) => /from ums_log/i.test(x.query));
+  assert.match(q.query, /status is distinct from/);
+  assert.ok(q.params.includes(UMS_TEST_STATUS));
+});
+
 test('5. 발송 화면의 총계·성공률과 대시보드 문자발송 건수는 real=1 로 센다', () => {
   const page = read('../app/(portal)/ums/page.jsx');
   assert.match(page, /params: \{ status, real: '1', \.\.\.rq \}/);

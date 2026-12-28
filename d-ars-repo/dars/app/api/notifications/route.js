@@ -3,6 +3,7 @@ import { demoDocs, demoUms, demoSessions, demoDaily } from '@/lib/demo';
 import { deriveNotifications } from '@/lib/notify';
 import { parseThresholdParams } from '@/lib/notifyRules';
 import { consume, ipKey } from '@/lib/apiLimits';
+import { UMS_TEST_STATUS } from '@/lib/services';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,7 +25,8 @@ export async function GET(req) {
   // 종전에는 DB 가 죽어도 견본으로 채운 뒤 「데이터베이스 연결이 정상입니다. 진행 세션 6건」이라고 알렸다.
   const read = await load(async () => ({
     docs: await sql`select id,biz,name,req,sent,done,in_use from docs order by req desc`,
-    ums: await sql`select id,sent_at,phone,service,doc,status from ums_log order by sent_at desc limit 100`,
+    // D15 다시 봄: 「최근 발송 100건」에 문자를 보내지 않은 시험 기록이 섞이지 않게 뺀다
+    ums: await sql`select id,sent_at,phone,service,doc,status from ums_log where status is distinct from ${UMS_TEST_STATUS} order by sent_at desc limit 100`,
     sessions: await sql`select id,phone,scenario,step,node,elapsed,status from visual_sessions where status='진행' order by started_at desc limit 20`,
     daily: await sql`select day,inbound,multimodal,completed,dropped from daily_stats order by day`,
   }));
