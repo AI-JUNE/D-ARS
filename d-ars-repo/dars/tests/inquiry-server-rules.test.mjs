@@ -15,6 +15,13 @@ test('국가 번호: +82 와 82 는 0으로 바꾸고 서버가 받는 꼴로 �
   assert.equal(normalizeTel('82-10-1234-5678'), '01012345678');
   assert.equal(normalizeTel('+82 (0)2-123-4567'), '021234567');
   assert.equal(normalizeTel('02-123-4567'), '021234567');
+  // 다시 봄: 국제전화 접두(0082), 빈 값, 숫자 없는 값
+  assert.equal(normalizeTel('0082-10-1234-5678'), '01012345678');
+  assert.equal(normalizeTel('0082 2 123 4567'), '021234567');
+  assert.equal(validateInquiry({ ...good, tel: '0082-10-1234-5678' }).ok, true);
+  assert.equal(normalizeTel(null), '');
+  assert.equal(normalizeTel('없음'), '');
+  assert.ok(validateInquiry({ ...good, tel: '없음' }).errors.tel, '숫자 없는 번호는 까닭과 함께 막는다');
   assert.equal(buildPayload({ ...good, tel: '+82 10 1234 5678' }).tel, '01012345678');
   assert.equal(validateInquiry({ ...good, tel: '+82 10 1234 5678' }).ok, true);
   assert.equal(validateInquiry({ ...good, tel: '02-123-4567' }).ok, true); // 9자리
@@ -47,6 +54,11 @@ test('글자 수: 상한까지는 그대로, 넘으면 자르지 않고 보내�
   assert.ok(validateInquiry({ ...good, mail: `${'a'.repeat(95)}@b.com`, tel: '' }).errors.mail);
   // 앞뒤 공백은 세지 않는다(서버도 잘라 낸 뒤 센다)
   assert.equal(validateInquiry({ ...good, msg: `  ${'x'.repeat(1000)}  ` }).ok, true);
+  // 다시 봄: 줄바꿈(\r\n)은 서버처럼 빈칸 두 개로 세고, 이모지는 서버처럼 두 칸으로 센다
+  assert.equal(validateInquiry({ ...good, msg: `${'x'.repeat(998)}\r\n` + 'y' }).ok, false);
+  assert.equal(validateInquiry({ ...good, msg: `${'x'.repeat(997)}\r\ny` }).ok, true);
+  assert.equal(validateInquiry({ ...good, msg: '😀'.repeat(500) }).ok, true);
+  assert.equal(validateInquiry({ ...good, msg: '😀'.repeat(501) }).ok, false);
   let called = false;
   const s = await submitInquiry({ ...good, msg: 'x'.repeat(1500) }, { fetchImpl: async () => { called = true; return { ok: true, json: async () => ({ ok: true }) }; } });
   assert.equal(s.status, 'invalid');
