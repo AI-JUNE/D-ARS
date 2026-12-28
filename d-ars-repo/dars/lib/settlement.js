@@ -115,11 +115,33 @@ export function aggregateUsage(rows, month) {
 }
 
 // 정산월 말일 기준으로 유효한 귀속 행(그 이후에 기록된 정정은 그 달 정산에 소급하지 않는다).
+// D37: 달의 끝을 **한국 시각** 말일 23:59:59.999 로 자른다. 종전에는 세계 표준시 말일 끝(= 한국 다음 달 1일 08:59)이라
+//      한국 1월 1일 05시에 P-001 → P-002 로 바꾸면 12월 정산이 P-002 로 갔다.
+//      시간대가 적힌 시각(Z, +09:00, +00)과 Date 는 그대로 읽고, 시간대 없는 시각·날짜만 있는 값은 한국 시각으로 읽는다
+//      (서버 시간대에 따라 결과가 달라지지 않게).
+export const SETTLEMENT_TZ_OFFSET = '+09:00';
+export function attributionTime(v) {
+  if (v instanceof Date) return Number.isNaN(v.getTime()) ? NaN : v.getTime();
+  if (typeof v !== 'string') return NaN;
+  const s = v.trim();
+  const m = /^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2}(?::\d{2}(?:\.\d{1,6})?)?))?(Z|[+-]\d{2}(?::?\d{2})?)?$/i.exec(s);
+  if (!m) return NaN;
+  const [, d, time = '00:00:00', zone] = m;
+  let z = zone ? zone.toUpperCase() : SETTLEMENT_TZ_OFFSET;
+  if (/^[+-]\d{2}$/.test(z)) z += ':00';                  // Postgres 꼴 '+00'
+  else if (/^[+-]\d{4}$/.test(z)) z = `${z.slice(0, 3)}:${z.slice(3)}`;
+  const t = Date.parse(`${d}T${time}${z}`);
+  if (Number.isNaN(t)) return NaN;
+  // 없는 날짜(2월 31일 등)는 Date 가 다음 달로 넘기므로 거른다
+  const [y, mo, da] = d.split('-').map(Number);
+  const back = new Date(Date.UTC(y, mo - 1, da));
+  return back.getUTCMonth() === mo - 1 && back.getUTCDate() === da ? t : NaN;
+}
 export function attributionAsOf(rows, toDate) {
-  const cutoff = Date.parse(`${toDate}T23:59:59.999Z`);
+  const cutoff = Date.parse(`${toDate}T23:59:59.999${SETTLEMENT_TZ_OFFSET}`);
   const list = (Array.isArray(rows) ? rows : []).filter((r) => {
     if (!r || typeof r !== 'object') return false;
-    const t = Date.parse(r.created_at);
+    const t = attributionTime(r.created_at);
     return !Number.isNaN(t) && t <= cutoff;
   });
   return currentAttribution(list);
