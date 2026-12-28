@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { classify, validateHours, isOvernight, describeHours, addClosure, sanitizeConfig, previewAt } from '../lib/hoursBranch.js';
+import { classify, validateHours, isOvernight, describeHours, addClosure, sanitizeConfig, previewAt, isAllDay, ALL_DAY } from '../lib/hoursBranch.js';
 
 const at = (kst) => new Date(`${kst}+09:00`);
 // 2026-12-28 월요일. 평일 22:00 ~ 다음 날 06:00
@@ -82,6 +82,29 @@ test('7. 임시 휴무 추가: 하루짜리, 기간, 역순, 형식 오류, 중�
   assert.equal(addClosure(null, '2026-12-31').closures.length, 1);
   const full = Array.from({ length: 100 }, (_, i) => ({ from: `2027-01-${String((i % 28) + 1).padStart(2, '0')}`, to: '2027-02-01' }));
   assert.match(addClosure(full, '2028-01-01').error, /100건/);
+});
+
+test('9. 다시 봄: 24시간 운영은 시각 칸이 아니라 선택 칸으로(시각 칸은 24:00 을 못 넣음)', () => {
+  // 같은 시각 오류 문구가 입력할 수 없는 「24:00」 대신 선택 칸을 가리킨다
+  const msg = validateHours({ ...night, start: '00:00', end: '00:00' }).issues.join();
+  assert.match(msg, /「24시간 운영」을 선택/);
+  assert.doesNotMatch(msg, /24:00 으로 입력/);
+  assert.equal(isAllDay(ALL_DAY), true);
+  assert.equal(isAllDay({ start: '00:00', end: '00:00' }), false);
+  assert.equal(isAllDay({ start: '09:00', end: '24:00' }), false);
+  assert.equal(isAllDay(null), false);
+  const all = { weekdays: [0, 1, 2, 3, 4, 5, 6], ...ALL_DAY };
+  assert.equal(validateHours(all).ok, true);
+  assert.equal(sanitizeConfig({ hours: all }).hours.end, '24:00', '저장 정리 뒤에도 24:00 유지');
+  assert.equal(classify(at('2026-12-28T23:59:00'), all).exit, '업무시간');
+  // 화면: 선택 칸이 ALL_DAY 를 넣고, 켜져 있으면 시각 칸을 숨기며, 24:00 을 빈 시각 칸에 그대로 넣지 않는다
+  const ed = readFileSync(new URL('../lib/HoursBranchEditor.jsx', import.meta.url), 'utf8');
+  assert.match(ed, /checked=\{isAllDay\(cfg\.hours\)\}/);
+  assert.match(ed, /\{ \.\.\.ALL_DAY \}/);
+  assert.match(ed, /isAllDay\(cfg\.hours\) \? \(/);
+  assert.match(ed, /cfg\.hours\.end === '24:00' \? '' : cfg\.hours\.end/);
+  assert.match(ed, /종료 24:00\(자정까지\)/);
+  assert.match(ed, /setCErr\(''\);\s+\/\/ 지운 뒤/);
 });
 
 test('8. 편집 화면에 점심시간과 임시 휴무 입력칸이 있고 새 메뉴는 없다', () => {

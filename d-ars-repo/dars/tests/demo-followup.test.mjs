@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { seoulDay, nextDow, fmtDay, clinicDates, datedTask } from '../app/demo/dates.js';
+import { seoulDay, nextDow, fmtDay, clinicDates, datedTask, isFixedHoliday, nextOpenDow } from '../app/demo/dates.js';
 import { INDUSTRIES } from '../app/demo/industries.js';
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
@@ -42,11 +42,24 @@ test('2. 병원 예약 날짜는 고정값이 아니고, 여는 날보다 뒤이
   }
 });
 
-test('3. 연말을 넘길 때: 12월 30일에 열면 다음 해 1월 날짜와 맞는 요일', () => {
+test('3. 연말을 넘길 때: 12월 30일에 열면 다음 해 1월 날짜와 맞는 요일(1월 1일 신정 금요일은 건너뜀)', () => {
   const c = clinicDates(new Date('2026-12-30T10:00:00+09:00')); // 수요일
-  assert.equal(c.current, '1월 1일 금요일 10:00');
-  assert.deepEqual(c.options, ['1월 5일 화요일 오전 10:00', '1월 5일 화요일 오후 3:00', '1월 7일 목요일 오전 11:30']);
+  assert.equal(c.current, '1월 8일 금요일 10:00');
+  assert.deepEqual(c.options, ['1월 12일 화요일 오전 10:00', '1월 12일 화요일 오후 3:00', '1월 14일 목요일 오전 11:30']);
   assert.equal(new Date(c.days.current).getUTCFullYear(), 2027);
+});
+
+test('3-1. 다시 봄: 예약과 옮길 날이 양력 고정 공휴일에 잡히지 않는다(여는 날 2년치 전부)', () => {
+  const start = Date.UTC(2026, 11, 1);
+  for (let t = start; t < start + 730 * DAY; t += DAY) {
+    const { days } = clinicDates(new Date(t + 3 * 3600 * 1000)); // 한국 정오
+    for (const d of [days.current, days.tue, days.thu]) assert.equal(isFixedHoliday(d), false, fmtDay(d));
+    assert.ok(days.current > days.today && days.tue > days.current && days.thu > days.tue);
+  }
+  assert.equal(isFixedHoliday(Date.UTC(2027, 0, 1)), true);
+  assert.equal(isFixedHoliday(Date.UTC(2027, 0, 2)), false);
+  // 어린이날(2028-05-05 금요일)도 한 주 뒤로
+  assert.equal(fmtDay(nextOpenDow(seoulDay(new Date('2028-05-02T12:00:00+09:00')), 5, 2)), '5월 12일 금요일');
 });
 
 test('4. 서버와 브라우저 날짜가 다를 때: 한국 시각 하루 안이면 어느 시간대에서 열어도 같은 날짜', () => {
@@ -75,7 +88,7 @@ test('6. 날짜가 없는 업종과 첫 그리기(now 없음)는 자료 그대�
   assert.equal(datedTask(shop, new Date()), shop.task);
   assert.equal(datedTask(clinic, null), clinic.task);
   const t = datedTask(clinic, new Date('2026-12-30T10:00:00+09:00'));
-  assert.equal(t.rows[0][1], '1월 1일 금요일 10:00');
+  assert.equal(t.rows[0][1], '1월 8일 금요일 10:00');
   assert.equal(t.rows[1][1], '내과 일반 진료', '다른 줄은 그대로');
   assert.equal(clinic.task.rows[0][1], '금요일 10:00', '원본 자료는 바꾸지 않는다');
   assert.equal(seoulDay(new Date('x')), seoulDay(new Date()));

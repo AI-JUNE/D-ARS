@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { EXITS, fixedHolidays, parseHolidayBulk, validateHours, resolveExit, describeBranches, previewAt, addClosure, isOvernight, describeHours } from '@/lib/hoursBranch';
+import { EXITS, fixedHolidays, parseHolidayBulk, validateHours, resolveExit, describeBranches, previewAt, addClosure, isOvernight, describeHours, isAllDay, ALL_DAY } from '@/lib/hoursBranch';
 
 const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
 
@@ -35,6 +35,7 @@ export default function HoursBranchEditor({ node, nodes = [], onChange }) {
     const rest = closures.filter((x) => !(x.from === c.from && x.to === c.to));
     const next = { ...cfg, closures: rest };
     if (rest.length === 0) delete next.closures;
+    setCErr('');   // 지운 뒤에 지난 오류 문구가 남지 않게
     onChange(next);
   };
   const v = validateHours(cfg.hours);
@@ -99,12 +100,22 @@ export default function HoursBranchEditor({ node, nodes = [], onChange }) {
           </label>
         ))}
       </fieldset>
-      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginBottom: 6 }}>
-        <label htmlFor={id + '-s'}>시작</label>
-        <input id={id + '-s'} className="input" type="time" value={cfg.hours.start} onChange={(e) => setHours({ start: e.target.value })} />
-        <label htmlFor={id + '-e'}>종료</label>
-        <input id={id + '-e'} className="input" type="time" value={cfg.hours.end} onChange={(e) => setHours({ end: e.target.value })} />
-      </div>
+      {/* 다시 봄(D7): 시각 칸(type=time)은 24:00 을 입력하거나 보일 수 없다 → 24시간 운영은 선택 칸으로 두고,
+          켜져 있으면 시각 칸 대신 「00:00~24:00」 글을 보인다(빈 칸으로 보여 헷갈리지 않게). */}
+      <label style={{ display: 'inline-block', marginBottom: 6, whiteSpace: 'nowrap' }}>
+        <input type="checkbox" checked={isAllDay(cfg.hours)} onChange={(e) => setHours(e.target.checked ? { ...ALL_DAY } : { start: '09:00', end: '18:00' })} /> 24시간 운영
+      </label>
+      {isAllDay(cfg.hours) ? (
+        <div className="d" style={{ margin: '0 0 6px' }}>운영 시간: 00:00~24:00(하루 종일). 끄면 09:00~18:00 으로 바뀝니다.</div>
+      ) : (
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginBottom: 6 }}>
+          <label htmlFor={id + '-s'}>시작</label>
+          <input id={id + '-s'} className="input" type="time" value={cfg.hours.start} onChange={(e) => setHours({ start: e.target.value })} />
+          <label htmlFor={id + '-e'}>종료</label>
+          <input id={id + '-e'} className="input" type="time" value={cfg.hours.end === '24:00' ? '' : cfg.hours.end} onChange={(e) => setHours({ end: e.target.value })} aria-describedby={cfg.hours.end === '24:00' ? id + '-e24' : undefined} />
+          {cfg.hours.end === '24:00' && <span id={id + '-e24'} className="d">종료 24:00(자정까지)</span>}
+        </div>
+      )}
       {isOvernight(cfg.hours) && (
         <div role="status" className="d" style={{ margin: '0 0 6px' }}>야간 운영: {describeHours(cfg.hours)}. 요일은 시작하는 날 기준입니다.</div>
       )}

@@ -36,6 +36,12 @@ export function addClosure(list, from, to) {
   return { closures: [...cur, { from: f, to: t }].sort((a, b) => (a.from < b.from ? -1 : a.from > b.from ? 1 : 0)), error: '' };
 }
 
+// 24시간 운영(00:00~24:00)인지. 편집 화면의 「24시간 운영」 선택 칸이 쓴다(저장 구조는 그대로 start, end).
+export const ALL_DAY = Object.freeze({ start: '00:00', end: '24:00' });
+export function isAllDay(hours) {
+  return !!hours && hours.start === ALL_DAY.start && hours.end === ALL_DAY.end;
+}
+
 // 운영 시간 한 줄 설명(편집 화면 표시용). 야간 구간이면 「다음 날」을 붙인다.
 export function describeHours(hours) {
   const h = hours || {};
@@ -93,7 +99,8 @@ export function validateHours(hours) {
   const e = parseEndHHMM(h.end);
   if (s === null) issues.push('시작 시각 형식이 올바르지 않습니다.');
   if (e === null) issues.push('종료 시각 형식이 올바르지 않습니다.');
-  if (s !== null && e !== null && s === e) issues.push('시작과 종료 시각이 같습니다. 24시간 운영이면 00:00~24:00 으로 입력하세요.');
+  // 다시 봄(12-28 밤): 편집 화면의 시각 칸은 24:00 을 입력할 수 없으므로 「00:00~24:00 으로 입력」 대신 선택 칸을 안내한다.
+  if (s !== null && e !== null && s === e) issues.push('시작과 종료 시각이 같습니다. 하루 종일 운영하면 「24시간 운영」을 선택하세요.');
   const night = isOvernight(h);
   if (!Array.isArray(h.weekdays) || h.weekdays.length === 0) issues.push('운영 요일이 비어 있습니다.');
   else if (h.weekdays.some((d) => !Number.isInteger(d) || d < 0 || d > 6)) issues.push('운영 요일 값이 올바르지 않습니다.');
