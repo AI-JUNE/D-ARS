@@ -18,6 +18,16 @@ export const COMPANY = {
   email: 'info@gowon.co.kr',
 };
 
+// 동의 칸 옆에 적는 수집·이용 안내(D19, 개인정보 보호법 제15조 제2항의 네 가지).
+// 보관 기간은 접수 서버가 180일 뒤 자동 삭제하는 값(home.js 의 expirationTtl 180 * DAY, 홈페이지 고지 「6개월」)과 같다.
+// 받는 항목은 이 양식이 실제로 보내는 칸(buildPayload)이다. 접수한 화면 주소(page)는 사람을 알아보는 값이 아니라 뺀다.
+export const CONSENT_NOTICE = {
+  items: '이름, 회사명, 연락처, 이메일, 관심 요금제, 문의 내용',
+  purpose: '도입 문의 확인과 회신',
+  retention: '접수 후 6개월이 지나면 지웁니다',
+  refuse: '동의하지 않을 수 있으며, 이 경우 양식으로는 접수되지 않습니다. 아래 이메일이나 대표 전화로 문의하실 수 있습니다',
+};
+
 // 접수 서버가 저장하는 글자 수 상한(home.js 의 MAX 와 같은 값)
 export const LIMITS = { name: 30, shop: 60, mail: 100, plan: 40, msg: 1000 };
 const LIMIT_LABEL = { name: '이름', shop: '회사명', mail: '이메일', plan: '관심 요금제', msg: '문의 내용' };

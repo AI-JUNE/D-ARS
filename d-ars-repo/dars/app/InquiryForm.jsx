@@ -1,6 +1,6 @@
 'use client';
 import { useRef, useState } from 'react';
-import { submitInquiry, rejectMessage, COMPANY, PRIVACY_URL, LIMITS } from '@/lib/inquiry';
+import { submitInquiry, rejectMessage, COMPANY, PRIVACY_URL, LIMITS, CONSENT_NOTICE } from '@/lib/inquiry';
 import { PLANS } from '@/lib/plans';
 
 const field = { display: 'block', width: '100%', padding: '10px 12px', border: '1px solid var(--line)', borderRadius: 9, fontSize: 15, background: '#fff', color: 'var(--ink)', fontFamily: 'inherit' };
@@ -88,9 +88,16 @@ export default function InquiryForm() {
             </div>
             <div>
               <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 14 }}>
-                <input type="checkbox" checked={v.consent} onChange={set('consent')} aria-invalid={!!errors.consent} style={{ marginTop: 3 }} />
+                <input type="checkbox" checked={v.consent} onChange={set('consent')} aria-invalid={!!errors.consent} aria-describedby="iq-consent-notice" style={{ marginTop: 3 }} />
                 <span>개인정보 수집·이용에 동의합니다 (필수). <a href={PRIVACY_URL} target="_blank" rel="noopener noreferrer">개인정보처리방침 보기</a></span>
               </label>
+              {/* D19: 받는 항목, 쓰는 곳, 보관 기간, 거부 안내가 없어 무엇에 동의하는지 알 수 없었다 */}
+              <ul id="iq-consent-notice" style={{ margin: '6px 0 0', paddingLeft: 26, fontSize: 13, color: 'var(--body)', lineHeight: 1.6 }}>
+                <li>받는 항목: {CONSENT_NOTICE.items}</li>
+                <li>쓰는 곳: {CONSENT_NOTICE.purpose}</li>
+                <li>보관 기간: {CONSENT_NOTICE.retention}</li>
+                <li>{CONSENT_NOTICE.refuse}</li>
+              </ul>
               {errors.consent && <div role="alert" style={err}>{errors.consent}</div>}
             </div>
             {(state === 'rejected' || state === 'unknown') && (
