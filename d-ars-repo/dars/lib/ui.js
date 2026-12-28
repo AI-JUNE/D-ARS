@@ -1,4 +1,9 @@
-import { dayKey } from './statsRange.js';
+import { dayKey, dateTimeKey } from './statsRange.js';
+// D23: 내려받기 칸용 한국 시각('2026-12-29 00:30', 날짜만 있으면 '2026-06-28'). 빈 값과 잘못된 값은 빈 칸.
+// 규칙은 lib/statsRange.js 의 dateTimeKey. 화면 표의 시각 표시(fmtTime, fmtDay)는 그대로 둔다.
+export function fmtExportTime(v){
+  return dateTimeKey(v) || '';
+}
 export const NODE_TYPES = {
   VISUAL_LAUNCH:{c:'#0C66E4',name:'보이는 ARS 런칭'},
   SHOW_MENU:{c:'#1d4ed8',name:'메뉴 표출'},

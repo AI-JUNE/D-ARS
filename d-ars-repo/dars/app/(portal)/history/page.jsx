@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import { NODE_TYPES, fmt, fmtDur, pct, fmtTime } from '@/lib/ui';
+import { NODE_TYPES, fmt, fmtDur, pct, fmtTime, fmtExportTime } from '@/lib/ui';
 import { downloadCSV, downloadExcel, printPDF } from '@/lib/export';
 import { Donut, ProgressRow } from '@/lib/charts';
 import { getJSON } from '@/lib/fetchJson';
@@ -89,7 +89,7 @@ export default function History() {
 
   const exportCols = [
     { label: 'ID', value: 'id' },
-    { label: '시각', value: 'ts' },
+    { label: '시각', value: (r) => fmtExportTime(r.ts) }, // D23: 한국 시각 'YYYY-MM-DD HH:MM'(세계 표준시 원문이 나가던 것)
     { label: '고객', value: 'phone' },
     { label: '시나리오', value: 'scenario' },
     { label: '서비스', value: 'service' },

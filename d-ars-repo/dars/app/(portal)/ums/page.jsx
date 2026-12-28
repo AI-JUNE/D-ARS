@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import { tagClass, pct, fmtTime } from '@/lib/ui';
+import { tagClass, pct, fmtTime, fmtExportTime } from '@/lib/ui';
 import { sortQuery } from '@/lib/sortParams';
 import { fmtNum } from '@/lib/kpi';
 import { downloadCSV, downloadExcel, printPDF } from '@/lib/export';
@@ -95,7 +95,7 @@ export default function Ums() {
   const R = exportRunner(S, X);
 
   const exportCols = [
-    {label:'시각',value:r=>time(r.sent_at)},{label:'휴대폰',value:'phone'},{label:'서비스',value:'service'},
+    {label:'시각',value:r=>fmtExportTime(r.sent_at)},{label:'휴대폰',value:'phone'},{label:'서비스',value:'service'},
     {label:'서류',value:'doc'},{label:'상태',value:'status'}];
   const exportCsv = () => R.run((rows, opts) => downloadCSV('ums.csv', rows, exportCols, opts));
   const exportXlsx = () => R.run((rows, opts) => downloadExcel('ums.xls', rows, exportCols, 'UMS', opts));

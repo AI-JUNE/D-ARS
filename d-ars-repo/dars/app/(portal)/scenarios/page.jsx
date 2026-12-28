@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { NODE_TYPES, fmtDay } from '@/lib/ui';
+import { NODE_TYPES, fmtDay, fmtExportTime } from '@/lib/ui';
 import NodeIcon from '@/lib/NodeIcon';
 import { fmtNum } from '@/lib/kpi';
 import { downloadCSV, downloadExcel, printPDF } from '@/lib/export';
@@ -195,7 +195,7 @@ export default function Scenarios() {
 
   const exportCols = [
     {label:'ID',value:'id'},{label:'시나리오',value:'name'},{label:'유형',value:'type'},
-    {label:'상태',value:'status'},{label:'버전',value:'version'},{label:'노드수',value:s=>(s.nodes||[]).length},{label:'수정일',value:'updated_at'}];
+    {label:'상태',value:'status'},{label:'버전',value:'version'},{label:'노드수',value:s=>(s.nodes||[]).length},{label:'수정일',value:s=>fmtExportTime(s.updated_at)}]; // D23: 한국 시각(날짜만 있는 값은 그대로)
   // 내보내기: 선택 0건이면 현재 검색 조건의 **서버 전체 행**(로드된 50건이 아니라)을 수집한다.
   const exportCsv = () => R.run((rows, opts) => downloadCSV('scenarios.csv', rows, exportCols, opts));
   const exportXlsx = () => R.run((rows, opts) => downloadExcel('scenarios.xls', rows, exportCols, '시나리오', opts));

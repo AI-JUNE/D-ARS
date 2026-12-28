@@ -75,6 +75,31 @@ export function dayKey(v) {
   return DAY_RE.test(s) ? s : null;
 }
 
+// D23: 내려받기(CSV·Excel·PDF)용 한국 시각 'YYYY-MM-DD HH:MM'. 실패나 빈 값은 null.
+// 종전에는 이력의 ts, 시나리오의 updated_at 이 세계 표준시 원문(2026-12-28T15:30:00.000Z)으로,
+// UMS 의 sent_at 은 PC 시간대의 'HH:MM' 만 나가 며칠 것인지 몰랐다.
+// 규칙은 dayKey 와 같다: Date·밀리초 숫자·시간대가 적힌 시각은 한국 시각으로 옮기고(PC 시간대와 무관),
+// 날짜만 있는 값은 'YYYY-MM-DD' 그대로, 시간대 표시가 없는 시각은 적힌 그대로(무엇 기준인지 모름) 자른다.
+const LOCAL_TIME_RE = /^(\d{4}-\d{2}-\d{2})[T ](\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?)?$/;
+function kstDateTimeOf(ms) {
+  const iso = new Date(ms + KST_OFFSET_MS).toISOString();
+  return `${iso.slice(0, 10)} ${iso.slice(11, 16)}`;
+}
+export function dateTimeKey(v) {
+  if (v == null || v === '') return null;
+  if (v instanceof Date) return Number.isNaN(v.getTime()) ? null : kstDateTimeOf(v.getTime());
+  if (typeof v === 'number') return Number.isFinite(v) ? kstDateTimeOf(v) : null;
+  const str = String(v).trim();
+  if (ZONED_RE.test(str)) {
+    const ms = zonedMs(str);
+    return ms != null ? kstDateTimeOf(ms) : null;
+  }
+  if (DAY_RE.test(str)) return strictDay(str);
+  const m = LOCAL_TIME_RE.exec(str);
+  if (!m || !strictDay(m[1]) || Number(m[2]) > 23 || Number(m[3]) > 59) return null;
+  return `${m[1]} ${m[2]}:${m[3]}`;
+}
+
 // 한국 날짜의 오늘(YYYY-MM-DD). now 는 시험용 주입점.
 export function seoulToday(now = new Date()) {
   return dayKey(now instanceof Date ? now : new Date(now));
