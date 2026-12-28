@@ -14,15 +14,20 @@ import crypto from 'node:crypto';
 import {
   RELAY_MAX_ATTEMPTS, RELAY_RETRY_BASE_MS, RELAY_TIMEOUT_MS,
 } from '../ivrFallback.js';
+import { koreanDigits, smsMobile } from './inbound.js';
+export { smsMobile } from './inbound.js';
 
 export const PROVIDER = process.env.CPAAS_PROVIDER || 'mock';
 const SECRET = process.env.CPAAS_SECRET || 'dev-cpaas-secret-change-me';
 export const baseUrl = () => (process.env.PUBLIC_BASE_URL || 'https://d-ars.vercel.app').replace(/\/$/, '');
 function authHeader() { const t = process.env.CPAAS_API_KEY; return t ? { authorization: `Bearer ${t}` } : {}; }
 
+// D27: +82 는 0 으로 바꿔 가린다(「+82 10-1234-5678」→ 010-****-5678, 종전 821-****-5678).
+// 번호가 없거나 짧으면(anonymous 등) 있지도 않은 번호(종전 010-****-0000) 대신 「번호 없음」.
+export const NO_PHONE_LABEL = '번호 없음';
 export function maskPhone(p) {
-  const d = String(p || '').replace(/[^0-9]/g, '');
-  return d.length >= 8 ? `${d.slice(0, 3)}-****-${d.slice(-4)}` : '010-****-0000';
+  const d = koreanDigits(p);
+  return d.length >= 8 ? `${d.slice(0, 3)}-****-${d.slice(-4)}` : NO_PHONE_LABEL;
 }
 // callId 기준 결정적 세션 ID → 콜봇 재시도 시 동일 세션(멱등성). callId 없으면 타임스탬프 폴백.
 export function sessionIdFor(callId) {
@@ -80,6 +85,7 @@ export const CPAAS_FAIL_REASONS = Object.freeze({
   timeout: '상한을 넘겨 우리가 끊었다',
   network: '연결 실패·중단',
   http: '2xx 가 아닌 응답',
+  no_mobile: '문자를 받을 휴대폰 번호가 아니다(번호 없음, anonymous, 유선, 대표번호) — 발송하지 않았다',
 });
 
 // 상한이 걸린 단발 POST. **절대 throw 하지 않는다** — 모니터링·릴레이가 본 요청을
@@ -120,7 +126,10 @@ async function postJson(url, payload, label, { fetchImpl, timeoutMs = RELAY_TIME
 }
 
 // 고객에게 화면 링크를 SMS로 발송
-export async function sendSms(to, text, opts = {}) {
+export async function sendSms(rawTo, text, opts = {}) {
+  // D27: 휴대폰 번호가 아니면 어느 공급자든 보내지 않는다(남의 번호·유선·대표번호로 링크가 나가지 않게).
+  const to = smsMobile(rawTo);
+  if (!to) return { ok: false, provider: PROVIDER, reason: 'no_mobile' };
   if (PROVIDER === 'mock') {
     console.log(`[cpaas:mock] SMS → ${to}\n  ${text}`);
     // 번호·문구를 **결과에 담지 않는다** — 이 객체는 인입 웹훅 응답에 그대로 실린다(위 주석).

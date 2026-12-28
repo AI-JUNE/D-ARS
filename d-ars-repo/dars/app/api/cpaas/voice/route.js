@@ -1,7 +1,8 @@
 // 인입 콜 웹훅 — CPaaS/콜봇이 전화 인입 시 호출
 // body(프로바이더별 필드 표준화): { from|From|phone|caller, callId|CallSid, scenario? }
 // 멱등성(v1.1): 같은 callId 재호출 시 기존 세션 재사용 + 중복 SMS 미발송(콜봇 재시도 대비)
-import { signLink, sendSms, verifyWebhook, baseUrl, maskPhone, sessionIdFor, PROVIDER } from '@/lib/cpaas';
+import { signLink, sendSms, verifyWebhook, baseUrl, maskPhone, sessionIdFor, smsMobile, PROVIDER } from '@/lib/cpaas';
+import { parseInboundBody, pickCaller, pickCallId } from '@/lib/cpaas/inbound';
 import { sql, safe } from '@/lib/db';
 import { unauthorized, fail } from '@/lib/apiError';
 import { consume, ipKey } from '@/lib/apiLimits';
@@ -30,9 +31,13 @@ export async function POST(req) {
 }
 
 async function handleInbound(req) {
-  let b = {}; try { b = await req.json(); } catch {}
-  const from = b.from || b.From || b.phone || b.caller || '01000000000';
-  const callId = b.callId || b.CallSid || b.call_id || ('C' + Date.now());
+  // D27: JSON 과 폼 본문(From=%2B8210…&CallSid=…) 둘 다 읽는다. 기본 번호는 두지 않는다 —
+  // 휴대폰 번호가 아니면(없음·anonymous·유선·1588) 문자를 보내지 않고 음성 IVR(SMS_FAILED)로 돌린다.
+  let raw = ''; try { raw = await req.text(); } catch {}
+  const b = parseInboundBody(raw, req.headers.get('content-type'));
+  const from = pickCaller(b);
+  const to = smsMobile(from);
+  const callId = pickCallId(b) || ('C' + Date.now());
   const scenario = b.scenario || '복지 상담';
   const gen = ['senior', 'youth', 'family'].includes(b.gen) ? b.gen : null;   // 회선 고정 세대 톤
   const id = sessionIdFor(callId);
@@ -49,11 +54,13 @@ async function handleInbound(req) {
   const link = `${baseUrl()}/visual?s=${token}${gen ? `&gen=${gen}` : ''}`;
 
   // 기존 세션(콜봇 재시도)이면 SMS 재발송 안 함 → 중복 문자·과금 방지
+  // 번호가 없으면 재시도여도 링크가 나간 적이 없으므로 skipped(visual)가 아니다 —
+  // sendSms 가 휴대폰 번호가 아니면 요청 없이 no_mobile 을 돌려준다(→ ivr, SMS_FAILED).
   let sms;
-  if (isExisting) {
+  if (to && isExisting) {
     sms = { ok: true, skipped: true, reason: 'idempotent: 기존 세션 재사용' };
   } else {
-    sms = await sendSms(from, `[복지 보이는 ARS] 상담 화면을 열어주세요 (15분 유효): ${link}`);
+    sms = await sendSms(to || from, `[복지 보이는 ARS] 상담 화면을 열어주세요 (15분 유효): ${link}`);
   }
 
   return Response.json({ ok: true, provider: PROVIDER, sessionId: id, callId, idempotent: isExisting, link, sms, ...fallbackEnvelope(decideInbound({ sms })) });

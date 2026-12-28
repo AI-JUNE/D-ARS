@@ -43,7 +43,7 @@
 | `provider` | `mock` \| `http` |
 | `mocked` | mock 프로바이더에서만 `true` |
 | `status` | 응답이 도착했을 때의 HTTP 상태 |
-| `reason` | 실패 사유 — `not_configured` \| `timeout` \| `network` \| `http` |
+| `reason` | 실패 사유 — `not_configured` \| `timeout` \| `network` \| `http` \| `no_mobile`(휴대폰 번호가 아님: 번호 없음, anonymous, 유선, 1588 — 문자를 보내지 않고 `SMS_FAILED`) |
 | `attempts` · `failed` | 릴레이 재시도 횟수와 소진 여부(`relayed` 전용) |
 
 한동안 이 자리는 `error: <오류 원문>` 을 들고 있었고, `fetch` 실패 메시지에는 대상 주소가 붙으므로

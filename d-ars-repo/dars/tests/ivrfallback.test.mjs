@@ -126,12 +126,14 @@ test('아웃바운드 실패 사유는 고정 어휘뿐이다(등록부 ↔ 실�
   // 1) 엔드포인트 미설정 — 주소가 없으니 요청 자체를 걸지 않는다.
   const saved = process.env.SMS_GATEWAY_URL;
   delete process.env.SMS_GATEWAY_URL;
-  take(await httpCpaas.sendSms('010', 't'));
+  take(await httpCpaas.sendSms('01012345678', 't'));
   process.env.SMS_GATEWAY_URL = saved;
   // 2) 즉시 실패(연결 거부 등) 3) 2xx 가 아닌 응답 4) 상한 초과
-  take(await httpCpaas.sendSms('010', 't', { fetchImpl: () => { throw new Error('ECONNREFUSED'); } }));
-  take(await httpCpaas.sendSms('010', 't', { fetchImpl: async () => ({ ok: false, status: 502 }) }));
-  take(await httpCpaas.sendSms('010', 't', {
+  take(await httpCpaas.sendSms('01012345678', 't', { fetchImpl: () => { throw new Error('ECONNREFUSED'); } }));
+  take(await httpCpaas.sendSms('01012345678', 't', { fetchImpl: async () => ({ ok: false, status: 502 }) }));
+  // 5) D27: 휴대폰 번호가 아님 — 요청 자체를 걸지 않는다.
+  take(await httpCpaas.sendSms('anonymous', 't', { fetchImpl: () => { throw new Error('호출되면 안 됨'); } }));
+  take(await httpCpaas.sendSms('01012345678', 't', {
     timeoutMs: 10,
     fetchImpl: (u, init) => new Promise((res, rej) => {
       init.signal.addEventListener('abort', () => rej(Object.assign(new Error('a'), { name: 'AbortError' })));
@@ -144,7 +146,7 @@ test('아웃바운드 실패 사유는 고정 어휘뿐이다(등록부 ↔ 실�
     assert.ok(typeof why === 'string' && why.length >= 2, `${code}: 사유 설명이 비었다`);
   }
   // 성공 응답은 상태만 말한다(몸통을 돌려주지 않는다).
-  const ok = await httpCpaas.sendSms('010', 't', { fetchImpl: async () => ({ ok: true, status: 202 }) });
+  const ok = await httpCpaas.sendSms('01012345678', 't', { fetchImpl: async () => ({ ok: true, status: 202 }) });
   assert.deepEqual(ok, { ok: true, provider: 'http', status: 202 });
 });
 
