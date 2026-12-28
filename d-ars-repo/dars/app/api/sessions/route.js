@@ -109,6 +109,8 @@ export async function POST(req) {
   if (denied) return denied;
   let body;
   try { body = await req.json(); } catch { return invalidJson(); }
+  // 다시 봄(D34): 본문 null·배열·글자는 500(속성 읽기 예외)이 아니라 400.
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return invalidJson('body must be an object');
   const event = String(body.event || 'progress');
   const id = body.id || body.callId || 'VS-' + Date.now().toString(36).toUpperCase();
   const callId = body.callId || null;
@@ -138,9 +140,12 @@ export async function POST(req) {
         phone    = coalesce(excluded.phone, visual_sessions.phone),
         scenario = coalesce(excluded.scenario, visual_sessions.scenario),
         step     = greatest(excluded.step, visual_sessions.step),
-        node     = coalesce(excluded.node, visual_sessions.node),
+        node     = case when visual_sessions.status in ('완료', '이탈') then visual_sessions.node
+                        else coalesce(excluded.node, visual_sessions.node) end,
         elapsed  = greatest(excluded.elapsed, visual_sessions.elapsed),
-        status   = excluded.status,
+        -- 다시 봄(D34): 이미 끝난 통화(완료·이탈)는 늦게 온 launch·progress 로 「진행」이 되지 않는다
+        status   = case when visual_sessions.status in ('완료', '이탈') then visual_sessions.status
+                        else excluded.status end,
         ended_at = coalesce(excluded.ended_at, visual_sessions.ended_at)
       returning id, phone, scenario, step, node, elapsed, status`;
     return rows?.[0];
