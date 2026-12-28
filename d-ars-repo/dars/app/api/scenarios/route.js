@@ -49,7 +49,8 @@ export async function GET(req) {
       if (rf && rt) {
         args.push(rf, rt);
         const i = args.length - 1;
-        cond.push(`updated_at >= $${i}::date and updated_at < ($${i + 1}::date + 1)`);
+        // D17: 날짜 경계는 한국 자정(DB 시간대 설정과 무관)
+        cond.push(`updated_at >= ($${i}::date::timestamp at time zone 'Asia/Seoul') and updated_at < (($${i + 1}::date + 1)::timestamp at time zone 'Asia/Seoul')`);
       }
       const where = cond.length ? `where ${cond.join(' and ')}` : '';
       args.push(p.limit, p.offset);
@@ -65,8 +66,8 @@ export async function GET(req) {
         where (${stVal}::text is null or status = ${stVal})
           and (${like}::text is null or id ilike ${like} or name ilike ${like} or type ilike ${like}
                or updated_by ilike ${like} or (${stVal}::text is null and status ilike ${like}))
-          and (${rf}::text is null or updated_at >= ${rf}::date)
-          and (${rt}::text is null or updated_at < (${rt}::date + 1))
+          and (${rf}::text is null or updated_at >= (${rf}::date::timestamp at time zone 'Asia/Seoul'))
+          and (${rt}::text is null or updated_at < ((${rt}::date + 1)::timestamp at time zone 'Asia/Seoul'))
         order by id limit ${p.limit} offset ${p.offset}`;
     }
     const stVal = hasStatus ? status : null;
@@ -74,8 +75,8 @@ export async function GET(req) {
       where (${stVal}::text is null or status = ${stVal})
         and (${like}::text is null or id ilike ${like} or name ilike ${like} or type ilike ${like}
              or updated_by ilike ${like} or (${stVal}::text is null and status ilike ${like}))
-        and (${rf}::text is null or updated_at >= ${rf}::date)
-        and (${rt}::text is null or updated_at < (${rt}::date + 1))`;
+        and (${rf}::text is null or updated_at >= (${rf}::date::timestamp at time zone 'Asia/Seoul'))
+        and (${rt}::text is null or updated_at < ((${rt}::date + 1)::timestamp at time zone 'Asia/Seoul'))`;
     return { rows: rows || [], total: cnt?.[0]?.n ?? (rows?.length || 0) };
   });
   // D13: DB 오류를 견본 시나리오로 덮지 않는다(견본을 고쳐 저장하면 없는 번호라 404 가 났다) → 503.

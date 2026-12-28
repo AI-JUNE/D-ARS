@@ -1,3 +1,4 @@
+import { dayKey } from './statsRange.js';
 export const NODE_TYPES = {
   VISUAL_LAUNCH:{c:'#0C66E4',name:'보이는 ARS 런칭'},
   SHOW_MENU:{c:'#1d4ed8',name:'메뉴 표출'},
@@ -23,12 +24,12 @@ export function stepLabel(step){
 // 수정일 셀이 `String(x).slice(0,10)` 로 인라인 처리해, (1) null/undefined 가 'null'/'undefined' 로
 // 새어 나오고 (2) Date 객체가 들어오면 "Thu Jul 23"(toString 앞 10자)로 잘못 표기될 수 있었다.
 // 유효한 'YYYY-MM-DD…' 문자열은 앞 10자 그대로 → 기존 출력 100% 불변(하위호환).
-const DAY_RE=/^\d{4}-\d{2}-\d{2}$/;
+// D17: Date 와 시간대가 적힌 시각(ISO 'Z' 등)은 **한국 날짜**로 보인다(아침 8시에 고친 시나리오가 어제로 보이던 것).
+// 날짜만 있는 값('YYYY-MM-DD')과 시간대 표시가 없는 시각은 앞 10자 그대로(lib/statsRange 의 dayKey 와 같은 규칙).
 export function fmtDay(v){
   if(v===null||v===undefined) return '—';
-  if(v instanceof Date) return Number.isNaN(v.getTime()) ? '—' : v.toISOString().slice(0,10);
-  const s=String(v).slice(0,10);
-  return DAY_RE.test(s) ? s : '—';
+  if(v instanceof Date && Number.isNaN(v.getTime())) return '—';
+  return dayKey(v) || '—';
 }
 // 값(YYYY-MM-DD 날짜 키 등) → 차트 X축용 월-일(MM-DD). fmtDay 로 유효성 검증 후 앞 5자를 잘라내
 // 유효한 'YYYY-MM-DD…' 은 'MM-DD' 로 100% 하위호환, null/undefined/Invalid 은 '—'(em-dash) 로 방어.

@@ -51,7 +51,8 @@ export async function GET(req) {
       if (rf && rt) {
         args.push(rf, rt);
         const i = args.length - 1;
-        cond.push(`sent_at >= $${i}::date and sent_at < ($${i + 1}::date + 1)`);
+        // D17: 날짜 경계는 한국 자정(DB 시간대 설정과 무관)
+        cond.push(`sent_at >= ($${i}::date::timestamp at time zone 'Asia/Seoul') and sent_at < (($${i + 1}::date + 1)::timestamp at time zone 'Asia/Seoul')`);
       }
       const where = cond.length ? `where ${cond.join(' and ')}` : '';
       args.push(p.limit, p.offset);
@@ -67,16 +68,16 @@ export async function GET(req) {
         where (${stVal}::text is null or status = ${stVal})
           and (${exVal}::text is null or status is distinct from ${exVal})
           and (${like}::text is null or service ilike ${like} or doc ilike ${like} or (${stVal}::text is null and status ilike ${like}))
-          and (${rf}::text is null or sent_at >= ${rf}::date)
-          and (${rt}::text is null or sent_at < (${rt}::date + 1))
+          and (${rf}::text is null or sent_at >= (${rf}::date::timestamp at time zone 'Asia/Seoul'))
+          and (${rt}::text is null or sent_at < ((${rt}::date + 1)::timestamp at time zone 'Asia/Seoul'))
         order by sent_at desc limit ${p.limit} offset ${p.offset}`;
     }
     const cnt = await sql`select count(*)::int as n from ums_log
       where (${hasStatus ? status : null}::text is null or status = ${hasStatus ? status : null})
         and (${exVal}::text is null or status is distinct from ${exVal})
         and (${like}::text is null or service ilike ${like} or doc ilike ${like} or (${hasStatus ? status : null}::text is null and status ilike ${like}))
-        and (${rf}::text is null or sent_at >= ${rf}::date)
-        and (${rt}::text is null or sent_at < (${rt}::date + 1))`;
+        and (${rf}::text is null or sent_at >= (${rf}::date::timestamp at time zone 'Asia/Seoul'))
+        and (${rt}::text is null or sent_at < ((${rt}::date + 1)::timestamp at time zone 'Asia/Seoul'))`;
     const total = cnt?.[0]?.n ?? (rows?.length || 0);
     // D15: 시험 기록만 있는 표는 「비어 있는 표」가 아니다 → 견본으로 바꾸지 않고 실제 발송 0건으로 둔다.
     let onlyTests = false;

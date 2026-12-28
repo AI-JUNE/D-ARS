@@ -44,7 +44,7 @@ export async function GET(req) {
             count(*) filter (where result = ${RESULT_DROP})::int as dropped,
             count(*) filter (where result = ${RESULT_DONE})::int as done
           from multimodal_log
-          where ts::date >= ${range.from}::date and ts::date <= ${range.to}::date
+          where ts >= (${range.from}::date::timestamp at time zone 'Asia/Seoul') and ts < ((${range.to}::date + 1)::timestamp at time zone 'Asia/Seoul')
           group by service`
       : await sql`select service,
             count(*)::int as sent,
@@ -58,7 +58,7 @@ export async function GET(req) {
     const ums = await (range
       ? sql`select service, count(*)::int as sms from ums_log
             where status = ${SMS_SENT_STATUS}
-              and sent_at::date >= ${range.from}::date and sent_at::date <= ${range.to}::date
+              and sent_at >= (${range.from}::date::timestamp at time zone 'Asia/Seoul') and sent_at < ((${range.to}::date + 1)::timestamp at time zone 'Asia/Seoul')
             group by service`
       : sql`select service, count(*)::int as sms from ums_log where status = ${SMS_SENT_STATUS} group by service`);
     return foldServiceGroups(mm, ums || []);
@@ -74,7 +74,7 @@ export async function GET(req) {
             coalesce(sum(duration) filter (where duration > 0), 0)::int as dur_sum,
             count(*) filter (where duration > 0)::int as dur_n
           from multimodal_log
-          where ts::date >= ${range.from}::date and ts::date <= ${range.to}::date
+          where ts >= (${range.from}::date::timestamp at time zone 'Asia/Seoul') and ts < ((${range.to}::date + 1)::timestamp at time zone 'Asia/Seoul')
           group by node`
       : await sql`select node, count(*)::int as entries,
             count(*) filter (where result = ${RESULT_DROP})::int as dropped,

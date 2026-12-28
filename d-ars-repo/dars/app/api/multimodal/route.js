@@ -24,6 +24,7 @@ const MM_SEARCH_FIELDS = ['scenario', 'service', 'node', 'result'];
 //   - 목록·총계·집계가 **모두 같은 구간**을 쓴다 → 화면 KPI·도넛·표·내보내기가 서로 어긋나지 않는다.
 //   - 날짜는 `strictDay` 를 통과한 `YYYY-MM-DD` 만 사용하고 **항상 $n 바인딩**(문자열 보간 없음) → 인젝션 무관.
 //   - 파라미터가 없으면 from/to = null → 기존 where 절이 그대로 통과(**완전 하위호환**).
+//   - D17: 날짜 경계는 한국 자정(`날짜::timestamp at time zone 'Asia/Seoul'`) — DB 시간대 설정(UTC)과 무관.
 export async function GET(req) {
   // 읽기 과다요청 완화(정책: lib/apiLimits.read — 사무실 공유 IP 를 감안한 넉넉한 한도).
   // CDN 캐시를 우회하는 스크래핑만 걸리도록 정상 폴링 대비 수십 배로 잡았다.
@@ -45,8 +46,8 @@ export async function GET(req) {
         from multimodal_log
         where (${chVal}::text is null or channel = ${chVal})
           and (${like}::text is null or scenario ilike ${like} or service ilike ${like} or node ilike ${like} or result ilike ${like})
-          and (${rf}::text is null or ts >= ${rf}::date)
-          and (${rt}::text is null or ts < (${rt}::date + 1))
+          and (${rf}::text is null or ts >= (${rf}::date::timestamp at time zone 'Asia/Seoul'))
+          and (${rt}::text is null or ts < ((${rt}::date + 1)::timestamp at time zone 'Asia/Seoul'))
         group by result, channel`;
       return rows || [];
     });
@@ -75,8 +76,8 @@ export async function GET(req) {
          from multimodal_log
          where ($1::text is null or channel = $1)
            and ($2::text is null or scenario ilike $2 or service ilike $2 or node ilike $2 or result ilike $2)
-           and ($3::text is null or ts >= $3::date)
-           and ($4::text is null or ts < ($4::date + 1))
+           and ($3::text is null or ts >= ($3::date::timestamp at time zone 'Asia/Seoul'))
+           and ($4::text is null or ts < (($4::date + 1)::timestamp at time zone 'Asia/Seoul'))
          order by ${order} limit $5 offset $6`,
         [chVal, like, rf, rt, p.limit, p.offset]
       );
@@ -85,15 +86,15 @@ export async function GET(req) {
         from multimodal_log
         where (${chVal}::text is null or channel = ${chVal})
           and (${like}::text is null or scenario ilike ${like} or service ilike ${like} or node ilike ${like} or result ilike ${like})
-          and (${rf}::text is null or ts >= ${rf}::date)
-          and (${rt}::text is null or ts < (${rt}::date + 1))
+          and (${rf}::text is null or ts >= (${rf}::date::timestamp at time zone 'Asia/Seoul'))
+          and (${rt}::text is null or ts < ((${rt}::date + 1)::timestamp at time zone 'Asia/Seoul'))
         order by ts desc limit ${p.limit} offset ${p.offset}`;
     }
     const cnt = await sql`select count(*)::int as n from multimodal_log
       where (${chVal}::text is null or channel = ${chVal})
         and (${like}::text is null or scenario ilike ${like} or service ilike ${like} or node ilike ${like} or result ilike ${like})
-        and (${rf}::text is null or ts >= ${rf}::date)
-        and (${rt}::text is null or ts < (${rt}::date + 1))`;
+        and (${rf}::text is null or ts >= (${rf}::date::timestamp at time zone 'Asia/Seoul'))
+        and (${rt}::text is null or ts < ((${rt}::date + 1)::timestamp at time zone 'Asia/Seoul'))`;
     return { rows: rows || [], total: cnt?.[0]?.n ?? (rows?.length || 0) };
   });
   if (!q.ok) return dbUnavailable();

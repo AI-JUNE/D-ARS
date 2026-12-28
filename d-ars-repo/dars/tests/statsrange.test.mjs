@@ -15,7 +15,9 @@ const NOW = new Date('2026-07-13T05:00:00Z');
 const U = (qs) => `http://local/api/stats${qs}`;
 
 test('dayKey: Date·ISO·날짜문자열 정규화, 잘못된 값은 null', () => {
-  assert.equal(dayKey(new Date('2026-07-13T23:59:59Z')), '2026-07-13');
+  // D17: 시각이 있는 값은 한국 날짜(세계 표준시 23:59 는 한국 다음 날 08:59)
+  assert.equal(dayKey(new Date('2026-07-13T23:59:59Z')), '2026-07-14');
+  assert.equal(dayKey(new Date('2026-07-13T14:59:59Z')), '2026-07-13');
   assert.equal(dayKey('2026-07-13T10:00:00.000Z'), '2026-07-13');
   assert.equal(dayKey('2026-07-13'), '2026-07-13');
   assert.equal(dayKey('2026/07/13'), null);
@@ -81,7 +83,9 @@ test('parseRangeParams: SQL 인젝션 시도 문자열은 날짜 형식 검증�
 test('inRange: 경계 포함, 날짜 없는 행은 제외 · range 없으면 항상 통과', () => {
   const r = { from: '2026-07-01', to: '2026-07-03', days: 3 };
   assert.equal(inRange('2026-07-01', r), true);
-  assert.equal(inRange('2026-07-03T23:59:00Z', r), true);
+  // D17: 시각이 있는 값은 한국 날짜로 판정(07-03 14:59Z = 한국 07-03 23:59, 23:59Z = 한국 07-04 08:59)
+  assert.equal(inRange('2026-07-03T14:59:00Z', r), true);
+  assert.equal(inRange('2026-07-03T23:59:00Z', r), false);
   assert.equal(inRange('2026-06-30', r), false);
   assert.equal(inRange(null, r), false);
   assert.equal(inRange('2020-01-01', null), true);

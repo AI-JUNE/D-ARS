@@ -39,13 +39,45 @@ export function strictDay(v) {
   return d.toISOString().slice(0, 10) === s ? s : null;
 }
 
+// D17: 「오늘」과 시각이 있는 값은 **한국 날짜**로 센다. 종전에는 세계 표준시 날짜라 한국 오전 9시 전에는
+// 「최근 7일」에서 오늘이 빠지고, 아침 8시에 고친 시나리오가 어제로 보였다.
+// 날짜만 있는 값(YYYY-MM-DD, daily_stats.day)과 시간대 표시가 없는 시각 문자열은 옮기지 않는다(무엇 기준인지 모름).
+const KST_OFFSET_MS = 9 * 60 * 60 * 1000; // 한국은 일광 절약 시간이 없어 늘 +9시간
+const ZONED_RE = /^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)\s*(Z|[+-]\d{2}(?::?\d{2})?)$/i;
+function kstKeyOfTime(ms) {
+  return new Date(ms + KST_OFFSET_MS).toISOString().slice(0, 10);
+}
+// 시간대가 적힌 시각 문자열(ISO 'Z', '+09:00', Postgres 의 '+00')을 밀리초로. 아니면 null.
+function zonedMs(s) {
+  const m = ZONED_RE.exec(s);
+  if (!m) return null;
+  let zone = m[3].toUpperCase();
+  if (zone !== 'Z') {
+    const digits = zone.replace(':', '');
+    zone = digits.length === 3 ? `${digits}:00` : `${digits.slice(0, 3)}:${digits.slice(3)}`;
+  }
+  const ms = Date.parse(`${m[1]}T${m[2]}${zone}`);
+  return Number.isNaN(ms) ? null : ms;
+}
+
 // 값이 무엇이든(Date · ISO 문자열 · 'YYYY-MM-DD') 날짜 키(YYYY-MM-DD)로 정규화. 실패 시 null.
 // **행 데이터(ts·sent_at·day) 정규화 전용** — 쿼리 파라미터에는 strictDay 를 쓴다.
+// Date 와 시간대가 적힌 시각은 한국 날짜(D17), 날짜만 있는 값은 그대로.
 export function dayKey(v) {
   if (v == null) return null;
-  if (v instanceof Date) return Number.isNaN(v.getTime()) ? null : v.toISOString().slice(0, 10);
-  const s = String(v).slice(0, 10);
+  if (v instanceof Date) return Number.isNaN(v.getTime()) ? null : kstKeyOfTime(v.getTime());
+  const str = String(v).trim();
+  if (ZONED_RE.test(str)) {
+    const ms = zonedMs(str);
+    return ms != null ? kstKeyOfTime(ms) : null; // 2026-13-45T00:00Z 같은 없는 날짜는 null
+  }
+  const s = str.slice(0, 10);
   return DAY_RE.test(s) ? s : null;
+}
+
+// 한국 날짜의 오늘(YYYY-MM-DD). now 는 시험용 주입점.
+export function seoulToday(now = new Date()) {
+  return dayKey(now instanceof Date ? now : new Date(now));
 }
 
 // 기준일에서 n일 이동한 날짜 키(UTC 기준 — 서버·클라이언트 시간대 차이로 구간이 흔들리지 않게).
@@ -72,7 +104,7 @@ export function parseRangeParams(url, now = new Date()) {
   } catch {
     return null;
   }
-  const today = dayKey(now) || new Date().toISOString().slice(0, 10);
+  const today = dayKey(now) || seoulToday(); // D17: 한국 날짜의 오늘
 
   const from = strictDay(sp.get('from'));
   const to = strictDay(sp.get('to'));
