@@ -1,4 +1,4 @@
-import { sql, safe, jsonCached } from '@/lib/db';
+import { hasDB, sql, load, dbUnavailable, jsonCached } from '@/lib/db';
 import { demoDocs, demoUms, demoSessions, demoDaily } from '@/lib/demo';
 import { deriveNotifications } from '@/lib/notify';
 import { parseThresholdParams } from '@/lib/notifyRules';
@@ -20,16 +20,24 @@ export async function GET(req) {
   if (overRead) return overRead;
   const thresholds = parseThresholdParams(req?.url || 'http://local/api/notifications');
 
-  const docs = await safe(() => sql`select id,biz,name,req,sent,done,in_use from docs order by req desc`, demoDocs);
-  const ums = await safe(() => sql`select id,sent_at,phone,service,doc,status from ums_log order by sent_at desc limit 100`, demoUms(30));
-  const sessions = await safe(() => sql`select id,phone,scenario,step,node,elapsed,status from visual_sessions where status='진행' order by started_at desc limit 20`, demoSessions(6));
-  const daily = await safe(() => sql`select day,inbound,multimodal,completed,dropped from daily_stats order by day`, demoDaily);
+  // D13: DB 가 설정된 채 하나라도 실패하면 견본 자료로 알림을 만들지 않고 503(no-store).
+  // 종전에는 DB 가 죽어도 견본으로 채운 뒤 「데이터베이스 연결이 정상입니다. 진행 세션 6건」이라고 알렸다.
+  const read = await load(async () => ({
+    docs: await sql`select id,biz,name,req,sent,done,in_use from docs order by req desc`,
+    ums: await sql`select id,sent_at,phone,service,doc,status from ums_log order by sent_at desc limit 100`,
+    sessions: await sql`select id,phone,scenario,step,node,elapsed,status from visual_sessions where status='진행' order by started_at desc limit 20`,
+    daily: await sql`select day,inbound,multimodal,completed,dropped from daily_stats order by day`,
+  }));
+  if (!read.ok) return dbUnavailable();
+  const got = read.value || {};
+  const { docs, ums, sessions, daily } = got;
 
   const { notes, summary, thresholds: applied } = deriveNotifications({
     docs: docs && docs.length ? docs : demoDocs,
     ums: ums && ums.length ? ums : demoUms(30),
     sessions: sessions && sessions.length ? sessions : demoSessions(6),
     daily: daily && daily.length ? daily : demoDaily,
+    demo: !hasDB, // DB 가 없는 체험 상태면 「연결 정상」 대신 체험 자료라고 알린다
   }, Date.now(), thresholds);
 
   return jsonCached({ notes, summary, thresholds: applied }, 20);

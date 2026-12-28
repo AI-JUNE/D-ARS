@@ -1,4 +1,4 @@
-import { hasDB, sql, safe, attempt, dbUnavailable } from '@/lib/db';
+import { hasDB, sql, load, attempt, dbUnavailable } from '@/lib/db';
 import { demoUms } from '@/lib/demo';
 import { readJson, badRequest, clampStr } from '@/lib/validate';
 import { guardWrite } from '@/lib/auth';
@@ -29,7 +29,7 @@ export async function GET(req) {
   const order = orderBySql(sort, UMS_SORTS, 'id asc'); // 데모 폴백(sortRowsBy)과 동일한 2차 정렬
   const range = parseRangeParams(req.url);
   const { from: rf, to: rt } = rangeBounds(range);
-  const hit = await safe(async () => {
+  const q = await load(async () => {
     let rows;
     if (order) {
       // 정렬 지정 시에만 함수 호출 형태(값은 $1.. 바인딩, ORDER BY 는 화이트리스트 상수).
@@ -71,7 +71,10 @@ export async function GET(req) {
         and (${rf}::text is null or sent_at >= ${rf}::date)
         and (${rt}::text is null or sent_at < (${rt}::date + 1))`;
     return { rows: rows || [], total: cnt?.[0]?.n ?? (rows?.length || 0) };
-  }, null);
+  });
+  // D13: DB 가 설정된 채 오류면 견본 발송 기록으로 덮지 않고 503(no-store).
+  if (!q.ok) return dbUnavailable();
+  const hit = q.value;
   // 기간을 좁혀 0건인 것은 정상 응답 → 데모로 폴백하면 없는 발송이 있는 것처럼 보인다(range 조건 추가).
   if (hit && (hit.rows.length || p.q || p.offset || range)) return listResponse(hit.rows, hit.total, p, 15);
   let all = demoUms(30);

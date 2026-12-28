@@ -23,6 +23,13 @@ export async function attempt(run) {
     return { ok: false, code: typeof e?.code === 'string' ? e.code : null };
   }
 }
+// 조회용(D13): DB 가 없는 체험 상태면 { ok:true, value:null } → 부르는 쪽이 지금처럼 견본 자료를 쓴다.
+// DB 가 설정된 채 오류면 { ok:false } → 부르는 쪽이 dbUnavailable()(503, no-store)을 준다.
+// 종전 safe() 는 오류를 견본 자료로 덮어 DB 가 죽어도 200 과 지어낸 숫자가 나갔다.
+export async function load(run) {
+  if (!hasDB) return { ok: true, value: null };
+  return attempt(run);
+}
 // 다시 봄(D9): 같은 번호로 만들기는 잠시 뒤 다시 해도 안 되므로 503 이 아니라 409 로 가른다.
 export const isDuplicate = (r) => !!r && r.ok === false && r.code === '23505';
 export function dbConflict() {

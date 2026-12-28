@@ -1,4 +1,4 @@
-import { sql, safe, jsonCached } from '@/lib/db';
+import { sql, load, dbUnavailable, jsonCached } from '@/lib/db';
 import { demoDaily, demoMultimodal, demoUms } from '@/lib/demo';
 import { aggregateServiceRows, foldServiceGroups, LAUNCH_NODE, SMS_CHANNEL, SMS_SENT_STATUS, RESULT_DROP, RESULT_DONE } from '@/lib/services';
 import { foldNodeGroups, aggregateNodeRows } from '@/lib/nodeStats';
@@ -24,15 +24,18 @@ export async function GET(req) {
   if (overRead) return overRead;
   const range = parseRangeParams(req?.url);
 
-  const daily = await safe(
+  // D13: DB 가 설정된 채 세 조회 가운데 하나라도 실패하면 견본 통계로 덮지 않고 503(no-store).
+  // (종전에는 실패를 견본 일별 값·서비스 집계로 바꿔 200 과 공유 캐시 헤더까지 붙였다.)
+  const dq = await load(
     () => (range
       ? sql`select day,inbound,multimodal,completed,dropped from daily_stats
             where day >= ${range.from} and day <= ${range.to} order by day`
-      : sql`select day,inbound,multimodal,completed,dropped from daily_stats order by day`),
-    null
+      : sql`select day,inbound,multimodal,completed,dropped from daily_stats order by day`)
   );
+  if (!dq.ok) return dbUnavailable();
+  const daily = dq.value;
 
-  const services = await safe(async () => {
+  const sq = await load(async () => {
     const mm = range
       ? await sql`select service,
             count(*)::int as sent,
@@ -51,21 +54,21 @@ export async function GET(req) {
             count(*) filter (where result = ${RESULT_DONE})::int as done
           from multimodal_log
           group by service`;
-    const ums = await safe(
-      () => (range
-        ? sql`select service, count(*)::int as sms from ums_log
-              where status = ${SMS_SENT_STATUS}
-                and sent_at::date >= ${range.from}::date and sent_at::date <= ${range.to}::date
-              group by service`
-        : sql`select service, count(*)::int as sms from ums_log where status = ${SMS_SENT_STATUS} group by service`),
-      []
-    );
-    const rows = foldServiceGroups(mm, ums);
+    // 문자 건수 조회가 실패하면 0 으로 섞지 않고 통째로 실패(503)로 본다.
+    const ums = await (range
+      ? sql`select service, count(*)::int as sms from ums_log
+            where status = ${SMS_SENT_STATUS}
+              and sent_at::date >= ${range.from}::date and sent_at::date <= ${range.to}::date
+            group by service`
+      : sql`select service, count(*)::int as sms from ums_log where status = ${SMS_SENT_STATUS} group by service`);
+    const rows = foldServiceGroups(mm, ums || []);
     return rows.length ? rows : null;
-  }, null);
+  });
+  if (!sq.ok) return dbUnavailable();
+  const services = sq.value;
 
   // 노드별 진입, 이탈, 평균 처리 시간(multimodal_log 의 node, result, duration). 없으면 데모 로그로 폴백.
-  const nodeGroups = await safe(async () => {
+  const nq = await load(async () => {
     const q = range
       ? await sql`select node, count(*)::int as entries,
             count(*) filter (where result = ${RESULT_DROP})::int as dropped,
@@ -82,7 +85,9 @@ export async function GET(req) {
           group by node`;
     const rows = foldNodeGroups(q);
     return rows.length ? rows : null;
-  }, null);
+  });
+  if (!nq.ok) return dbUnavailable();
+  const nodeGroups = nq.value;
   const nodesOut = nodeGroups && nodeGroups.length
     ? nodeGroups
     : aggregateNodeRows(filterByDate(demoMultimodal(48), range, 'ts'));

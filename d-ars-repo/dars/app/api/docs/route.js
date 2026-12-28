@@ -1,4 +1,4 @@
-import { hasDB, sql, safe, insertWithId } from '@/lib/db';
+import { hasDB, sql, load, dbUnavailable, insertWithId } from '@/lib/db';
 import { demoDocs } from '@/lib/demo';
 import { readJson, badRequest, clampStr } from '@/lib/validate';
 import { guardWrite } from '@/lib/auth';
@@ -20,7 +20,7 @@ export async function GET(req) {
   const like = likeParam(p.q);
   const sort = parseSortParams(req.url, DOC_SORTS);
   const order = orderBySql(sort, DOC_SORTS, 'id asc');
-  const hit = await safe(async () => {
+  const q = await load(async () => {
     let rows;
     if (order) {
       // 정렬이 지정된 경우에만 함수 호출 형태(sql(text, params))를 쓴다 — 태그드 템플릿은 컬럼명을 바인딩할 수 없다.
@@ -45,7 +45,9 @@ export async function GET(req) {
                   where id ilike ${like} or biz ilike ${like} or name ilike ${like}`
       : await sql`select count(*)::int as n from docs`;
     return { rows: rows || [], total: cnt?.[0]?.n ?? (rows?.length || 0) };
-  }, null);
+  });
+  if (!q.ok) return dbUnavailable(); // D13: DB 오류를 견본 서류로 덮지 않는다
+  const hit = q.value;
   // DB 결과가 비어 있고 검색·페이지 이동이 아닌 첫 조회면 기존처럼 데모로 폴백(라이브 데모 무붕괴).
   if (hit && (hit.rows.length || p.q || p.offset)) return listResponse(hit.rows, hit.total, p, 60);
   const all = sortRowsBy(filterRows(demoDocs, p.q, DOC_SEARCH_FIELDS), sort, DOC_SORTS);

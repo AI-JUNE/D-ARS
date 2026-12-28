@@ -1,4 +1,4 @@
-import { hasDB, sql, safe, insertWithId } from '@/lib/db';
+import { hasDB, sql, load, dbUnavailable, insertWithId } from '@/lib/db';
 import { demoScenarios } from '@/lib/demo';
 import { readJson, badRequest, clampStr, clampNodes } from '@/lib/validate';
 import { guardWrite } from '@/lib/auth';
@@ -34,7 +34,7 @@ export async function GET(req) {
   const order = orderBySql(sort, SCENARIO_SORTS, 'id asc'); // 데모 폴백(sortRowsBy)과 동일한 2차 정렬
   const range = parseRangeParams(req.url);
   const { from: rf, to: rt } = rangeBounds(range);
-  const hit = await safe(async () => {
+  const q = await load(async () => {
     let rows;
     if (order) {
       // 정렬 지정 시에만 함수 호출 형태(sql(text, params)) — ORDER BY 는 화이트리스트 상수, 값은 $n 바인딩.
@@ -77,7 +77,10 @@ export async function GET(req) {
         and (${rf}::text is null or updated_at >= ${rf}::date)
         and (${rt}::text is null or updated_at < (${rt}::date + 1))`;
     return { rows: rows || [], total: cnt?.[0]?.n ?? (rows?.length || 0) };
-  }, null);
+  });
+  // D13: DB 오류를 견본 시나리오로 덮지 않는다(견본을 고쳐 저장하면 없는 번호라 404 가 났다) → 503.
+  if (!q.ok) return dbUnavailable();
+  const hit = q.value;
   // DB 결과가 비었고 검색·필터·페이지 이동·기간 지정이 아닌 첫 조회면 기존처럼 데모 폴백(라이브 데모 무붕괴).
   // 기간을 좁혀 0건인 것은 **정상 응답**이다 → 데모로 폴백하면 없는 시나리오가 있는 것처럼 보인다(range 조건 추가).
   if (hit && (hit.rows.length || p.q || p.offset || hasStatus || range)) return listResponse(hit.rows, hit.total, p, 60);

@@ -1,4 +1,4 @@
-import { hasDB, sql, safe } from '@/lib/db';
+import { hasDB, sql, safe, load, dbUnavailable } from '@/lib/db';
 import { demoSessions } from '@/lib/demo';
 import { guardIngest } from '@/lib/auth';
 import { parseListParams, likeParam, filterRows, sliceRows, listResponse } from '@/lib/paginate';
@@ -29,7 +29,7 @@ export async function GET(req) {
 
   const aggFlag = new URL(rawUrl, 'http://local').searchParams.get('agg');
   if (aggFlag === '1' || aggFlag === 'true') {
-    const groups = await safe(async () => {
+    const g = await load(async () => {
       const rows = like
         ? await sql`select step, node, count(*)::int as n, coalesce(sum(elapsed),0)::int as el
                     from visual_sessions
@@ -38,7 +38,9 @@ export async function GET(req) {
         : await sql`select step, node, count(*)::int as n, coalesce(sum(elapsed),0)::int as el
                     from visual_sessions where status='진행' group by step, node`;
       return rows || [];
-    }, null);
+    });
+    if (!g.ok) return dbUnavailable(); // D13: DB 오류를 견본 세션 6건으로 덮지 않는다
+    const groups = g.value;
     if (groups && groups.length) return aggResponse(foldSessionGroups(groups));
     const demo = filterRows(demoSessions(6), p.q, SESSION_SEARCH_FIELDS);
     return aggResponse(sessionAggRows(demo));
@@ -47,7 +49,7 @@ export async function GET(req) {
   const sort = parseSortParams(rawUrl, SESSION_SORTS);
   const order = orderBySql(sort, SESSION_SORTS, 'id asc');
 
-  const hit = await safe(async () => {
+  const q = await load(async () => {
     let rows;
     if (order) {
       // 정렬 지정 시에만 함수 호출 형태(sql(text, params)) — 태그드 템플릿은 컬럼명을 바인딩할 수 없다.
@@ -75,7 +77,9 @@ export async function GET(req) {
                   where status='진행' and (id ilike ${like} or scenario ilike ${like} or node ilike ${like})`
       : await sql`select count(*)::int as n from visual_sessions where status='진행'`;
     return { rows: rows || [], total: cnt?.[0]?.n ?? (rows?.length || 0) };
-  }, null);
+  });
+  if (!q.ok) return dbUnavailable();
+  const hit = q.value;
   if (hit && (hit.rows.length || p.q || p.offset)) return listResponse(hit.rows, hit.total, p, 3);
   const all = sortRowsBy(filterRows(demoSessions(6), p.q, SESSION_SEARCH_FIELDS), sort, SESSION_SORTS);
   return listResponse(sliceRows(all, p), all.length, p, 3);

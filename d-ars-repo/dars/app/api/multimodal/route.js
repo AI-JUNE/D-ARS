@@ -1,4 +1,4 @@
-import { sql, safe } from '@/lib/db';
+import { sql, load, dbUnavailable } from '@/lib/db';
 import { demoMultimodal } from '@/lib/demo';
 import { parseListParams, likeParam, filterRows, sliceRows, listResponse } from '@/lib/paginate';
 import { aggregateRows, foldGroups } from '@/lib/aggregate';
@@ -40,7 +40,7 @@ export async function GET(req) {
   const chVal = hasCh ? channel : null;
 
   if (isAgg) {
-    const groups = await safe(async () => {
+    const g = await load(async () => {
       const rows = await sql`select result, channel, count(*)::int as n, coalesce(sum(duration), 0)::int as dur
         from multimodal_log
         where (${chVal}::text is null or channel = ${chVal})
@@ -49,7 +49,9 @@ export async function GET(req) {
           and (${rt}::text is null or ts < (${rt}::date + 1))
         group by result, channel`;
       return rows || [];
-    }, null);
+    });
+    if (!g.ok) return dbUnavailable(); // D13: DB 오류를 견본 집계 48건으로 덮지 않는다
+    const groups = g.value;
     if (groups && groups.length) return aggResponse(foldGroups(groups), range);
     const demo = filterRows(
       filterByDate(demoMultimodal(48).filter((r) => !hasCh || r.channel === channel), range, 'ts'),
@@ -62,7 +64,7 @@ export async function GET(req) {
   const sort = parseSortParams(url, MM_SORTS);
   const order = orderBySql(sort, MM_SORTS, 'id asc');
 
-  const hit = await safe(async () => {
+  const q = await load(async () => {
     let rows;
     if (order) {
       // 정렬이 지정된 경우에만 함수 호출 형태(sql(text, params)) — 태그드 템플릿은 컬럼명을 바인딩할 수 없다.
@@ -92,7 +94,9 @@ export async function GET(req) {
         and (${rf}::text is null or ts >= ${rf}::date)
         and (${rt}::text is null or ts < (${rt}::date + 1))`;
     return { rows: rows || [], total: cnt?.[0]?.n ?? (rows?.length || 0) };
-  }, null);
+  });
+  if (!q.ok) return dbUnavailable();
+  const hit = q.value;
   // 기간을 좁혀 결과가 0건인 것은 **정상 응답**이다 → 데모로 폴백하면 없는 이력이 있는 것처럼 보인다(range 조건 추가).
   if (hit && (hit.rows.length || p.q || p.offset || range)) return listResponse(hit.rows, hit.total, p, 20);
   let all = demoMultimodal(48).filter((r) => !hasCh || r.channel === channel);

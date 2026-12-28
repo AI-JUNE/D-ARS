@@ -1,4 +1,4 @@
-import { hasDB, sql, safe, attempt, dbUnavailable } from '@/lib/db';
+import { hasDB, sql, attempt, dbUnavailable } from '@/lib/db';
 import { demoScenarios } from '@/lib/demo';
 import { guardWrite } from '@/lib/auth';
 import { notFound } from '@/lib/apiError';
@@ -6,8 +6,11 @@ import { readJson, badRequest, clampStr, clampNodes } from '@/lib/validate';
 export const dynamic = 'force-dynamic';
 
 export async function GET(_req, { params }) {
-  const row = await safe(async () => (await sql`select * from scenarios where id=${params.id}`)[0], demoScenarios.find(s=>s.id===params.id)||{});
-  return Response.json(row || {});
+  if (!hasDB) return Response.json(demoScenarios.find(s=>s.id===params.id) || {});
+  // D13: DB 오류를 견본 시나리오로 덮지 않는다 → 503. 없는 번호는 종전처럼 빈 객체.
+  const r = await attempt(async () => (await sql`select * from scenarios where id=${params.id}`)[0]);
+  if (!r.ok) return dbUnavailable();
+  return Response.json(r.value || {});
 }
 export async function PUT(req, { params }) {
   const denied = await guardWrite(req, 'operator');

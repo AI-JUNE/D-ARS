@@ -50,9 +50,16 @@ export function deriveNotifications(data = {}, now = Date.now(), thr = undefined
       `${last.day} 인입 ${fmtNum(last.inbound)}건 중 이탈 ${fmtNum(last.dropped)}건. 시나리오 초반 이탈 지점을 점검하세요.`, '/stats');
   }
 
-  // 5) 정상 운영 요약(항상 1건 · 최신 상태 안내)
-  push('ok', '시스템', 'ok', '콜봇 연동 정상',
-    `보이는 ARS, UMS, 데이터베이스 연결이 정상입니다. 진행 세션 ${sessions.length}건 모니터링 중.`, '/dashboard');
+  // 5) 운영 요약(항상 1건 · 최신 상태 안내)
+  // D13: 이 함수는 연결을 검사하지 않으므로 「연결 정상」이라고 단정하지 않는다. 읽은 사실만 적는다.
+  // DB 오류면 라우트가 503 을 주어 여기까지 오지 않는다. DB 가 없는 체험 상태(data.demo)는 체험 자료라고 밝힌다.
+  if (data.demo === true) {
+    push('ok', '시스템', 'ok', '체험 자료 표시 중',
+      `데이터베이스가 연결되지 않아 체험용 견본 자료로 알림을 만들었습니다. 진행 세션 ${sessions.length}건(견본).`, '/dashboard');
+  } else {
+    push('ok', '시스템', 'ok', '운영 지표 조회 완료',
+      `데이터베이스에서 서류, 발송, 세션, 일별 지표를 읽었습니다. 진행 세션 ${sessions.length}건.`, '/dashboard');
+  }
 
   // 심각도 우선 정렬(동률 시 삽입 순서 유지 — Array.sort 안정성)
   notes.sort((a, b) => RANK[a.level] - RANK[b.level]);
