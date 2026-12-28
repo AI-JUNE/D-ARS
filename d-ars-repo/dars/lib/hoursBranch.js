@@ -24,6 +24,25 @@ export function sanitizeClosures(list) {
     .slice(0, 100);
 }
 
+// 편집 화면의 임시 휴무 추가(D7). to 를 비우면 하루짜리. 반환 { closures, error }(오류면 목록은 그대로).
+export function addClosure(list, from, to) {
+  const cur = sanitizeClosures(list);
+  const f = String(from || '').trim();
+  const t = String(to || '').trim() || f;
+  if (!isValidDate(f) || !isValidDate(t)) return { closures: cur, error: '휴무 날짜는 2026-12-25 형식으로 입력하세요.' };
+  if (f > t) return { closures: cur, error: '휴무 끝 날짜가 시작 날짜보다 앞입니다.' };
+  if (cur.some((c) => c.from === f && c.to === t)) return { closures: cur, error: '이미 등록된 휴무 기간입니다.' };
+  if (cur.length >= 100) return { closures: cur, error: '임시 휴무는 100건까지 등록할 수 있습니다.' };
+  return { closures: [...cur, { from: f, to: t }].sort((a, b) => (a.from < b.from ? -1 : a.from > b.from ? 1 : 0)), error: '' };
+}
+
+// 운영 시간 한 줄 설명(편집 화면 표시용). 야간 구간이면 「다음 날」을 붙인다.
+export function describeHours(hours) {
+  const h = hours || {};
+  if (!isOvernight(h)) return `${h.start || ''}~${h.end || ''}`;
+  return `${h.start}~다음 날 ${h.end}`;
+}
+
 export function isValidDate(s) {
   const m = YMD.exec(String(s || ''));
   if (!m) return false;
@@ -57,6 +76,15 @@ export function fixedHolidays(year) {
   return FIXED_HOLIDAY_MD.map((md) => `${y}-${md}`);
 }
 
+// 야간 구간(D7): 시작이 종료보다 늦으면(예: 22:00~06:00) 다음 날 새벽까지 이어지는 운영으로 읽는다.
+// 저장 구조는 그대로(start, end 두 값)다. 요일은 구간이 「시작하는 날」 기준이다
+// (금요일에 체크하면 금 22:00 ~ 토 06:00).
+export function isOvernight(hours) {
+  const s = parseHHMM(hours && hours.start);
+  const e = parseEndHHMM(hours && hours.end);
+  return s !== null && e !== null && e !== 1440 && s > e;
+}
+
 // 설정 검증. hours: { weekdays:[0..6], start:'09:00', end:'18:00' }(0=일요일)
 export function validateHours(hours) {
   const issues = [];
@@ -65,7 +93,8 @@ export function validateHours(hours) {
   const e = parseEndHHMM(h.end);
   if (s === null) issues.push('시작 시각 형식이 올바르지 않습니다.');
   if (e === null) issues.push('종료 시각 형식이 올바르지 않습니다.');
-  if (s !== null && e !== null && s >= e) issues.push('종료 시각은 시작 시각보다 늦어야 합니다.');
+  if (s !== null && e !== null && s === e) issues.push('시작과 종료 시각이 같습니다. 24시간 운영이면 00:00~24:00 으로 입력하세요.');
+  const night = isOvernight(h);
   if (!Array.isArray(h.weekdays) || h.weekdays.length === 0) issues.push('운영 요일이 비어 있습니다.');
   else if (h.weekdays.some((d) => !Number.isInteger(d) || d < 0 || d > 6)) issues.push('운영 요일 값이 올바르지 않습니다.');
   // 점심시간(선택): 둘 다 비어 있거나 둘 다 운영 시간 안에서 시작 < 종료여야 한다.
@@ -75,7 +104,11 @@ export function validateHours(hours) {
   else if (h.breakStart) {
     if (bs === null || be === null || h.breakStart === '24:00') issues.push('점심시간 형식이 올바르지 않습니다.');
     else if (bs >= be) issues.push('점심시간 종료는 시작보다 늦어야 합니다.');
-    else if (s !== null && e !== null && (bs < s || be > e)) issues.push('점심시간은 운영 시간 안에 있어야 합니다.');
+    else if (s !== null && e !== null && s !== e) {
+      // 야간 구간이면 자정 앞(시작~24:00) 또는 자정 뒤(00:00~종료) 한쪽 안에 있어야 한다(자정을 넘는 휴게는 받지 않음).
+      const inside = night ? (bs >= s) || (be <= e) : (bs >= s && be <= e);
+      if (!inside) issues.push('점심시간은 운영 시간 안에 있어야 합니다.');
+    }
   }
   return { ok: issues.length === 0, issues };
 }
@@ -90,8 +123,13 @@ export function classify(now, hours, holidays = [], closures = []) {
   if (sanitizeClosures(closures).some((c) => ymd >= c.from && ymd <= c.to)) return { exit: '시간 외', reason: 'closure', date: ymd };
   if (Array.isArray(holidays) && holidays.includes(ymd)) return { exit: '공휴일', reason: 'holiday', date: ymd };
   const minutes = kst.getUTCHours() * 60 + kst.getUTCMinutes();
-  const open = hours.weekdays.includes(kst.getUTCDay())
-    && minutes >= parseHHMM(hours.start) && minutes < parseEndHHMM(hours.end);
+  const s = parseHHMM(hours.start);
+  const e = parseEndHHMM(hours.end);
+  const dow = kst.getUTCDay();
+  // 야간 구간: 자정 앞은 오늘 요일, 자정 뒤 새벽은 어제 요일로 본다. 공휴일과 임시 휴무는 그 순간의 날짜로 본다.
+  const open = isOvernight(hours)
+    ? (minutes >= s && hours.weekdays.includes(dow)) || (minutes < e && hours.weekdays.includes((dow + 6) % 7))
+    : hours.weekdays.includes(dow) && minutes >= s && minutes < e;
   if (open && hours.breakStart && minutes >= parseHHMM(hours.breakStart) && minutes < parseEndHHMM(hours.breakEnd)) {
     return { exit: '시간 외', reason: 'break', date: ymd };
   }

@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { EXITS, fixedHolidays, parseHolidayBulk, validateHours, resolveExit, describeBranches, previewAt } from '@/lib/hoursBranch';
+import { EXITS, fixedHolidays, parseHolidayBulk, validateHours, resolveExit, describeBranches, previewAt, addClosure, isOvernight, describeHours } from '@/lib/hoursBranch';
 
 const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
 
@@ -13,7 +13,30 @@ export default function HoursBranchEditor({ node, nodes = [], onChange }) {
   const [pv, setPv] = useState('');
   const [year, setYear] = useState(String(new Date(Date.now() + 9 * 3600 * 1000).getUTCFullYear()));
   const [note, setNote] = useState('');
+  const [cFrom, setCFrom] = useState('');
+  const [cTo, setCTo] = useState('');
+  const [cErr, setCErr] = useState('');
   if (!cfg) return null;
+  const closures = Array.isArray(cfg.closures) ? cfg.closures : [];
+  // 점심시간(D7): 두 칸을 모두 비우면 점심시간 없음으로 저장한다(빈 값을 키로 남기지 않는다).
+  const setBreak = (patch) => {
+    const next = { ...cfg.hours, ...patch };
+    if (!next.breakStart && !next.breakEnd) { delete next.breakStart; delete next.breakEnd; }
+    set({ hours: next });
+  };
+  const addOff = () => {
+    const r = addClosure(closures, cFrom, cTo);
+    setCErr(r.error);
+    if (r.error) return;
+    set({ closures: r.closures });
+    setCFrom(''); setCTo('');
+  };
+  const removeOff = (c) => {
+    const rest = closures.filter((x) => !(x.from === c.from && x.to === c.to));
+    const next = { ...cfg, closures: rest };
+    if (rest.length === 0) delete next.closures;
+    onChange(next);
+  };
   const v = validateHours(cfg.hours);
   const set = (patch) => onChange({ ...cfg, ...patch });
   const setHours = (patch) => set({ hours: { ...cfg.hours, ...patch } });
@@ -82,6 +105,37 @@ export default function HoursBranchEditor({ node, nodes = [], onChange }) {
         <label htmlFor={id + '-e'}>종료</label>
         <input id={id + '-e'} className="input" type="time" value={cfg.hours.end} onChange={(e) => setHours({ end: e.target.value })} />
       </div>
+      {isOvernight(cfg.hours) && (
+        <div role="status" className="d" style={{ margin: '0 0 6px' }}>야간 운영: {describeHours(cfg.hours)}. 요일은 시작하는 날 기준입니다.</div>
+      )}
+      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginBottom: 6 }}>
+        <label htmlFor={id + '-bs'}>점심 시작</label>
+        <input id={id + '-bs'} className="input" type="time" value={cfg.hours.breakStart || ''} onChange={(e) => setBreak({ breakStart: e.target.value })} aria-describedby={id + '-bh'} />
+        <label htmlFor={id + '-be'}>점심 종료</label>
+        <input id={id + '-be'} className="input" type="time" value={cfg.hours.breakEnd || ''} onChange={(e) => setBreak({ breakEnd: e.target.value })} aria-describedby={id + '-bh'} />
+      </div>
+      <div id={id + '-bh'} className="d" style={{ margin: '0 0 6px' }}>점심시간에는 시간 외 출구로 나갑니다. 없으면 두 칸을 비웁니다.</div>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 4 }}>
+        <label htmlFor={id + '-cf'}>임시 휴무</label>
+        <input id={id + '-cf'} className="input" type="date" value={cFrom} onChange={(e) => setCFrom(e.target.value)} aria-label="임시 휴무 시작 날짜" />
+        <span>부터</span>
+        <input id={id + '-ct'} className="input" type="date" value={cTo} onChange={(e) => setCTo(e.target.value)} aria-label="임시 휴무 끝 날짜(하루면 비움)" />
+        <span>까지</span>
+        <button type="button" className="btn sm" onClick={addOff}>휴무 추가</button>
+      </div>
+      {cErr && <div role="alert" className="d" style={{ color: 'var(--danger, #b42318)', margin: '0 0 4px' }}>{cErr}</div>}
+      {closures.length === 0 ? <div className="d" style={{ margin: '0 0 6px' }}>등록된 임시 휴무가 없습니다. 휴무 기간에는 공휴일보다 먼저 시간 외 출구로 나갑니다.</div> : (
+        <ul style={{ margin: '0 0 6px', padding: 0, listStyle: 'none', display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+          {closures.map((c) => {
+            const t = c.from === c.to ? c.from : `${c.from}~${c.to}`;
+            return (
+              <li key={`${c.from}-${c.to}`}><span className="tag t-mut">{t}</span>{' '}
+                <button type="button" className="btn sm" aria-label={`임시 휴무 ${t} 삭제`} onClick={() => removeOff(c)}>삭제</button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
         <label htmlFor={id + '-h'}>공휴일 추가</label>
         <input id={id + '-h'} className="input" placeholder="2026-12-25, 2027-01-01" value={day} onChange={(e) => setDay(e.target.value)}

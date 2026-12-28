@@ -33,7 +33,9 @@ test('잘못된 설정이나 날짜는 시간 외로 안전하게 처리한다',
 });
 test('설정 검증과 형식 검사', () => {
   assert.equal(validateHours(hours).ok, true);
-  assert.equal(validateHours({ weekdays: [1], start: '18:00', end: '09:00' }).ok, false);
+  // D7 부터 시작이 종료보다 늦으면 야간 구간(다음 날 09:00 까지)으로 읽는다. 같은 값만 거부한다.
+  assert.equal(validateHours({ weekdays: [1], start: '18:00', end: '09:00' }).ok, true);
+  assert.equal(validateHours({ weekdays: [1], start: '09:00', end: '09:00' }).ok, false);
   assert.equal(validateHours({ weekdays: [7], start: '09:00', end: '18:00' }).ok, false);
   assert.equal(parseHHMM('24:00'), null);
   assert.equal(isValidDate('2026-02-30'), false);
@@ -59,7 +61,7 @@ test('설정이 없거나 잘못된 운영 시간 분기 노드는 배포 전 �
   assert.equal(none.ok, false);
   assert.ok(none.issues.some((i) => i.code === 'hours-config'));
   const bad = defaultConfig();
-  bad.hours.start = '19:00';
+  bad.hours.start = '18:00'; // 종료(18:00)와 같은 값 — D7 부터 19:00~18:00 은 야간 구간이라 정상
   const r = preflight([base[0], { id: 2, type: 'HOURS_BRANCH', label: '분기', config: bad }, base[1]]);
   assert.equal(r.ok, false);
 });
