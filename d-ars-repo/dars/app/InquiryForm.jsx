@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { submitInquiry, rejectMessage, planNameFromId, COMPANY, PRIVACY_URL, LIMITS, CONSENT_NOTICE } from '@/lib/inquiry';
+import { submitInquiry, rejectMessage, planNameFromId, withUrlPlan, withCardPlan, COMPANY, PRIVACY_URL, LIMITS, CONSENT_NOTICE } from '@/lib/inquiry';
 import { PLANS } from '@/lib/plans';
 
 const field = { display: 'block', width: '100%', padding: '10px 12px', border: '1px solid var(--line)', borderRadius: 9, fontSize: 15, background: '#fff', color: 'var(--ink)', fontFamily: 'inherit' };
@@ -19,11 +19,11 @@ export default function InquiryForm() {
   // 손님이 이미 고른 값은 덮지 않는다(카드를 눌렀을 때만 그 요금제로 바꿈).
   useEffect(() => {
     const fromUrl = planNameFromId(new URLSearchParams(window.location.search).get('plan') || '', PLANS);
-    if (fromUrl) setV((p) => (p.plan ? p : { ...p, plan: fromUrl }));
+    if (fromUrl) setV((p) => withUrlPlan(p, fromUrl));
     const onClick = (e) => {
       const a = e.target && e.target.closest ? e.target.closest('a[data-plan]') : null;
       const name = a ? planNameFromId(a.getAttribute('data-plan') || '', PLANS) : '';
-      if (name) setV((p) => ({ ...p, plan: name }));
+      if (name) setV((p) => withCardPlan(p, name));
     };
     document.addEventListener('click', onClick);
     return () => document.removeEventListener('click', onClick);

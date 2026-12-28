@@ -37,6 +37,19 @@ export function planNameFromId(id, plans) {
   return p && typeof p.name === 'string' ? p.name : '';
 }
 
+// 다시 봄(D20): 양식 값에 요금제를 넣는 규칙을 순수 함수로 둔다(화면은 이 두 함수만 쓴다).
+//   주소(?plan=)에서 온 값: 손님이 이미 고른 요금제가 있으면 덮지 않는다.
+//   카드를 누른 값: 손님이 방금 고른 것이므로 바꾼다.
+//   모르는 요금제(빈 이름)면 어느 쪽이든 그대로 둔다(같은 객체를 돌려 다시 그리지 않음).
+export function withUrlPlan(prev, name) {
+  if (!prev || typeof prev !== 'object' || !name || prev.plan) return prev;
+  return { ...prev, plan: name };
+}
+export function withCardPlan(prev, name) {
+  if (!prev || typeof prev !== 'object' || !name || prev.plan === name) return prev;
+  return { ...prev, plan: name };
+}
+
 // 요금 화면(다른 주소)에서 올 때 쓰는 주소. 첫 화면 안에서는 주소를 바꾸지 않고 data-plan 으로 넘긴다.
 export function inquiryHref(planId) {
   return typeof planId === 'string' && /^[a-z]+$/.test(planId) ? `/?plan=${planId}#lp-inquiry` : '/#lp-inquiry';
