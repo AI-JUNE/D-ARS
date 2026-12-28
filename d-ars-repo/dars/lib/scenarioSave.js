@@ -6,10 +6,36 @@
 // 종료 노드 없음 같은 미완성 흐름은 막지 않는다(임시 저장 허용).
 import { hoursSaveIssues } from './hoursBranch.js';
 
+// D30: 서버 정리(clampNodes)의 상한. 넘으면 종전에는 말없이 잘렸다(노드 102개 → 100개라 종료 노드가 사라짐,
+// 150자 안내 → 120자). 상한값과 잘라 내는 동작은 그대로 두고, 넘는 입력은 저장 앞에서 막는다.
+export const SCENARIO_MAX_NODES = 100;
+export const NODE_LABEL_MAX = 120;
+
+/** clampStr 와 같은 셈(제어 문자 빼고 앞뒤 공백 뺀 길이). */
+export function labelLength(v) {
+  if (v == null) return 0;
+  return String(v).replace(/[\x00-\x1f\x7f]/g, '').trim().length;
+}
+
+/** 노드 수와 안내 글 길이의 상한 문제만(배포 전 점검도 같이 씀). */
+export function limitIssues(nodes) {
+  if (!Array.isArray(nodes)) return [];
+  const out = [];
+  if (nodes.length > SCENARIO_MAX_NODES) {
+    out.push(`노드는 ${SCENARIO_MAX_NODES}개까지 저장할 수 있습니다. 지금 ${nodes.length}개입니다.`);
+  }
+  nodes.forEach((n, i) => {
+    if (!n || typeof n !== 'object') return;
+    const len = labelLength(n.label);
+    if (len > NODE_LABEL_MAX) out.push(`#${i + 1} 노드의 라벨이 ${NODE_LABEL_MAX}자를 넘습니다. 지금 ${len}자입니다.`);
+  });
+  return out;
+}
+
 /** nodes 배열의 저장 전 문제 문장 목록. 배열이 아니면 [](서버는 종전처럼 기존 노드 유지·기본 노드). */
 export function scenarioSaveIssues(nodes) {
   if (!Array.isArray(nodes)) return [];
-  const out = [];
+  const out = limitIssues(nodes);
   nodes.forEach((n, i) => {
     if (!n || typeof n !== 'object') return;
     if (n.type === 'HOURS_BRANCH') {

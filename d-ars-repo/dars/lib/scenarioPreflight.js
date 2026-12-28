@@ -1,6 +1,7 @@
 // 시나리오 배포 전 점검(PolyFlow 23). 순수 함수, 저장소와 네트워크를 쓰지 않는다.
 // 노드 목록은 위에서 아래로 이어지는 흐름이므로 「끊긴 노드」는 종료 이후에 남은 노드로 판단한다.
 import { validateHours, checkExitTargets } from './hoursBranch.js';
+import { limitIssues } from './scenarioSave.js';
 
 const KNOWN = ['VISUAL_LAUNCH', 'SHOW_MENU', 'SHOW_CARD', 'REQUEST_DOC', 'RAG_ANSWER', 'CHANNEL_SWITCH', 'HOURS_BRANCH', 'END'];
 
@@ -33,6 +34,8 @@ export function preflight(nodes, opts = {}) {
       checkExitTargets(list, i).forEach((t) => add('hours-exit', `#${i + 1} 운영 시간 분기: ${t}`));
     }
   });
+  // D30: 저장 상한(노드 100개, 라벨 120자)을 넘으면 점검에서도 알린다(종전에는 통과한 뒤 저장에서 잘렸다).
+  limitIssues(list).forEach((t) => add('limit', t));
   if (opts.dirty) add('unsaved', '저장하지 않은 변경이 있습니다. 먼저 버전을 저장하세요.');
   return { ok: issues.length === 0, issues };
 }

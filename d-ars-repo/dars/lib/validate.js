@@ -5,6 +5,7 @@
 
 import { badRequest as apiBadRequest } from './apiError.js';
 import { sanitizeConfig } from './hoursBranch.js';
+import { SCENARIO_MAX_NODES, NODE_LABEL_MAX } from './scenarioSave.js';
 
 // 문자열을 문자열로 강제하고 최대 길이로 자름(제어문자·양끝 공백 제거).
 export function clampStr(v, max = 200) {
@@ -31,13 +32,14 @@ export function badRequest(error = 'invalid request') {
 }
 
 // 시나리오 노드 배열 안전화: 배열이 아니면 null, 최대 개수 제한.
-export function clampNodes(nodes, maxNodes = 100) {
+// D30: 상한은 lib/scenarioSave.js 단일 출처(값 그대로 100, 120). 넘는 입력은 라우트가 이 함수 앞에서 400 으로 막는다.
+export function clampNodes(nodes, maxNodes = SCENARIO_MAX_NODES) {
   if (!Array.isArray(nodes)) return null;
   return nodes.slice(0, maxNodes).map((n) => {
     const out = {
       id: n?.id,
       type: clampStr(n?.type, 40),
-      label: clampStr(n?.label, 120),
+      label: clampStr(n?.label, NODE_LABEL_MAX),
     };
     // 운영 시간 분기 노드만 설정(요일, 시각, 공휴일)을 보관한다.
     if (out.type === 'HOURS_BRANCH') out.config = sanitizeConfig(n?.config);
