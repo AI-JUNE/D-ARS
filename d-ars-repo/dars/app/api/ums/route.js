@@ -1,4 +1,4 @@
-import { hasDB, sql, safe } from '@/lib/db';
+import { hasDB, sql, safe, attempt, dbUnavailable } from '@/lib/db';
 import { demoUms } from '@/lib/demo';
 import { readJson, badRequest, clampStr } from '@/lib/validate';
 import { guardWrite } from '@/lib/auth';
@@ -90,8 +90,9 @@ export async function POST(req) {
   const service = clampStr(b.service, 80) || '영수증 발급';
   const doc = clampStr(b.doc, 120) || '거래 영수증';
   if (!hasDB) return Response.json({ id: Date.now(), sent_at:new Date().toISOString(), status:'발송완료', phone, service, doc }, { status:201 });
-  const row = await safe(async () => (await sql`insert into ums_log (phone,service,doc,status)
-    values (${phone}, ${service}, ${doc}, '발송완료') returning *`)[0],
-    { id: Date.now(), sent_at:new Date().toISOString(), status:'발송완료', phone, service, doc });
-  return Response.json(row, { status:201 });
+  // D9 다시 봄: DB 오류에 가짜 「발송완료」 행과 201 을 주면 화면은 성공으로 알고 목록을 다시 읽어 그 행이 없다 → 503.
+  const r = await attempt(async () => (await sql`insert into ums_log (phone,service,doc,status)
+    values (${phone}, ${service}, ${doc}, '발송완료') returning *`)[0]);
+  if (!r.ok || !r.value) return dbUnavailable();
+  return Response.json(r.value, { status:201 });
 }

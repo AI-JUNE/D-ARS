@@ -167,6 +167,18 @@ test('11. 자동 번호가 겹치면 새 번호로 다시 넣어 만들고, 세 
   }
 });
 
+test('12. 발송 기록 저장도 DB 오류면 가짜 「발송완료」 행이 아니라 503, 정상이면 201', async () => {
+  const ums = await import('../app/api/ums/route.js');
+  queue = []; mode = 'error';
+  const r = await ums.POST(post('http://x/api/ums', { service: '영수증 발급', doc: '거래 영수증' }));
+  assert.equal(r.status, 503);
+  const d = await r.json();
+  assert.equal(d.ok, false);
+  assert.equal(d.status, undefined, '발송완료를 돌려주지 않는다');
+  mode = 'row';
+  assert.equal((await ums.POST(post('http://x/api/ums', { service: '영수증 발급' }))).status, 201);
+});
+
 test('7. 시험이 가짜 DB 에만 요청했다', () => {
   assert.ok(calls > 0);
 });
