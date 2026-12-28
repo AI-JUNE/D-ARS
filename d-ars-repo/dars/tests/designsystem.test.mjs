@@ -125,7 +125,8 @@ test('랜딩 상단의 로그인·요금·데모는 실제 라우트로 간다',
 test('페이지 내 이동(#lp-…)은 실제로 있는 섹션을 가리킨다', () => {
   const targets = [...landing.matchAll(/href="#([\w-]+)"/g)].map((m) => m[1]);
   assert.ok(targets.length >= 5, `페이지 내 링크 수 이상(${targets.length})`);
-  const ids = new Set([...landing.matchAll(/\bid="([\w-]+)"/g)].map((m) => m[1]));
+  // 문의 양식(app/InquiryForm.jsx)은 클라이언트 컴포넌트라 id 가 그 파일에 있다.
+  const ids = new Set([...(landing + read('app/InquiryForm.jsx')).matchAll(/\bid="([\w-]+)"/g)].map((m) => m[1]));
   for (const t of targets) assert.ok(ids.has(t), `#${t} 로 가는데 그 id 가 없다`);
   // 고정 상단 바(70px) 아래로 제목이 숨지 않게 여백을 둔다.
   assert.match(landing, /scroll-margin-top/, '고정 헤더 보정(scroll-margin-top)이 없다');

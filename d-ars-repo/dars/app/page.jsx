@@ -1,6 +1,8 @@
 // D-ARS 랜딩 — TOBE 블루 디자인(통합 최상급). 원본 HTML을 손실 없이 렌더.
-import { PLANS, contactHref } from '@/lib/plans';
+import { PLANS } from '@/lib/plans';
 import { LEGAL_META } from '@/lib/legalContent';
+import { COMPANY } from '@/lib/inquiry';
+import InquiryForm from './InquiryForm';
 
 export const dynamic = 'force-static';
 
@@ -26,7 +28,7 @@ export const metadata = {
 // 페이지(/pricing)가 말하는 플랜은 파일럿·표준·기관이고 그 건수·지원 조건은 어디에도
 // 없다 — 고객이 먼저 보는 화면이 없는 상품을 팔고 있었다. 이제 두 화면이 한 벌을 읽는다.
 const CHECK = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l5 5 9-11"/></svg>';
-const planHref = (p) => (p.href === 'contact' ? contactHref(LEGAL_META.contactEmail, p.name) : p.href);
+const planHref = (p) => (p.href === 'contact' ? '#lp-inquiry' : p.href);
 const planCard = (p) => `<div class="pcard${p.highlight ? ' hot' : ''}">${p.highlight ? '<span class="tag">추천</span>' : ''}<h3>${p.name}</h3>
       <div class="amt">${p.price}<small> ${p.unit}</small></div><p style="color:var(--body);font-size:14px">${p.sub}</p>
       <ul class="plist">${p.feats.map((f) => `<li>${CHECK}${f}</li>`).join('')}</ul>
@@ -273,7 +275,7 @@ footer a:hover{color:#fff}
 <header><div class="wrap"><nav>
   <a class="logo" href="/" aria-label="D-ARS 보이는 ARS 홈"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><rect x="1" y="9" width="3" height="6" rx="1.5" fill="#0C66E4"/><rect x="6" y="5" width="3" height="14" rx="1.5" fill="#0C66E4" opacity=".7"/><rect x="11" y="2" width="3" height="20" rx="1.5" fill="#0C66E4"/><rect x="16" y="6" width="3" height="12" rx="1.5" fill="#0C66E4" opacity=".7"/><rect x="21" y="9" width="2.4" height="6" rx="1.2" fill="#0C66E4" opacity=".7"/></svg>D-ARS<span class="logo-sub">보이는 ARS</span></a>
   <div class="navmenu"><a href="#lp-solution">서비스 소개</a><a href="#lp-product">제품 구성</a><a href="#lp-cases">적용 업무</a><a href="#lp-tech">연동 기술</a><a href="#lp-pricing">요금 안내</a></div>
-  <div class="navright"><a class="btn btn-outline btn-sm" href="/login">로그인</a><a class="btn btn-primary btn-sm" href="${contactHref(LEGAL_META.contactEmail, '')}">도입 문의</a></div>
+  <div class="navright"><a class="btn btn-outline btn-sm" href="/login">로그인</a><a class="btn btn-primary btn-sm" href="#lp-inquiry">도입 문의</a></div>
 </nav></div></header>
 
 <!-- HERO -->
@@ -396,7 +398,7 @@ footer a:hover{color:#fff}
 <!-- 마무리 띠 -->
 <div class="wrap" style="padding-bottom:80px"><div class="cta">
   <div><h2>도입 문의</h2><p>현재 ARS 안내 흐름과 문의 유형을 기준으로 적용 범위를 검토해 회신합니다.</p></div>
-  <div><a class="btn btn-white" href="${contactHref(LEGAL_META.contactEmail, '')}">도입 문의</a></div>
+  <div><a class="btn btn-white" href="#lp-inquiry">도입 문의</a></div>
 </div></div>
 
 <!-- FOOTER -->
@@ -405,11 +407,21 @@ footer a:hover{color:#fff}
     <div><div class="logo" style="color:#fff;margin-bottom:14px"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><rect x="1" y="9" width="3" height="6" rx="1.5" fill="#3b82f6"/><rect x="6" y="5" width="3" height="14" rx="1.5" fill="#60a5fa"/><rect x="11" y="2" width="3" height="20" rx="1.5" fill="#3b82f6"/><rect x="16" y="6" width="3" height="12" rx="1.5" fill="#60a5fa"/><rect x="21" y="9" width="2.4" height="6" rx="1.2" fill="#3b82f6"/></svg>D-ARS</div><p style="font-size:14px;max-width:300px">통화 중 고객 휴대폰으로 안내 화면을 제공하는 보이는 ARS 서비스입니다.</p></div>
     <div><h5>서비스</h5><a href="#lp-solution">서비스 소개</a><a href="#lp-product">제품 구성</a><a href="#lp-cases">적용 업무</a><a href="#lp-process">도입 절차</a></div>
     <div><h5>이용 안내</h5><a href="#lp-pricing">요금 안내</a><a href="/demo">데모 화면</a><a href="/login">로그인</a></div>
-    <div><h5>문의</h5><a href="${contactHref(LEGAL_META.contactEmail, '')}">도입 문의</a><a href="mailto:${LEGAL_META.contactEmail}">${LEGAL_META.contactEmail}</a></div>
+    <div><h5>문의</h5><a href="#lp-inquiry">도입 문의</a><a href="mailto:${COMPANY.email}">${COMPANY.email}</a><a href="tel:${COMPANY.phone.replace(/-/g, '')}">${COMPANY.phone}</a></div>
   </div>
-  <div class="fbottom"><span>${LEGAL_META.operator}${LEGAL_META.businessNumber ? ` | 사업자등록번호 ${LEGAL_META.businessNumber}` : ''} | 문의 ${LEGAL_META.contactEmail}</span><span class="badge-ai"><a href="/legal/privacy" class="flink">개인정보처리방침</a><a href="/legal/terms" class="flink">이용약관</a></span></div>
+  <div class="fbottom"><span>${COMPANY.tradeName} | 사업자등록번호 ${COMPANY.businessNumber} | 대표 전화 ${COMPANY.phone} | 문의 ${COMPANY.email}</span><span class="badge-ai"><a href="/legal/privacy" class="flink">개인정보처리방침</a><a href="/legal/terms" class="flink">이용약관</a></span></div>
   <p class="fnote">이 서비스의 일부 응대와 안내문은 인공지능이 생성합니다. 상담사 전환이 필요하면 안내에 따라 요청하십시오.</p>
 </div></footer>`;
+// 문의 양식(클라이언트 컴포넌트)은 마무리 띠와 꼬리말 사이에 둔다. innerHTML 안의 스크립트는 실행되지 않으므로 둘로 나눈다.
+const SPLIT = '<!-- FOOTER -->';
+const LP_TOP = LP.slice(0, LP.indexOf(SPLIT));
+const LP_BOTTOM = LP.slice(LP.indexOf(SPLIT));
 export default function Home() {
-  return <main suppressHydrationWarning dangerouslySetInnerHTML={{ __html: LP }} />;
+  return (
+    <main suppressHydrationWarning>
+      <div suppressHydrationWarning dangerouslySetInnerHTML={{ __html: LP_TOP }} />
+      <InquiryForm />
+      <div suppressHydrationWarning dangerouslySetInnerHTML={{ __html: LP_BOTTOM }} />
+    </main>
+  );
 }
