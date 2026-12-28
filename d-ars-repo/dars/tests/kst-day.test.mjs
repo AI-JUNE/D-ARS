@@ -74,6 +74,13 @@ test('7. 빈 값과 잘못된 값', () => {
   assert.equal(seoulToday('x'), null);
 });
 
+test('9. 통계 내려받기 파일 이름도 한국 날짜(다시 봄)', async () => {
+  const { servicesCsvName, servicesXlsxName } = await import('../lib/statsCsv.js');
+  assert.equal(servicesCsvName('7d', kst('2026-12-29T08:30:00')), 'd-ars-service-stats-7d-2026-12-29.csv');
+  assert.equal(servicesXlsxName('7d', kst('2027-01-01T00:10:00')), 'd-ars-service-stats-7d-2027-01-01.xlsx');
+  assert.equal(servicesCsvName('7d', new Date('nope')), 'd-ars-service-stats-7d-date.csv');
+});
+
 test('8. 조회의 날짜 경계는 Asia/Seoul 을 밝힌다(::date 비교가 DB 시간대를 따르지 않게)', () => {
   for (const f of ['ums', 'stats', 'multimodal', 'scenarios']) {
     const src = readFileSync(new URL(`../app/api/${f}/route.js`, import.meta.url), 'utf8');

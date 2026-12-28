@@ -1,6 +1,7 @@
 // 이용 통계 리포트 CSV 생성(PolyFlow 8, 리포트 다운로드). 서비스별 상세 표와 같은 열 구조에 합계 행을 붙인다.
 import { servicesTotal } from './services.js';
 import { buildXlsx } from './xlsx.js';
+import { seoulToday } from './statsRange.js';
 
 function ratio(done, sent) {
   return sent > 0 ? Math.round((done / sent) * 1000) / 10 : 0;
@@ -40,6 +41,7 @@ export function servicesXlsxName(rangeKey, now = new Date()) {
 
 export function servicesCsvName(rangeKey, now = new Date()) {
   const key = String(rangeKey || 'all').replace(/[^0-9A-Za-z_-]/g, '');
-  const d = now.toISOString().slice(0, 10);
+  // D17 다시 봄: 파일 이름 날짜도 한국 날짜(세계 표준시면 오전 9시 전에 받은 파일에 어제 날짜가 붙었다)
+  const d = seoulToday(now) || 'date';
   return `d-ars-service-stats-${key || 'all'}-${d}.csv`;
 }
