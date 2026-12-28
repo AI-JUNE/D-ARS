@@ -82,6 +82,10 @@ export default function LoginPage() {
             <div className="auth-demo-p">비밀번호 공통: <code>dars2026!</code></div>
           </div>
         )}
+        {/* D18: 계정이 없는 처음 손님이 갈 곳이 「서비스 홈」뿐이라 막혔다 → 체험 화면과 도입 문의를 같은 꼬리 줄에 */}
+        <p className="auth-sub" style={{ margin: '18px 0 0', textAlign: 'center' }}>
+          계정이 없으면 가입 없이 <Link href="/demo">체험 화면</Link>에서 써 보거나 <Link href="/#lp-inquiry">도입 문의</Link>를 남기십시오.
+        </p>
         <div className="auth-foot"><Link href="/">서비스 홈으로 이동</Link></div>
       </form>
 
