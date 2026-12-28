@@ -26,7 +26,10 @@ test('본문 값: service dars, src, 숨은 칸, 동의 그대로', () => {
   assert.equal(p.consent, true);
   assert.equal(p.website, '');
   assert.equal(p.page, 'https://dars.gowon.co.kr/');
-  assert.equal(buildPayload({ ...good, msg: 'x'.repeat(5000) }).msg.length, 2000);
+  assert.equal(p.tel, '01012345678');
+  // 접수 서버가 1,000자에서 자르므로 그보다 긴 글은 보내기 전에 막는다(D12)
+  assert.equal(buildPayload({ ...good, msg: 'x'.repeat(5000) }).msg.length, 1000);
+  assert.ok(validateInquiry({ ...good, msg: 'x'.repeat(1500) }).errors.msg);
 });
 
 test('ok:true 일 때만 접수 성공, 보내는 곳과 형식 확인', async () => {
@@ -40,16 +43,19 @@ test('ok:true 일 때만 접수 성공, 보내는 곳과 형식 확인', async (
 });
 
 test('실패 경로: 거절, 서버 오류, 깨진 응답, 끊김은 접수로 쓰지 않는다', async () => {
-  assert.equal((await submitInquiry(good, { fetchImpl: resp(true, { ok: false }) })).status, 'failed');
-  assert.equal((await submitInquiry(good, { fetchImpl: resp(false, { ok: true }) })).status, 'failed');
-  assert.equal((await submitInquiry(good, { fetchImpl: async () => ({ ok: true, json: async () => { throw new Error('x'); } }) })).status, 'failed');
-  assert.equal((await submitInquiry(good, { fetchImpl: async () => { throw new Error('net'); } })).status, 'failed');
+  // 서버가 ok:false 로 답한 것만 「접수 안 됨」이 확실하다
+  assert.equal((await submitInquiry(good, { fetchImpl: resp(true, { ok: false }) })).status, 'rejected');
+  assert.equal((await submitInquiry(good, { fetchImpl: resp(false, { ok: false, error: 'rate' }) })).status, 'rejected');
+  // 상태가 실패인데 몸통이 ok:true 처럼 앞뒤가 안 맞거나 읽을 수 없는 답은 「확인 못 함」
+  assert.equal((await submitInquiry(good, { fetchImpl: resp(false, { ok: true }) })).status, 'unknown');
+  assert.equal((await submitInquiry(good, { fetchImpl: async () => ({ ok: true, json: async () => { throw new Error('x'); } }) })).status, 'unknown');
+  assert.equal((await submitInquiry(good, { fetchImpl: async () => { throw new Error('net'); } })).status, 'unknown');
 });
 
-test('시간 초과: 응답이 없으면 실패로 끝난다', async () => {
+test('시간 초과: 응답이 없으면 접수 여부를 모른다고 끝난다', async () => {
   const slow = (url, init) => new Promise((_, rej) => init.signal.addEventListener('abort', () => rej(new Error('abort'))));
   const r = await submitInquiry(good, { fetchImpl: slow, timeoutMs: 30 });
-  assert.equal(r.status, 'failed');
+  assert.equal(r.status, 'unknown');
   assert.equal(r.reason, 'timeout');
 });
 

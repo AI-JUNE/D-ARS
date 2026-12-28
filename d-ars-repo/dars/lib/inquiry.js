@@ -1,5 +1,10 @@
 // 도입 문의 접수 — 홈페이지 접수 서버(POST /api/lead)로 바로 보낸다.
 // 메일 앱이 없는 손님도 문의할 수 있게 화면 안 양식으로 둔다. 순수 함수만 두어 시험에서 가짜 응답으로 돌린다.
+//
+// 검사 기준은 접수 서버(0. 홈피/worker/home.js 의 parseLead)와 같게 둔다(D12).
+//   - 전화번호: 숫자만 남겨 0으로 시작하는 9~11자리만 받는다. 그 밖(0507 12자리 안심번호, 1588 대표번호)은
+//     서버가 말없이 버리므로, 보내기 전에 까닭을 알리고 휴대폰 번호나 이메일을 적게 한다.
+//   - 글자 수: 서버는 넘친 글을 잘라 저장한다. 잘린 채 「접수되었습니다」가 뜨지 않게 보내기 전에 막는다.
 
 export const LEAD_ENDPOINT = 'https://www.gowon.co.kr/api/lead';
 export const PRIVACY_URL = 'https://www.gowon.co.kr/privacy/';
@@ -13,8 +18,39 @@ export const COMPANY = {
   email: 'info@gowon.co.kr',
 };
 
+// 접수 서버가 저장하는 글자 수 상한(home.js 의 MAX 와 같은 값)
+export const LIMITS = { name: 30, shop: 60, mail: 100, plan: 40, msg: 1000 };
+const LIMIT_LABEL = { name: '이름', shop: '회사명', mail: '이메일', plan: '관심 요금제', msg: '문의 내용' };
+
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
-const s = (v) => (typeof v === 'string' ? v.trim() : '');
+const TEL_RE = /^0[0-9]{8,10}$/;
+// 서버의 clip 과 같은 방식으로 센다(제어 문자는 빈칸으로 바꾼 뒤 앞뒤 공백 제거)
+const s = (v) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, ' ').trim() : '');
+
+// 전화번호를 숫자만 남기고, 국가 번호(+82, 82)로 시작하면 0으로 바꾼다.
+// 예: +82 10-1234-5678 → 01012345678, +82 (0)2-123-4567 → 021234567
+export function normalizeTel(raw) {
+  let d = String(raw ?? '').replace(/\D/g, '');
+  if (d.startsWith('82')) {
+    d = d.slice(2);
+    if (!d.startsWith('0')) d = `0${d}`;
+  }
+  return d;
+}
+
+// 접수 서버가 받는 번호인지. 받지 않으면 손님에게 보일 까닭 한 문장, 받으면 ''.
+export function telProblem(raw, hasMail) {
+  const d = normalizeTel(raw);
+  if (TEL_RE.test(d)) return '';
+  const tail = hasMail ? ' 전화번호 칸을 비우면 이메일로만 접수할 수도 있습니다.' : '';
+  if (/^050\d{9}$/.test(d)) {
+    return `050 으로 시작하는 12자리 안심번호는 접수할 수 없습니다. 휴대폰 번호나 이메일을 적어 주십시오.${tail}`;
+  }
+  if (/^1[5-9]\d{6}$/.test(d)) {
+    return `1588 같은 전국 대표번호는 접수할 수 없습니다. 휴대폰 번호나 이메일을 적어 주십시오.${tail}`;
+  }
+  return `전화번호는 0으로 시작하는 9~11자리로 적어 주십시오(예: 010-1234-5678).${tail}`;
+}
 
 // 입력 검사. errors 의 키는 칸 이름, 값은 손님에게 보일 한 문장이다.
 export function validateInquiry(values) {
@@ -23,41 +59,68 @@ export function validateInquiry(values) {
   if (!s(v.name)) errors.name = '이름을 입력하십시오.';
   const tel = s(v.tel);
   const mail = s(v.mail);
+  const mailOk = !!mail && EMAIL_RE.test(mail);
   if (!tel && !mail) {
     errors.contact = '연락처(전화번호) 또는 이메일 중 하나를 입력하십시오.';
   } else {
-    if (tel && tel.replace(/\D/g, '').length < 8) errors.tel = '전화번호를 다시 확인하십시오.';
-    if (mail && !EMAIL_RE.test(mail)) errors.mail = '이메일 형식을 다시 확인하십시오.';
+    if (tel) {
+      const why = telProblem(tel, mailOk);
+      if (why) errors.tel = why;
+    }
+    if (mail && !mailOk) errors.mail = '이메일 형식을 다시 확인하십시오.';
+  }
+  for (const k of Object.keys(LIMITS)) {
+    const n = s(v[k]).length;
+    if (n > LIMITS[k] && !errors[k]) {
+      errors[k] = `${LIMIT_LABEL[k]}은(는) ${LIMITS[k].toLocaleString('ko-KR')}자까지 접수됩니다. 지금 ${n.toLocaleString('ko-KR')}자입니다. 줄여 주십시오.`;
+    }
   }
   if (v.consent !== true) errors.consent = '개인정보 수집·이용에 동의해야 접수할 수 있습니다.';
   return { ok: Object.keys(errors).length === 0, errors };
 }
 
+// 검사를 통과한 값만 들어온다. 상한 자르기는 만일을 위한 것이며 검사에서 이미 막힌다.
 export function buildPayload(values, page) {
   const v = values && typeof values === 'object' ? values : {};
+  const tel = s(v.tel);
   return {
     service: 'dars',
     consent: v.consent === true,
     website: typeof v.website === 'string' ? v.website : '',
-    name: s(v.name).slice(0, 100),
-    shop: s(v.shop).slice(0, 100),
-    tel: s(v.tel).slice(0, 40),
-    mail: s(v.mail).slice(0, 120),
-    plan: s(v.plan).slice(0, 60),
-    msg: s(v.msg).slice(0, 2000),
+    name: s(v.name).slice(0, LIMITS.name),
+    shop: s(v.shop).slice(0, LIMITS.shop),
+    tel: tel ? normalizeTel(tel) : '',
+    mail: s(v.mail).slice(0, LIMITS.mail),
+    plan: s(v.plan).slice(0, LIMITS.plan),
+    msg: s(v.msg).slice(0, LIMITS.msg),
     src: 'dars.gowon.co.kr',
     page: typeof page === 'string' ? page.slice(0, 300) : '',
   };
 }
 
-// 결과: { status: 'invalid', errors } | { status: 'ok' } | { status: 'failed', reason }
-// 서버가 { ok: true } 를 돌려준 경우에만 'ok'. 그 밖(오류 응답, 8초 초과, 끊김)은 모두 'failed' 로
-// 접수됐다고 쓰지 않고 메일·전화 안내를 보이게 한다.
+// 서버가 거절한 까닭(error 칸)마다 손님에게 보일 한 문장
+const REJECT_TEXT = {
+  tel: '접수 서버가 전화번호를 받지 않았습니다. 휴대폰 번호나 이메일을 확인해 주십시오.',
+  mail: '접수 서버가 이메일 주소를 받지 않았습니다. 주소를 확인해 주십시오.',
+  consent: '개인정보 수집·이용 동의가 확인되지 않았습니다. 동의 칸을 확인해 주십시오.',
+  rate: '짧은 시간에 접수가 많아 받지 않았습니다. 10분쯤 뒤에 다시 보내 주십시오.',
+};
+// 까닭을 모르면 '' (화면은 「접수하지 못했습니다」만 보인다)
+export function rejectMessage(code) {
+  return REJECT_TEXT[code] || '';
+}
+
+// 결과:
+//   { status: 'invalid', errors }       보내기 전 검사에서 막힘(보내지 않음)
+//   { status: 'ok' }                    서버가 { ok: true } 로 답함
+//   { status: 'rejected', code }        서버가 받지 않았다고 답함(ok:false). 접수되지 않은 것이 확실
+//   { status: 'unknown', reason }       답을 못 받음(8초 초과, 연결 끊김, 읽을 수 없는 답).
+//                                       이미 접수됐을 수 있으니 「접수하지 못했다」고 단정하지 않는다
 export async function submitInquiry(values, opts = {}) {
   const check = validateInquiry(values);
   if (!check.ok) return { status: 'invalid', errors: check.errors };
   const fetchImpl = opts.fetchImpl || (typeof fetch === 'function' ? fetch : null);
-  if (!fetchImpl) return { status: 'failed', reason: 'nofetch' };
+  if (!fetchImpl) return { status: 'rejected', code: 'nofetch' }; // 보내지 못했으니 접수되지 않은 것이 확실
   const timeoutMs = Number.isFinite(opts.timeoutMs) ? opts.timeoutMs : LEAD_TIMEOUT_MS;
   const endpoint = opts.endpoint || LEAD_ENDPOINT;
   const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
@@ -65,25 +128,29 @@ export async function submitInquiry(values, opts = {}) {
   const timeout = new Promise((resolve) => {
     timer = setTimeout(() => {
       if (ctrl) ctrl.abort();
-      resolve({ status: 'failed', reason: 'timeout' });
+      resolve({ status: 'unknown', reason: 'timeout' });
     }, timeoutMs);
   });
   const send = (async () => {
+    let res;
     try {
-      const res = await fetchImpl(endpoint, {
+      res = await fetchImpl(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(buildPayload(values, opts.page)),
         signal: ctrl ? ctrl.signal : undefined,
       });
-      if (!res || !res.ok) return { status: 'failed', reason: 'http' };
-      let body = null;
-      try { body = await res.json(); } catch { body = null; }
-      if (!body || body.ok !== true) return { status: 'failed', reason: 'rejected' };
-      return { status: 'ok' };
     } catch {
-      return { status: 'failed', reason: 'network' };
+      return { status: 'unknown', reason: 'network' };
     }
+    let body = null;
+    try { body = res ? await res.json() : null; } catch { body = null; }
+    if (res && res.ok && body && body.ok === true) return { status: 'ok' };
+    if (body && typeof body === 'object' && body.ok === false) {
+      return { status: 'rejected', code: typeof body.error === 'string' ? body.error : '' };
+    }
+    // 읽을 수 없는 답(중간 장비의 오류 화면 등)은 서버가 받았는지 알 수 없다
+    return { status: 'unknown', reason: 'unreadable' };
   })();
   try {
     return await Promise.race([send, timeout]);

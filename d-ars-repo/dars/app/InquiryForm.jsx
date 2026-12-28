@@ -1,6 +1,6 @@
 'use client';
 import { useRef, useState } from 'react';
-import { submitInquiry, COMPANY, PRIVACY_URL } from '@/lib/inquiry';
+import { submitInquiry, rejectMessage, COMPANY, PRIVACY_URL, LIMITS } from '@/lib/inquiry';
 import { PLANS } from '@/lib/plans';
 
 const field = { display: 'block', width: '100%', padding: '10px 12px', border: '1px solid var(--line)', borderRadius: 9, fontSize: 15, background: '#fff', color: 'var(--ink)', fontFamily: 'inherit' };
@@ -12,7 +12,8 @@ const EMPTY = { name: '', shop: '', tel: '', mail: '', plan: '', msg: '', websit
 export default function InquiryForm() {
   const [v, setV] = useState(EMPTY);
   const [errors, setErrors] = useState({});
-  const [state, setState] = useState('idle'); // idle | sending | ok | failed
+  const [state, setState] = useState('idle'); // idle | sending | ok | rejected | unknown
+  const [why, setWhy] = useState('');
   const busy = useRef(false);
   const set = (k) => (e) => setV((p) => ({ ...p, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
 
@@ -22,12 +23,16 @@ export default function InquiryForm() {
     busy.current = true;
     setState('sending');
     setErrors({});
+    setWhy('');
     const r = await submitInquiry(v, { page: typeof location !== 'undefined' ? location.href : '' });
     busy.current = false;
     if (r.status === 'invalid') { setErrors(r.errors); setState('idle'); return; }
     if (r.status === 'ok') { setV(EMPTY); setState('ok'); return; }
-    setState('failed');
+    // 실패해도 쓴 내용(v)은 그대로 둔다
+    if (r.status === 'rejected') { setWhy(rejectMessage(r.code)); setState('rejected'); return; }
+    setState('unknown');
   }
+  const msgLen = v.msg.trim().length;
 
   return (
     <section id="lp-inquiry" aria-labelledby="lp-inquiry-h" style={{ padding: '0 0 80px' }}>
@@ -52,7 +57,8 @@ export default function InquiryForm() {
             </div>
             <div>
               <label style={label} htmlFor="iq-shop">회사명</label>
-              <input id="iq-shop" style={field} value={v.shop} onChange={set('shop')} autoComplete="organization" />
+              <input id="iq-shop" style={field} value={v.shop} onChange={set('shop')} autoComplete="organization" aria-invalid={!!errors.shop} />
+              {errors.shop && <div role="alert" style={err}>{errors.shop}</div>}
             </div>
             <div>
               <label style={label} htmlFor="iq-tel">연락처</label>
@@ -74,7 +80,11 @@ export default function InquiryForm() {
             </div>
             <div>
               <label style={label} htmlFor="iq-msg">문의 내용</label>
-              <textarea id="iq-msg" rows={4} maxLength={2000} style={field} value={v.msg} onChange={set('msg')} />
+              <textarea id="iq-msg" rows={4} style={field} value={v.msg} onChange={set('msg')} aria-invalid={!!errors.msg} aria-describedby="iq-msg-count" />
+              <div id="iq-msg-count" style={{ fontSize: 13, marginTop: 4, color: msgLen > LIMITS.msg ? '#b91c1c' : 'var(--body)' }}>
+                {msgLen.toLocaleString('ko-KR')}/{LIMITS.msg.toLocaleString('ko-KR')}자
+              </div>
+              {errors.msg && <div role="alert" style={err}>{errors.msg}</div>}
             </div>
             <div>
               <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 14 }}>
@@ -83,9 +93,12 @@ export default function InquiryForm() {
               </label>
               {errors.consent && <div role="alert" style={err}>{errors.consent}</div>}
             </div>
-            {state === 'failed' && (
+            {(state === 'rejected' || state === 'unknown') && (
               <div role="alert" style={{ border: '1px solid #fca5a5', background: '#fef2f2', borderRadius: 9, padding: 12, fontSize: 14 }}>
-                접수하지 못했습니다. 아래 연락처로 직접 문의해 주십시오.<br />
+                {state === 'rejected'
+                  ? <>접수하지 못했습니다. {why} 쓰신 내용은 그대로 있습니다. 아래 연락처로 직접 문의하셔도 됩니다.</>
+                  : <>접수 여부를 확인하지 못했습니다. 이미 접수됐을 수 있으니, 다시 보내기 전에 아래 연락처로 확인해 주십시오. 쓰신 내용은 그대로 있습니다.</>}
+                <br />
                 이메일 <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a> · 대표 전화 <a href={`tel:${COMPANY.phone.replace(/-/g, '')}`}>{COMPANY.phone}</a>
               </div>
             )}
