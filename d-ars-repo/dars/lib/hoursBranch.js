@@ -10,6 +10,20 @@ export function parseHHMM(s) {
   return m ? Number(m[1]) * 60 + Number(m[2]) : null;
 }
 
+// 종료 시각 전용: '24:00'(자정까지 운영)을 1440 분으로 읽는다.
+export function parseEndHHMM(s) {
+  return s === '24:00' ? 1440 : parseHHMM(s);
+}
+
+// 임시 휴무 기간: [{from:'YYYY-MM-DD', to:'YYYY-MM-DD'}], 양끝 날짜 포함. 형식이 틀리거나 from > to 인 항목은 버린다.
+export function sanitizeClosures(list) {
+  if (!Array.isArray(list)) return [];
+  return list
+    .filter((c) => c && typeof c === 'object' && isValidDate(c.from) && isValidDate(c.to) && c.from <= c.to)
+    .map((c) => ({ from: c.from, to: c.to }))
+    .slice(0, 100);
+}
+
 export function isValidDate(s) {
   const m = YMD.exec(String(s || ''));
   if (!m) return false;
@@ -48,25 +62,39 @@ export function validateHours(hours) {
   const issues = [];
   const h = hours || {};
   const s = parseHHMM(h.start);
-  const e = parseHHMM(h.end);
+  const e = parseEndHHMM(h.end);
   if (s === null) issues.push('시작 시각 형식이 올바르지 않습니다.');
   if (e === null) issues.push('종료 시각 형식이 올바르지 않습니다.');
   if (s !== null && e !== null && s >= e) issues.push('종료 시각은 시작 시각보다 늦어야 합니다.');
   if (!Array.isArray(h.weekdays) || h.weekdays.length === 0) issues.push('운영 요일이 비어 있습니다.');
   else if (h.weekdays.some((d) => !Number.isInteger(d) || d < 0 || d > 6)) issues.push('운영 요일 값이 올바르지 않습니다.');
+  // 점심시간(선택): 둘 다 비어 있거나 둘 다 운영 시간 안에서 시작 < 종료여야 한다.
+  const bs = h.breakStart ? parseHHMM(h.breakStart) : undefined;
+  const be = h.breakEnd ? parseEndHHMM(h.breakEnd) : undefined;
+  if (!!h.breakStart !== !!h.breakEnd) issues.push('점심시간은 시작과 종료를 함께 입력해야 합니다.');
+  else if (h.breakStart) {
+    if (bs === null || be === null || h.breakStart === '24:00') issues.push('점심시간 형식이 올바르지 않습니다.');
+    else if (bs >= be) issues.push('점심시간 종료는 시작보다 늦어야 합니다.');
+    else if (s !== null && e !== null && (bs < s || be > e)) issues.push('점심시간은 운영 시간 안에 있어야 합니다.');
+  }
   return { ok: issues.length === 0, issues };
 }
 
 // 한국 표준시 기준 날짜와 시각으로 분기 출구를 정한다. now 는 Date.
-export function classify(now, hours, holidays = []) {
+// 우선순위: 임시 휴무 > 공휴일 > 요일 > 점심시간 > 운영 시간. closures 는 4번째 인자(선택).
+export function classify(now, hours, holidays = [], closures = []) {
   const v = validateHours(hours);
   if (!v.ok || !(now instanceof Date) || Number.isNaN(now.getTime())) return { exit: '시간 외', reason: 'invalid' };
   const kst = new Date(now.getTime() + 9 * 3600 * 1000);
   const ymd = kst.toISOString().slice(0, 10);
+  if (sanitizeClosures(closures).some((c) => ymd >= c.from && ymd <= c.to)) return { exit: '시간 외', reason: 'closure', date: ymd };
   if (Array.isArray(holidays) && holidays.includes(ymd)) return { exit: '공휴일', reason: 'holiday', date: ymd };
   const minutes = kst.getUTCHours() * 60 + kst.getUTCMinutes();
   const open = hours.weekdays.includes(kst.getUTCDay())
-    && minutes >= parseHHMM(hours.start) && minutes < parseHHMM(hours.end);
+    && minutes >= parseHHMM(hours.start) && minutes < parseEndHHMM(hours.end);
+  if (open && hours.breakStart && minutes >= parseHHMM(hours.breakStart) && minutes < parseEndHHMM(hours.breakEnd)) {
+    return { exit: '시간 외', reason: 'break', date: ymd };
+  }
   return open ? { exit: '업무시간', reason: 'open', date: ymd } : { exit: '시간 외', reason: 'closed', date: ymd };
 }
 
@@ -90,10 +118,16 @@ export function sanitizeConfig(cfg) {
     hours: {
       weekdays,
       start: parseHHMM(h.start) === null ? base.hours.start : h.start,
-      end: parseHHMM(h.end) === null ? base.hours.end : h.end,
+      end: parseEndHHMM(h.end) === null ? base.hours.end : h.end,
     },
     holidays,
   };
+  if (h.breakStart && h.breakEnd && parseHHMM(h.breakStart) !== null && parseEndHHMM(h.breakEnd) !== null) {
+    out.hours.breakStart = h.breakStart;
+    out.hours.breakEnd = h.breakEnd;
+  }
+  const closures = sanitizeClosures(c.closures);
+  if (closures.length > 0) out.closures = closures;
   // 출구별 연결 노드 id. 지정하지 않은 출구는 노드 순서상 다음 노드로 이어진다.
   if (c.exits && typeof c.exits === 'object') {
     const exits = {};
@@ -148,7 +182,7 @@ export function previewAt(nodes, index, localKst) {
   const n = (nodes || [])[index];
   if (!n || !n.config) return null;
   const at = new Date(`${m[1]}T${m[2]}:${m[3]}:00+09:00`);
-  const r = classify(at, n.config.hours, n.config.holidays);
+  const r = classify(at, n.config.hours, n.config.holidays, n.config.closures);
   const b = describeBranches(nodes, index).find((x) => x.exit === r.exit);
   return { exit: r.exit, reason: r.reason, target: b || null };
 }
