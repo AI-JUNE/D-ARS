@@ -1,7 +1,8 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { INDUSTRIES } from './industries';
+import { datedTask } from './dates';
 import DemoIcon from './DemoIcon';
 import DemoStats from './DemoStats';
 
@@ -25,7 +26,10 @@ export default function DemoPage() {
   const [labels, setLabels] = useState({});
   const ind = INDUSTRIES.find((x) => x.key === key);
   const menu = ind.menu.map(([icon, label], i) => [icon, labels[`${key}-${i}`] ?? label]);
-  const task = ind.task;
+  // 날짜는 첫 그리기 뒤에 연 날 기준으로 채운다(미리 만든 정적 화면과 브라우저 화면이 어긋나지 않게).
+  const [now, setNow] = useState(null);
+  useEffect(() => { setNow(new Date()); }, []);
+  const task = datedTask(ind, now);
   const at = FLOW.indexOf(screen);
 
   const pickIndustry = (k) => { setKey(k); setScreen('sms'); setChoice(''); setTopic(''); };
@@ -140,6 +144,7 @@ export default function DemoPage() {
                   </div>
                   <p className="vd-center">상담사를 기다리지 않고 통화 안에서 끝났습니다.</p>
                   <button type="button" className="vd-main" onClick={() => setScreen('sms')}>처음부터 다시</button>
+                  <p className="vd-center"><Link className="vd-link" href="/#lp-inquiry">우리 업무로 도입 문의하기</Link></p>
                 </>
               ) : null}
               {screen === 'info' ? (
