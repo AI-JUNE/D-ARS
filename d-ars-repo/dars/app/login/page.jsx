@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { fetchOnce, getJSON } from '@/lib/fetchJson';
+import { safeNext } from '@/lib/safeNext';
 
 export default function LoginPage() {
   const [username, setUsername] = useState('');
@@ -42,9 +43,9 @@ export default function LoginPage() {
         : '로그인에 실패했습니다.'));
       setBusy(false); return;
     }
+    // D18 다시 봄: `//다른사이트`, `/\다른사이트` 가 통과해 로그인 뒤 바깥으로 넘어가던 것을 막음
     const params = new URLSearchParams(window.location.search);
-    const next = params.get('next') || '/dashboard';
-    window.location.href = next.startsWith('/') ? next : '/dashboard';
+    window.location.href = safeNext(params.get('next'));
   };
 
   const fill = (u) => { setUsername(u); setPassword('dars2026!'); setErr(''); };
