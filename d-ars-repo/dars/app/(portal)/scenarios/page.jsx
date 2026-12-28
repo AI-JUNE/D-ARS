@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { NODE_TYPES, fmtDay } from '@/lib/ui';
 import NodeIcon from '@/lib/NodeIcon';
 import { fmtNum } from '@/lib/kpi';
@@ -36,6 +36,7 @@ import { deployNotice } from '@/lib/deployNotice';
 import { defaultConfig } from '@/lib/hoursBranch';
 import HoursBranchEditor from '@/lib/HoursBranchEditor.jsx';
 import { diffNodes, summarizeDiff, pushVersion, loadVersions, saveVersions } from '@/lib/scenarioVersions';
+import { makeBase, isDirty, nextSelection, okToLeave, isLeavingClick, LEAVE_MESSAGE } from '@/lib/scenarioDirty';
 
 /* 표 뷰 + 서버 전체 기준 정렬(2026-07-13 야간 · 14회차).
    기존: 시나리오는 빌더 사이드 목록·보드 뷰뿐이라 **정렬이 불가능**했고(다른 4개 목록 화면은 정렬 헤더 보유),
@@ -78,6 +79,38 @@ export default function Scenarios() {
   const [pre, setPre] = useState(null); // 배포 전 점검 결과(PolyFlow 23)
   const curId = cur ? cur.id : null;
   const curVer = cur ? cur.version : null;
+  // D16: 고친 것이 있는지는 열었을 때(또는 저장에 성공했을 때)의 모습과 비교한다(목록 행과 비교하지 않는다).
+  const [base, setBase] = useState(null);
+  const [savedTick, setSavedTick] = useState(0); // 저장 성공마다 기준을 새로 잡는다(체험 상태는 버전이 안 올라감)
+  useEffect(() => {
+    setBase(makeBase(cur));
+    // 편집할 때마다(cur 이 바뀔 때마다) 기준을 다시 잡으면 고친 것을 알 수 없다 → 열기·버전·저장 성공 때만
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [curId, curVer, savedTick]);
+  const dirty = isDirty(cur, base);
+  const dirtyRef = useRef(false);
+  dirtyRef.current = dirty;
+  // 새로 고침, 창 닫기: 브라우저 확인 창
+  useEffect(() => {
+    if (!dirty) return undefined;
+    const onBeforeUnload = (e) => { e.preventDefault(); e.returnValue = LEAVE_MESSAGE; return LEAVE_MESSAGE; };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [dirty]);
+  // 왼쪽 메뉴 같은 화면 안 링크 이동: 브라우저 확인 창이 뜨지 않으므로 누르기를 먼저 받아 묻는다
+  useEffect(() => {
+    if (!dirty) return undefined;
+    const onClick = (e) => {
+      if (!isLeavingClick(e, window.location.href)) return;
+      if (okToLeave(true, (m) => window.confirm(m))) return;
+      e.preventDefault();
+      e.stopPropagation();
+    };
+    document.addEventListener('click', onClick, true);
+    return () => document.removeEventListener('click', onClick, true);
+  }, [dirty]);
+  // 저장 직후 목록은 공유 캐시(s-maxage)의 예전 응답을 타지 않게 주소를 바꿔 부른다
+  const [fresh, setFresh] = useState(0);
   useEffect(() => {
     if (!curId || curId === '-') { setVersions([]); return; }
     const next = pushVersion(loadVersions(curId), { version: curVer, at: cur.updated_at || '', by: cur.updated_by || '', nodes: cur.nodes || [] });
@@ -109,12 +142,12 @@ export default function Scenarios() {
 
   const rangeParams = rangeQuery(range); // 'all' 이면 {} → 기존 요청 URL 과 동일(하위호환)
   const listParams = { ...rangeParams, ...sortQuery(sort) };
-  const L = useList('/api/scenarios', { pageSize: 50, params: listParams, q: uq.q, setQ: (v) => setUq({ q: v }) });
+  const L = useList('/api/scenarios', { pageSize: 50, params: fresh ? { ...listParams, fresh } : listParams, q: uq.q, setQ: (v) => setUq({ q: v }) });
   const X = useExportAll('/api/scenarios', { q: L.dq, params: listParams });
 
   // 상태별 총계: 목록과 **같은 검색어·기간**으로 count 만 가져온다(limit=1 → 응답 최소).
   // → 보드 그룹 건수가 표·목록과 어긋나지 않는다.
-  const countParams = JSON.stringify(rangeParams);
+  const countParams = JSON.stringify(fresh ? { ...rangeParams, fresh } : rangeParams);
   const loadCounts = useCallback(async () => {
     const rq = JSON.parse(countParams);
     const one = async (status) => {
@@ -131,17 +164,18 @@ export default function Scenarios() {
 
   // 선택 유지: 로드된 행에 현재 선택이 있으면 그대로 둔다(편집 중인 노드가 날아가지 않게).
   // 선택이 없거나 목록에서 사라졌으면 첫 행을 선택한다.
+  // D16: 고친 것이 있으면 검색·기간 변경으로 목록에서 빠져도 첫 행으로 바꾸지 않는다(lib/scenarioDirty).
   useEffect(() => {
-    setCur((prev) => {
-      if (prev && prev.id !== '-' && L.rows.some((s) => s.id === prev.id)) return prev;
-      const first = L.rows[0];
-      if (first) return { ...first, nodes: [...(first.nodes || [])] };
-      if (L.loading) return prev;
-      return { id: '-', name: L.error ? '불러오지 못함' : '데이터 없음', type: '-', version: 0, status: '-', nodes: [] };
-    });
+    setCur((prev) => nextSelection(prev, L.rows, { loading: L.loading, error: L.error, keep: dirtyRef.current }));
   }, [L.rows, L.loading, L.error]);
 
-  const select = (s) => setCur({ ...s, nodes: [...(s.nodes || [])] });
+  // 다른 시나리오 열기: 고친 것이 있으면 먼저 묻는다(취소하면 그대로). 같은 시나리오를 다시 누르면 묻지 않는다.
+  const select = (s) => {
+    if (cur && s && s.id !== cur.id && !okToLeave(dirty, (m) => window.confirm(m))) return false;
+    if (cur && s && s.id === cur.id && dirty) return true; // 편집본 그대로(다시 누르기로 지우지 않는다)
+    setCur({ ...s, nodes: [...(s.nodes || [])] });
+    return true;
+  };
   const reload = () => { L.reload(); loadCounts(); };
 
   const grouped = useMemo(() => {
@@ -180,20 +214,20 @@ export default function Scenarios() {
     if (error) { setSaveErr(error); return; }            // 실패를 성공처럼 알리지 않는다
     setSaveErr(null);
     if (data && data.id) setCur({ ...data, nodes: [...(data.nodes || cur.nodes)] }); // 상향된 버전 즉시 반영
-    reload();
+    setSavedTick((n) => n + 1); // D16: 저장에 성공했을 때만 기준을 새로 잡는다(실패하면 고친 것으로 남는다)
+    setFresh(Date.now());        // D16: 저장 직후 목록은 캐시를 타지 않게(주소가 바뀌어 목록과 총계를 새로 부른다)
     T.show('저장했습니다. 버전을 올렸습니다.'); // 비차단 — SSE·폴링을 멈추지 않고 포커스를 옮기지 않는다
   };
   const create = async () => {
+    if (!okToLeave(dirty, (m) => window.confirm(m))) return; // D16: 고친 것을 버리기 전에 묻는다
     const name = prompt('시나리오명','새 시나리오'); if (name===null) return;
     const { data, error } = await postJSON('/api/scenarios', { name });
     if (error) { setSaveErr(error); return; }
     setSaveErr(null);
-    if (data && data.id) select(data);
-    reload();
+    if (data && data.id) setCur({ ...data, nodes: [...(data.nodes || [])] }); // 위에서 이미 물었다
+    setFresh(Date.now());
   };
-  // 배포 전 점검(PolyFlow 23): 저장본(목록의 같은 id)과 현재 편집본이 다르면 미저장 변경으로 본다.
-  const savedRow = L.rows.find((s) => s.id === cur.id);
-  const dirty = !!savedRow && JSON.stringify(savedRow.nodes || []) !== JSON.stringify(cur.nodes);
+  // 배포 전 점검(PolyFlow 23): 미저장 변경 여부는 위의 dirty(D16, 열었을 때의 모습과 비교)를 쓴다.
   const validate = () => {
     const r = preflight(cur.nodes, { dirty });
     setPre(r);
@@ -234,7 +268,7 @@ export default function Scenarios() {
                   /* 키보드 조작(110회차): div onClick 뿐이라 Tab 도달·Enter/Space 실행이 불가하던 것을
                      pressableProps(role="button"·tabIndex·keydown)로 마감 — 표시·레이아웃 불변(WCAG 2.1.1) */
                   <div key={s.id} className="node" style={{cursor:'pointer'}}
-                    {...pressableProps(()=>{select(s);setView('builder');}, `${s.name} 시나리오 빌더에서 열기`)}>
+                    {...pressableProps(()=>{if(select(s))setView('builder');}, `${s.name} 시나리오 빌더에서 열기`)}>
                     <div className="ic" style={{background:'var(--brand)',fontSize:12}}>{s.type==='아웃바운드'?'OB':'IB'}</div>
                     <div className="body"><b>{s.name}</b><span>v{s.version}, {(s.nodes||[]).length}노드, {s.updated_by||''}</span>
                       <div style={{display:'flex',gap:3,marginTop:5,flexWrap:'wrap'}}>
@@ -278,7 +312,7 @@ export default function Scenarios() {
                   <td>{(s.nodes||[]).length}</td>
                   <td>{fmtDay(s.updated_at)}</td>
                   <td>{s.updated_by||''}</td>
-                  <td><button type="button" className="btn sm" onClick={()=>{select(s);setView('builder');}}>열기</button></td>
+                  <td><button type="button" className="btn sm" onClick={()=>{if(select(s))setView('builder');}}>열기</button></td>
                 </tr>))}
                 {/* keep=['view']: 표 뷰에서 조건을 지울 때 뷰(`?view=table`)까지 지우면 보드로 튕겨 나간다 → 뷰는 보존한다 */}
                 {/* colSpan 9 → 10: 선택 열이 앞에 붙었다(빈 상태 안내가 표 너비를 다 채워야 붕괴가 없다) */}
