@@ -1,6 +1,6 @@
 'use client';
-import { useRef, useState } from 'react';
-import { submitInquiry, rejectMessage, COMPANY, PRIVACY_URL, LIMITS, CONSENT_NOTICE } from '@/lib/inquiry';
+import { useEffect, useRef, useState } from 'react';
+import { submitInquiry, rejectMessage, planNameFromId, COMPANY, PRIVACY_URL, LIMITS, CONSENT_NOTICE } from '@/lib/inquiry';
 import { PLANS } from '@/lib/plans';
 
 const field = { display: 'block', width: '100%', padding: '10px 12px', border: '1px solid var(--line)', borderRadius: 9, fontSize: 15, background: '#fff', color: 'var(--ink)', fontFamily: 'inherit' };
@@ -15,6 +15,19 @@ export default function InquiryForm() {
   const [state, setState] = useState('idle'); // idle | sending | ok | rejected | unknown
   const [why, setWhy] = useState('');
   const busy = useRef(false);
+  // D20: 요금 화면에서 온 주소(?plan=)와 첫 화면 요금 카드(data-plan)의 요금제를 미리 넣는다.
+  // 손님이 이미 고른 값은 덮지 않는다(카드를 눌렀을 때만 그 요금제로 바꿈).
+  useEffect(() => {
+    const fromUrl = planNameFromId(new URLSearchParams(window.location.search).get('plan') || '', PLANS);
+    if (fromUrl) setV((p) => (p.plan ? p : { ...p, plan: fromUrl }));
+    const onClick = (e) => {
+      const a = e.target && e.target.closest ? e.target.closest('a[data-plan]') : null;
+      const name = a ? planNameFromId(a.getAttribute('data-plan') || '', PLANS) : '';
+      if (name) setV((p) => ({ ...p, plan: name }));
+    };
+    document.addEventListener('click', onClick);
+    return () => document.removeEventListener('click', onClick);
+  }, []);
   const set = (k) => (e) => setV((p) => ({ ...p, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
 
   async function onSubmit(e) {

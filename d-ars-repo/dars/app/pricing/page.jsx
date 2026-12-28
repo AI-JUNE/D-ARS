@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { LEGAL_META } from '@/lib/legalContent';
 import { PLANS } from '@/lib/plans';
+import { inquiryHref } from '@/lib/inquiry';
 
 // 루트 템플릿 '%s · D-ARS' 가 접미를 붙이므로 세그먼트 제목만 지정(중복 '· D-ARS · D-ARS' 방지).
 export const metadata = {
@@ -33,7 +34,8 @@ function CTA({ plan }) {
     background: plan.highlight ? TR : BADGE,
   };
   if (plan.href === 'contact') {
-    return <a href="/#lp-inquiry" style={style}>{plan.cta}<Arrow /></a>;
+    // D20: 누른 요금제를 양식에 미리 넣는다
+    return <a href={inquiryHref(plan.id)} style={style}>{plan.cta}<Arrow /></a>;
   }
   return <Link href={plan.href} style={style}>{plan.cta}<Arrow /></Link>;
 }

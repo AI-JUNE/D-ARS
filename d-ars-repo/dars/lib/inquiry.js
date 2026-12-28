@@ -28,6 +28,20 @@ export const CONSENT_NOTICE = {
   refuse: '동의하지 않을 수 있으며, 이 경우 양식으로는 접수되지 않습니다. 아래 이메일이나 대표 전화로 문의하실 수 있습니다',
 };
 
+// D20: 요금 카드의 「도입 문의」·「견적 문의」를 누르면 그 요금제를 양식에 미리 넣는다.
+// 예전에는 양식이 「선택하지 않음」으로 열려 손님이 방금 고른 요금제를 다시 골라야 했다.
+// 받는 값은 요금제 id(pilot·standard·org)뿐이고, 모르는 값은 빈 값(선택하지 않음)이다.
+export function planNameFromId(id, plans) {
+  if (typeof id !== 'string' || !Array.isArray(plans)) return '';
+  const p = plans.find((x) => x && x.id === id.trim());
+  return p && typeof p.name === 'string' ? p.name : '';
+}
+
+// 요금 화면(다른 주소)에서 올 때 쓰는 주소. 첫 화면 안에서는 주소를 바꾸지 않고 data-plan 으로 넘긴다.
+export function inquiryHref(planId) {
+  return typeof planId === 'string' && /^[a-z]+$/.test(planId) ? `/?plan=${planId}#lp-inquiry` : '/#lp-inquiry';
+}
+
 // 접수 서버가 저장하는 글자 수 상한(home.js 의 MAX 와 같은 값)
 export const LIMITS = { name: 30, shop: 60, mail: 100, plan: 40, msg: 1000 };
 const LIMIT_LABEL = { name: '이름', shop: '회사명', mail: '이메일', plan: '관심 요금제', msg: '문의 내용' };

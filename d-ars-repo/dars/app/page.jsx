@@ -32,7 +32,7 @@ const planHref = (p) => (p.href === 'contact' ? '#lp-inquiry' : p.href);
 const planCard = (p) => `<div class="pcard${p.highlight ? ' hot' : ''}">${p.highlight ? '<span class="tag">추천</span>' : ''}<h3>${p.name}</h3>
       <div class="amt">${p.price}<small> ${p.unit}</small></div><p style="color:var(--body);font-size:14px">${p.sub}</p>
       <ul class="plist">${p.feats.map((f) => `<li>${CHECK}${f}</li>`).join('')}</ul>
-      <a class="btn ${p.highlight ? 'btn-primary' : 'btn-outline'}" style="justify-content:center" href="${planHref(p)}">${p.cta}</a>
+      <a class="btn ${p.highlight ? 'btn-primary' : 'btn-outline'}" style="justify-content:center" href="${planHref(p)}"${p.href === 'contact' ? ` data-plan="${p.id}"` : ''}>${p.cta}</a>
       <a class="plink" href="/pricing">${p.name} 요금 자세히 보기</a></div>`;
 
 const LP = `<style>
