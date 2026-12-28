@@ -1,8 +1,8 @@
 'use client';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { NODE_TYPES, journey, stepLabel, fmt, fmtDur } from '@/lib/ui';
 import { downloadCSV, downloadExcel, printPDF } from '@/lib/export';
-import { getJSON, asArray } from '@/lib/fetchJson';
+import { getJSON } from '@/lib/fetchJson';
 import ErrorBanner from '@/lib/ErrorBanner';
 import { useList } from '@/lib/useList';
 import ListMore from '@/lib/ListMore';
@@ -11,7 +11,7 @@ import { sortQuery } from '@/lib/sortParams';
 import { aggUrl } from '@/lib/aggregate';
 import { readSessionAgg, emptySessionAgg, stepCount, nodeCount } from '@/lib/sessionsAgg';
 import { fmtNum } from '@/lib/kpi';
-import { applyLive } from '@/lib/liveMerge';
+import { applyLive, needsResync, resyncDue } from '@/lib/liveMerge';
 import { useExportAll } from '@/lib/useExportAll';
 import { truncationNote } from '@/lib/exportAll';
 import { useUrlState } from '@/lib/useUrlState';
@@ -48,6 +48,7 @@ const URL_SPEC = { q: { qs: 'q', def: '' } };
 
 const AGG_MS = 5000;
 const POLL_MS = 4000;
+const PAGE_SIZE = 50;
 
 export default function Sessions() {
   const [live, setLive] = useState(false);  // SSE 실시간 연결 여부
@@ -59,7 +60,7 @@ export default function Sessions() {
   const [aggErr, setAggErr] = useState(null);
 
   const [uq, setUq] = useUrlState(URL_SPEC);
-  const L = useList('/api/sessions', { pageSize: 50, params: sortQuery(sort), q: uq.q, setQ: (v) => setUq({ q: v }) });
+  const L = useList('/api/sessions', { pageSize: PAGE_SIZE, params: sortQuery(sort), q: uq.q, setQ: (v) => setUq({ q: v }) });
   const rows = L.rows; // 서버가 이미 현재 정렬로 내려준다
   const { patch, dq } = L;
   // 내보내기: 현재 검색·정렬 조건의 **서버 전체 세션**을 수집(2026-07-13) — 로드된 행 수에 따라 파일이 달라지지 않는다.
@@ -68,9 +69,19 @@ export default function Sessions() {
   // 실시간 스냅샷 병합: 검색 중(조건 만족 여부 불명)이거나 정렬 중(삽입 시 서버 정렬 순서가 깨짐)이면
   // 새 세션 삽입 금지 → 기존 행 갱신만.
   const sorted = !!(sort && sort.key);
+  // D31: 스냅샷이 꽉 차(20건) 빠진 줄이 끝났는지 모를 때는 지우지 않고 목록을 다시 불러 맞춘다.
+  // 너무 자주 부르지 않게 RESYNC_MS 마다 한 번, 「더 보기」로 첫 페이지 넘게 불러온 동안은 그 줄을 지키려고 부르지 않는다.
+  const lastSync = useRef(Date.now()); // 첫 목록은 방금 불렀으므로 그 시각부터 센다
+  const rowsLen = useRef(0);
+  rowsLen.current = rows.length;
+  const { reload } = L;
   const merge = useCallback((snap) => {
     patch((prev) => applyLive(prev, snap, { insert: !dq && !sorted }));
-  }, [patch, dq, sorted]);
+    if (resyncDue({ full: needsResync(snap), now: Date.now(), last: lastSync.current, loaded: rowsLen.current, pageSize: PAGE_SIZE })) {
+      lastSync.current = Date.now();
+      reload();
+    }
+  }, [patch, dq, sorted, reload]);
 
   // KPI 서버 집계(목록과 같은 검색 조건).
   const loadAgg = useCallback(async () => {
@@ -94,7 +105,7 @@ export default function Sessions() {
         const { data, error } = await getJSON('/api/sessions?limit=20');
         if (stopped) return;
         setLiveErr(error);
-        if (!error) merge(asArray(data));
+        if (!error) merge(Array.isArray(data) ? data : null); // D31: 깨진 응답은 빈 목록이 아니라 「모름」(앞 목록 유지)
       };
       load(); poll = setInterval(load, POLL_MS);
     };

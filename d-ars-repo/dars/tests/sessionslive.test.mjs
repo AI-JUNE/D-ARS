@@ -70,9 +70,11 @@ test('stepCount·nodeCount: 없는 키는 0', () => {
 
 /* ── liveMerge ── */
 
-test('applyLive: 로드된 행을 id 기준으로 갱신한다(페이징 누적 유지)', () => {
+// D31: 「없는 줄 유지」는 스냅샷이 꽉 찼을 때(더 오래된 진행 세션이 있을 수 있음)만 맞다. 상한보다 적은 스냅샷은
+// 진행 세션 전부라 없는 「진행」 줄은 끝난 통화다(tests/sessions-live-ended.test.mjs). 여기서는 cap 1 로 꽉 찬 경우를 본다.
+test('applyLive: 꽉 찬 스냅샷이면 로드된 행을 id 기준으로 갱신만 한다(페이징 누적 유지)', () => {
   const prev = [S('A', 1, 'SHOW_CARD', 10), S('B', 2, 'SHOW_MENU', 20), S('OLD', 0, 'VISUAL_LAUNCH', 99)];
-  const next = applyLive(prev, [S('A', 3, 'REQUEST_DOC', 40)]);
+  const next = applyLive(prev, [S('A', 3, 'REQUEST_DOC', 40)], { cap: 1 });
   assert.equal(next.length, 3);              // 과거 행(OLD)이 사라지지 않는다
   assert.equal(next.find(r => r.id === 'A').step, 3);
   assert.equal(next.find(r => r.id === 'OLD').elapsed, 99);
@@ -107,11 +109,15 @@ test('applyLive: 값이 그대로면 같은 배열 참조를 반환(불필요한
   assert.equal(next, prev);
 });
 
-test('applyLive: 빈 스냅샷·비배열 입력 방어(목록 유지)', () => {
+// D31: 빈 배열은 「진행 세션 0건」이라는 정상 응답이다(D14) → 빈 표. 배열이 아닌 값만 「모름」이라 목록 유지.
+test('applyLive: 빈 스냅샷은 빈 표, 비배열 입력은 목록 유지', () => {
   const prev = [S('A', 1, 'SHOW_CARD', 10)];
-  assert.equal(applyLive(prev, []), prev);
+  assert.deepEqual(applyLive(prev, []), []);
   assert.equal(applyLive(prev, null), prev);
+  assert.equal(applyLive(prev, { rows: [] }), prev);
   assert.deepEqual(applyLive(null, null), []);
+  const empty = [];
+  assert.equal(applyLive(empty, []), empty, '이미 비었으면 같은 배열');
 });
 
 test('applyLive: id 없는 행은 무시(삽입·갱신 대상 아님)', () => {
