@@ -357,7 +357,7 @@ footer a:hover{color:#fff}
 <section id="lp-trust" class="alt"><div class="wrap">
   <div class="center"><div class="eyebrow">운영 정책</div><h2 class="h2" style="margin-top:10px">개인정보 보호와 응대 고지</h2></div>
   <div class="grid cards3" style="margin-top:44px">
-    <div class="card"><h3>개인정보 보호</h3><p>수집 항목과 보관 기간을 개인정보처리방침에 명시하고, 고객 화면에서도 사전에 고지합니다.</p><a class="more" href="/legal/privacy">개인정보처리방침 보기</a></div>
+    <div class="card"><h3>개인정보 보호</h3><p>수집 항목과 처리 원칙을 개인정보처리방침에 적습니다. 보관 기간은 이용기관과의 위탁 계약에 맞춰 정합니다.</p><a class="more" href="/legal/privacy">개인정보처리방침 보기</a></div>
     <div class="card"><h3>인공지능 응대 고지</h3><p>인공지능이 응대하거나 안내문을 생성한 경우 고객에게 해당 사실을 고지합니다.</p></div>
     <div class="card"><h3>상담사 전환</h3><p>고객 요청 시 상담사 전환 경로를 안내합니다.</p><a class="more" href="/legal/terms">이용약관 보기</a></div>
   </div>
@@ -390,7 +390,7 @@ footer a:hover{color:#fff}
     <details><summary>고객이 앱을 설치해야 하나요?</summary><p>설치가 필요하지 않습니다. 문자로 받은 링크를 휴대폰 브라우저에서 엽니다.</p></details>
     <details><summary>문자가 가지 않거나 화면이 끊기면 어떻게 되나요?</summary><p>음성 안내로 전환되어 통화가 유지됩니다. 고객이 다시 전화할 필요가 없습니다.</p></details>
     <details><summary>기존 전화 시스템을 바꿔야 하나요?</summary><p>교환기와 상담 시스템을 유지한 채 SIP 같은 표준 규격으로 연결하는 것을 기본으로 합니다. 환경별 조건은 상담에서 확인합니다.</p></details>
-    <details><summary>고객 정보는 어떻게 다루나요?</summary><p>수집 항목과 보관 기간을 개인정보처리방침에 명시합니다.</p></details>
+    <details><summary>고객 정보는 어떻게 다루나요?</summary><p>수집 항목과 처리 원칙은 개인정보처리방침에 적습니다. 보관 기간은 이용기관과의 위탁 계약에 맞춰 정합니다. 도입 문의로 남긴 정보는 접수 후 6개월이 지나면 지웁니다.</p></details>
     <details><summary>도입 비용은 어떻게 정해지나요?</summary><p>파일럿, 표준, 기관 요금제로 구성되며 실제 조건은 개별 계약으로 정합니다. 항목별 내용은 요금 안내에 정리되어 있습니다.</p></details>
   </div>
 </div></section>
