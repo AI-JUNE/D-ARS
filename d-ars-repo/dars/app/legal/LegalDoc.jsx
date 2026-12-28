@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { LEGAL_META } from '@/lib/legalContent';
+import { displayBody } from '@/lib/legalDisplay';
 
 const TR='var(--brand)', INK='#0f172a', MUT='#64748b', PAGE='#f8fafc', CARD='#ffffff', LINE='#e2e8f0', BADGE='#eef4ff';
 
@@ -35,7 +36,7 @@ export default function LegalDoc({ title, sections }) {
           {sections.map((s, i) => (
             <section key={i} style={{ background:CARD, border:'1px solid '+LINE, borderRadius:16, padding:'18px 20px', marginBottom:12 }}>
               <h2 style={{ fontSize:16.5, fontWeight:800, color:INK, margin:'0 0 8px' }}>{s.h}</h2>
-              <p style={{ color:'#475569', fontSize:14.5, lineHeight:1.75, margin:0, whiteSpace:'pre-line' }}>{s.body}</p>
+              <p style={{ color:'#475569', fontSize:14.5, lineHeight:1.75, margin:0, whiteSpace:'pre-line' }}>{displayBody(s.body)}</p>
             </section>
           ))}
         </div>
