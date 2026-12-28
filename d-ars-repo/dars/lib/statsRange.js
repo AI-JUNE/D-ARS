@@ -50,7 +50,8 @@ function kstKeyOfTime(ms) {
 // 시간대가 적힌 시각 문자열(ISO 'Z', '+09:00', Postgres 의 '+00')을 밀리초로. 아니면 null.
 function zonedMs(s) {
   const m = ZONED_RE.exec(s);
-  if (!m) return null;
+  // 다시 봄(D23): 적힌 날짜가 없는 날(2월 31일)이면 JS Date 가 3월 3일로 말아 넘기므로 먼저 거른다.
+  if (!m || !strictDay(m[1])) return null;
   let zone = m[3].toUpperCase();
   if (zone !== 'Z') {
     const digits = zone.replace(':', '');

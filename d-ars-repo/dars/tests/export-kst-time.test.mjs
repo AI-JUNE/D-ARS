@@ -39,6 +39,16 @@ test('4. 빈 값과 잘못된 값은 빈 칸(Invalid Date, NaN, null 글자가 �
   }
 });
 
+test('4-1. 다시 봄: 시간대가 붙은 없는 날짜는 다음 달로 넘어가지 않고 빈 값(날짜 키도 같음)', async () => {
+  const { dayKey } = await import('../lib/statsRange.js');
+  for (const v of ['2026-02-31T00:00:00Z', '2026-04-31T10:00:00+09:00', '2027-02-29 01:00:00+00']) {
+    assert.equal(fmtExportTime(v), '', v);
+    assert.equal(dayKey(v), null, v);
+  }
+  // 있는 날짜는 그대로(윤년 2월 29일)
+  assert.equal(dayKey('2028-02-29T00:00:00+09:00'), '2028-02-29');
+});
+
 test('5. PC 시간대를 바꿔도 결과가 같다', () => {
   const prev = process.env.TZ;
   const samples = ['2026-12-28T15:30:00.000Z', '2026-12-28T23:59:00Z', '2026-06-28', new Date('2026-12-31T15:00:00Z')];
