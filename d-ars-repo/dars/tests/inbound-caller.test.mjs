@@ -92,7 +92,9 @@ test('4. 번호 판정과 본문 읽기(순수 함수)', () => {
   assert.equal(smsMobile('010.1234.5678'), '01012345678');
   assert.equal(smsMobile('011-123-4567'), '0111234567');
   assert.equal(smsMobile('01012345678'), '01012345678');
-  for (const bad of ['', null, undefined, 'anonymous', '021234567', '15881234', '0101234567', '010123456789', '050712345678', '14155550100']) {
+  // 다시 봄: 번호 숨김 전화를 공급자가 가짜 숫자(+266696687, +7378742833 등)로 보내도 휴대폰 번호가 아니라 막힘.
+  assert.equal(smsMobile('tel:+82-10-1234-5678'), '01012345678');
+  for (const bad of ['', null, undefined, 'anonymous', '+266696687', '+7378742833', '+86282452253', 'Restricted', 'unknown', '021234567', '15881234', '0101234567', '010123456789', '050712345678', '14155550100']) {
     assert.equal(smsMobile(bad), null, String(bad));
   }
   assert.deepEqual(parseInboundBody('{"from":"010"}'), { from: '010' });
