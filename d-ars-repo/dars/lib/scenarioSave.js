@@ -45,9 +45,13 @@ export function scenarioSaveIssues(nodes) {
   return out;
 }
 
-/** 화면과 API 응답에 쓸 한 문장. 문제가 없으면 ''. */
+/** 화면과 API 응답에 쓸 한 문장. 문제가 없으면 ''.
+ *  다시 봄(D30): 라벨이 긴 노드가 100개면 문장 101개가 오류 띠 한 줄에 늘어서 읽을 수 없었다 → 앞 MAX_SHOWN 건과 「외 n건」. */
+export const MAX_SHOWN = 5;
 export function saveBlockMessage(issues) {
   const list = Array.isArray(issues) ? issues.filter(Boolean) : [];
   if (list.length === 0) return '';
-  return `저장하지 않았습니다. ${list.join(' ')}`;
+  const shown = list.slice(0, MAX_SHOWN).join(' ');
+  const rest = list.length - MAX_SHOWN;
+  return `저장하지 않았습니다. ${shown}${rest > 0 ? ` 외 ${rest}건.` : ''}`;
 }

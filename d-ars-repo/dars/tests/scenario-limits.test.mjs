@@ -70,6 +70,19 @@ test('5. API: PUT·POST 가 101개, 121자에 400, 100개·120자는 그대로 �
   assert.equal(row.nodes[1].label.length, 120);
 });
 
+test('7. 다시 봄: 문제가 많으면 앞 5건과 「외 n건」(오류 띠가 읽을 수 있는 길이)', async () => {
+  const { saveBlockMessage, MAX_SHOWN } = await import('../lib/scenarioSave.js');
+  const issues = scenarioSaveIssues(flowOf(102, 'b'.repeat(150)));
+  const msg = saveBlockMessage(issues);
+  assert.equal(MAX_SHOWN, 5);
+  assert.ok(msg.startsWith('저장하지 않았습니다. 노드는 100개까지 저장할 수 있습니다. 지금 102개입니다.'));
+  assert.ok(msg.endsWith(` 외 ${issues.length - 5}건.`));
+  assert.ok(msg.length < 400, `너무 김: ${msg.length}자`);
+  const five = issues.slice(0, 5);
+  assert.equal(saveBlockMessage(five), `저장하지 않았습니다. ${five.join(' ')}`, '5건이면 「외」 없음');
+  assert.equal(saveBlockMessage(issues.slice(0, 6)).endsWith(' 외 1건.'), true);
+});
+
 test('6. 화면: 저장 앞단 판정이 같은 함수(요청 0회, 편집 유지)이고 상한은 한 곳에서만 정함', () => {
   const page = readFileSync(new URL('../app/(portal)/scenarios/page.jsx', import.meta.url), 'utf8');
   assert.match(page, /saveBlockMessage\(scenarioSaveIssues\(cur\.nodes\)\)/);
