@@ -5,6 +5,18 @@
 import { pct, fmtDur } from './ui.js';
 import { fmtNum } from './kpi.js';   // 통계 수치 ko-KR 고정·방어 표기(문자열/undefined 안전)
 import { normalizeThresholds } from './notifyRules.js';
+import { dayKey } from './statsRange.js';
+
+// D32: 이탈률 알림의 날짜. DB 의 date 칸(daily_stats.day)은 드라이버가 Date 로 주어 종전에는
+// 「Mon Dec 28 2026 00:00:00 GMT+0900 (한국 표준시) 인입 100건」처럼 나갔다. Date 와 시각은 한국 날짜 YYYY-MM-DD,
+// 글자 날짜는 그대로(dayKey 규칙, 서버 시간대와 무관), 07-02 같은 짧은 날짜 글은 적힌 그대로, 비면 「최근일」.
+export function dropDayLabel(day) {
+  const k = dayKey(day);
+  if (k) return k;
+  if (day instanceof Date || day == null) return '최근일';
+  const s = String(day).trim();
+  return s || '최근일';
+}
 
 // 심각도 우선순위(bad > warn > info > ok)
 const RANK = { bad: 0, warn: 1, info: 2, ok: 3 };
@@ -47,7 +59,7 @@ export function deriveNotifications(data = {}, now = Date.now(), thr = undefined
   if (last) {
     const dropRate = pct(last.dropped, last.inbound);
     if (dropRate >= T.dropPct) push('warn', '통계', 'chart', `이탈률 ${dropRate}%`,
-      `${last.day} 인입 ${fmtNum(last.inbound)}건 중 이탈 ${fmtNum(last.dropped)}건. 시나리오 초반 이탈 지점을 점검하세요.`, '/stats');
+      `${dropDayLabel(last.day)} 인입 ${fmtNum(last.inbound)}건 중 이탈 ${fmtNum(last.dropped)}건. 시나리오 초반 이탈 지점을 점검하세요.`, '/stats');
   }
 
   // 5) 운영 요약(항상 1건 · 최신 상태 안내)
