@@ -9,15 +9,14 @@ export const dynamic = 'force-dynamic';
 
 export async function POST(req) {
   let b = {}; try { b = await req.json(); } catch { return invalidJson(); }
-  let sessionId = b.sessionId;
-  if (b.token) {
-    const v = verifyLink(b.token);
-    // 위조 토큰은 IP 단위(브루트포스 방어) · 유효 토큰은 아래에서 세션 단위로 제한.
-    if (!v) return consume('tokenFail', ipKey(req)) || unauthorized('invalid token');
-    if (v.expired) return gone();
-    sessionId = v.sessionId;
-  }
-  if (!sessionId) return badRequest('sessionId/token 필요');
+  if (!b || typeof b !== 'object') return badRequest('token 필요');
+  // 세션 번호만으로는 받지 않는다 — 번호를 알아도 남의 세션을 조작할 수 없게 서명 토큰만 인정한다.
+  if (typeof b.token !== 'string' || !b.token) return badRequest('token 필요');
+  const v = verifyLink(b.token);
+  // 위조 토큰은 IP 단위(브루트포스 방어) · 유효 토큰은 아래에서 세션 단위로 제한.
+  if (!v) return consume('tokenFail', ipKey(req)) || unauthorized('invalid token');
+  if (v.expired) return gone();
+  const sessionId = v.sessionId;
   // 콜봇으로 릴레이되는 쓰기 경로 → 세션 단위 제한(사람 손 조작 속도 대비 충분).
   const over = consume('visualAction', sessionId);
   if (over) return over;
