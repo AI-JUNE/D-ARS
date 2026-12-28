@@ -5,7 +5,8 @@ import { pct, fmtMD } from '@/lib/ui';
 import { AreaChart, GroupedBars, ProgressRow, KpiCard } from '@/lib/charts';
 import { getJSON } from '@/lib/fetchJson';
 import ErrorBanner from '@/lib/ErrorBanner';
-import { sumBy, fmtNum, lastDelta } from '@/lib/kpi';
+import { sumBy, fmtNum } from '@/lib/kpi';
+import { dayDelta } from '@/lib/kpiDelta';
 import { readServices, servicesTotal } from '@/lib/services';
 import { servicesCsv, servicesCsvName, servicesXlsx, servicesXlsxName } from '@/lib/statsCsv';
 import { XLSX_MIME } from '@/lib/xlsx';
@@ -82,7 +83,8 @@ export default function Stats() {
   const nodeSum = nodesTotal(nodes);
 
   // KPI는 하드코딩 상수가 아니라 **일별 통계 전체 합계**에서 파생(증감률도 마지막 날 vs 직전 날 실측).
-  const K = (key) => ({ n: fmtNum(sumBy(daily, key)), d: lastDelta(daily, key) });
+  // D36: 끝나지 않은 오늘(한국 날짜)은 어제 하루와 견주지 않는다(끝난 하루 둘끼리).
+  const K = (key) => ({ n: fmtNum(sumBy(daily, key)), d: dayDelta(daily, key) });
   const kIn = K('inbound'), kMm = K('multimodal'), kDone = K('completed'), kDrop = K('dropped');
   const srv = readRange(s?.range);                        // 서버가 실제로 적용한 구간
   const period = rangeLabel(srv, daily.length) || (daily.length ? `전체 ${daily.length}일 합계` : '');

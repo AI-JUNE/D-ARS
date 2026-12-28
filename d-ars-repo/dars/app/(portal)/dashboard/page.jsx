@@ -9,7 +9,8 @@ import ErrorBanner from '@/lib/ErrorBanner';
 import { readAgg, aggUrl } from '@/lib/aggregate';
 import { readSessionAgg } from '@/lib/sessionsAgg';
 import { readPage } from '@/lib/listUrl';
-import { sumBy, fmtNum, lastDelta, activeSessions, completionRate } from '@/lib/kpi';
+import { sumBy, fmtNum, activeSessions, completionRate } from '@/lib/kpi';
+import { dayDelta, rateDelta, completionText } from '@/lib/kpiDelta';
 import { RANGE_PRESETS, statsUrl, rangeLabel, readRange } from '@/lib/statsRange';
 import { useRangeParam } from '@/lib/useRangeParam';
 
@@ -18,7 +19,7 @@ function Kpi2({ icon, n, l, delta, deltaDir = 'up', spark, color = 'var(--brand)
     <div className="card kpi2 reveal" style={{ animationDelay: `${delay}s` }}>
       <div className="top">
         {icon && <span className="ic">{icon}</span>}
-        <div className="n"><Counter value={n} /></div>
+        <div className="n">{/\d/.test(String(n)) ? <Counter value={n} /> : n}</div>
       </div>
       <div className="l">{l}</div>
       {delta && <div className={'delta ' + deltaDir}><DirIcon dir={deltaDir === 'down' ? 'down' : 'up'} /><span className="sr-only">{deltaDir === 'down' ? '감소 ' : '증가 '}</span> {delta}</div>}
@@ -97,8 +98,9 @@ export default function Dashboard() {
 
   // KPI(서버 집계·일별 통계 파생) — 하드코딩 상수 제거.
   const mmSum = sumBy(daily, 'multimodal');
-  const dMm = lastDelta(daily, 'multimodal');
-  const dDone = lastDelta(daily, 'completed');
+  // D36: 끝나지 않은 오늘(한국 날짜)은 어제와 견주지 않고, 완료율 카드는 하루 완료율끼리(%p) 견준다.
+  const dMm = dayDelta(daily, 'multimodal');
+  const dDone = rateDelta(daily, 'completed', 'multimodal');
 
   // 라벨은 **서버가 실제 적용한 구간**에서 만든다(문구와 숫자가 어긋나지 않게).
   const srv = readRange(stats?.range);
@@ -127,7 +129,7 @@ export default function Dashboard() {
         <Kpi2 n={fmtNum(activeSessions(sessAgg))} l="진행 중 세션" spark={col('inbound')} color="var(--brand)" delay={0} />
         <Kpi2 n={fmtNum(mmSum)} l={`멀티모달 전환 (${days})`} delta={dMm?.text} deltaDir={dMm?.dir} spark={col('multimodal')} color="var(--brand)" delay={0.06} />
         <Kpi2 n={fmtNum(umsTotal)} l="문자발송(UMS)" spark={col('completed')} color="var(--brand-d)" delay={0.12} />
-        <Kpi2 n={`${done}%`} l="사용 완료율" delta={dDone?.text} deltaDir={dDone?.dir} spark={col('completed')} color="#0f6b37" delay={0.18} />
+        <Kpi2 n={completionText(mmAgg)} l="사용 완료율" delta={dDone?.text} deltaDir={dDone?.dir} spark={col('completed')} color="#0f6b37" delay={0.18} />
       </div>
 
       <div className="grid g2" style={{ marginTop: 16 }}>
