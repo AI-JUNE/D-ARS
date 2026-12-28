@@ -8,7 +8,8 @@
 //   아니면 persisted:false + 빈 목록 — 화면이 "콘솔 로그 모드" 안내를 띄운다.
 // 페이징: id 내림차순 커서(before) · limit 1..200 클램프(lib/auditView 순수 모듈).
 
-import { hasDB, sql, safe } from '@/lib/db';
+import { hasDB, sql, load, dbUnavailable } from '@/lib/db';
+import { PG_UNDEFINED_TABLE } from '@/lib/tenantQuery';
 import { guardWrite } from '@/lib/auth';
 import { ok } from '@/lib/apiError';
 import { parseAuditQuery, auditPage } from '@/lib/auditView';
@@ -31,7 +32,9 @@ export async function GET(req) {
   // limit+1 조회로 hasMore 판정(auditPage). 조건 조합은 4가지뿐이라 정적 템플릿으로 나열
   // (neon tagged template — 문자열 조립 SQL 금지).
   const n = limit + 1;
-  const rows = await safe(() => {
+  // D40: DB 오류를 「0건」으로 덮지 않는다(종전 safe 폴백 [] → 200 에 감사 기록 0건).
+  // 표가 아직 없으면(42P01) 빈 목록, 그 밖의 오류는 503(no-store).
+  const r = await load(() => {
     if (event && before) {
       return sql`select id, ts, event, actor, role, ip, detail from audit_events
                  where event = ${event} and id < ${before} order by id desc limit ${n}`;
@@ -46,7 +49,9 @@ export async function GET(req) {
     }
     return sql`select id, ts, event, actor, role, ip, detail from audit_events
                order by id desc limit ${n}`;
-  }, []);
+  });
+  if (!r.ok && r.code !== PG_UNDEFINED_TABLE) return dbUnavailable();
+  const rows = r.ok && Array.isArray(r.value) ? r.value : [];
 
   return ok(
     { persisted: true, ...auditPage(rows, limit) },

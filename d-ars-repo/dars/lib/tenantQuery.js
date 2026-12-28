@@ -193,4 +193,28 @@ export async function selectTenantRows(io, table, opts) {
   return Array.isArray(rows) ? rows : [];
 }
 
+// Postgres 「표 없음」 오류 번호. db/partner.sql 을 아직 적용하지 않은 운영 DB 는 오류가 아니라 빈 상태다.
+export const PG_UNDEFINED_TABLE = '42P01';
+
+/**
+ * D40: 조회 실패를 빈 목록과 가르는 실행 헬퍼. selectTenantRows 는 어떤 실패에도 [] 라
+ * DB 가 죽어도 정산이 「파트너 0」·머리줄만 있는 CSV 로 200 이 나갔다.
+ *
+ * @param {{sql: Function, load: Function}} io  lib/db 의 sql·load(DB 없음 → { ok:true, value:null })
+ * @returns {Promise<{ok: true, rows: any[], missing: boolean} | {ok: false}>}
+ *   DB 없음(체험)·표 없음(42P01)·실제 0건 → ok:true. 그 밖의 DB 오류 → ok:false(부르는 쪽이 503).
+ *   범위 실패(fail-closed)는 지금처럼 빈 결과 질의라 ok:true, rows [] 다. throw 하지 않는다.
+ */
+export async function loadTenantRows(io, table, opts) {
+  const q = tenantSelect(table, opts);
+  const run = io && typeof io.sql === 'function' ? io.sql : null;
+  const loader = io && typeof io.load === 'function' ? io.load : null;
+  if (!run || !loader) return { ok: true, rows: [], missing: false };
+  let r;
+  try { r = await loader(() => run(q.text, q.params)); } catch { r = { ok: false, code: null }; }
+  if (r && r.ok === true) return { ok: true, rows: Array.isArray(r.value) ? r.value : [], missing: false };
+  if (r && r.code === PG_UNDEFINED_TABLE) return { ok: true, rows: [], missing: true };
+  return { ok: false };
+}
+
 export default tenantSelect;

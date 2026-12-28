@@ -178,7 +178,8 @@ test('우회 예외 목록에 유령 항목이 없다(파일 존재 + 실제로 
 
 test('정산 라우트가 쿼리 계층과 범위 판정을 실제로 쓴다', () => {
   const src = readFileSync(path.join(ROOT, 'app/api/admin/settlement/route.js'), 'utf8');
-  assert.match(src, /selectTenantRows/, '쿼리 계층을 쓰지 않는다');
+  // D40: 오류를 빈 목록과 가르는 loadTenantRows 로 바뀌었다(같은 쿼리 계층).
+  assert.match(src, /loadTenantRows/, '쿼리 계층을 쓰지 않는다');
   assert.match(src, /viewerScope\s*\(/, '범위를 요청자에게서 받지 않는다');
   assert.ok(!/\bsql`/.test(src), '태그드 템플릿 직접 조회가 남아 있다');
 });
