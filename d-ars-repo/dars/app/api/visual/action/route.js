@@ -21,8 +21,11 @@ export async function POST(req) {
   // 콜봇으로 릴레이되는 쓰기 경로 → 세션 단위 제한(사람 손 조작 속도 대비 충분).
   const over = consume('visualAction', sessionId);
   if (over) return over;
-  const action = b.action || 'unknown';
-  const relay = await notifyCallbot({ sessionId, action, value: b.value ?? null, at: new Date().toISOString() });
+  // 고객 브라우저가 보낸 값이 그대로 콜봇/CTI 로 넘어가므로 허용한 동작만 통과시키고 값 길이를 자른다.
+  const action = typeof b.action === 'string' ? b.action : '';
+  if (!['select_menu', 'request_doc', 'to_agent', 'send_sms'].includes(action)) return badRequest('unsupported action');
+  const value = b.value == null ? null : String(b.value).replace(/[\x00-\x1f\x7f]/g, '').trim().slice(0, 200);
+  const relay = await notifyCallbot({ sessionId, action, value, at: new Date().toISOString() });
   // 릴레이 실패(재시도 소진)는 성공으로 위장하지 않는다 — fallback.mode:'ivr'(RELAY_FAILED) 로 화면이
   // "말씀으로 계속 진행" 을 안내할 수 있게 한다(lib/ivrFallback 계약).
   return Response.json({ ok: true, sessionId, action, relayed: relay, ...fallbackEnvelope(decideRelay(relay)) });
