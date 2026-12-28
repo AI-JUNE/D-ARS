@@ -6,7 +6,16 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { stripSourceComments as stripComments } from '../lib/sourceLint.js';
 
 const dir = new URL('../app/demo/', import.meta.url);
-const files = readdirSync(dir).filter((f) => /\.(jsx?|mjs)$/.test(f));
+// 다시 봄(12-29): 하위 폴더(사용법 app/demo/guide/page.jsx 등)도 체험 화면이라 함께 훑는다.
+function walk(rel = '') {
+  const out = [];
+  for (const e of readdirSync(new URL(rel, dir), { withFileTypes: true })) {
+    if (e.isDirectory()) out.push(...walk(`${rel}${e.name}/`));
+    else if (/\.(jsx?|mjs)$/.test(e.name)) out.push(`${rel}${e.name}`);
+  }
+  return out;
+}
+const files = walk();
 const read = (f) => readFileSync(new URL(f, dir), 'utf8');
 // 주석은 화면에 나가지 않으므로 뺀다(JSX 주석 {/* */} 포함, 단일 출처 lib/sourceLint.js).
 
@@ -19,8 +28,9 @@ test('1. 상담사 연결 화면에 고정 대기 시간이 없고, 도입 시 �
   assert.match(page, /<span>예상 대기<\/span><b>도입 시 상담 시스템 값 표시<\/b>/);
 });
 
-test('2. 체험 화면 어디에도 시간 수치가 없다(주석 제외)', () => {
+test('2. 체험 화면 어디에도 시간 수치가 없다(주석 제외, 하위 폴더 포함)', () => {
   assert.ok(files.includes('page.jsx'));
+  assert.ok(files.includes('guide/page.jsx'), '사용법 화면도 훑어야 함');
   for (const f of files) {
     const m = stripComments(read(f)).match(TIME_RE);
     assert.equal(m, null, `${f}: 「${m && m[0]}」`);
