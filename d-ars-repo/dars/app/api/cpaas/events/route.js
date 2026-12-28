@@ -1,10 +1,14 @@
 // 이벤트 릴레이 — 콜봇/CPaaS가 STT·TTS·시나리오 노드 이벤트를 push
 // body: { sessionId, type:'stt'|'tts'|'node'|'end', node?, step?, text? }
-// visual_sessions에 진행 상태를 upsert → 기존 SSE(/api/sessions/stream)가 화면에 반영
+// visual_sessions에 진행 상태를 update → 기존 SSE(/api/sessions/stream)가 화면에 반영
 // 보안(v1.1): voice와 동일하게 x-webhook-secret 검증 → 가짜 이벤트 주입 차단
-import { sql, safe } from '@/lib/db';
+// D34: 끝난 통화(완료·이탈)는 늦게 온 신호로 「진행」으로 되살리지 않는다(저장된 값으로 SQL 이 한 번에 판정).
+//      모르는 종류는 상태를 바꾸지 않음. DB 오류는 503, 없는 번호는 404, 본문 null·배열은 400.
+//      DB 가 없는 체험 상태는 종전처럼 ok:true.
+import { sql, hasDB, safe, attempt, dbUnavailable } from '@/lib/db';
 import { verifyWebhook } from '@/lib/cpaas';
-import { unauthorized, invalidJson, badRequest } from '@/lib/apiError';
+import { parseEvent } from '@/lib/cpaas/events';
+import { unauthorized, invalidJson, badRequest, notFound } from '@/lib/apiError';
 import { consume, ipKey } from '@/lib/apiLimits';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -15,18 +19,27 @@ export async function POST(req) {
   const over = consume('cpaasEvents', ipKey(req));
   if (over) return over;
   if (!verifyWebhook(req)) return unauthorized();
-  let b = {}; try { b = await req.json(); } catch { return invalidJson(); }
-  const sessionId = b.sessionId || b.id;
-  if (!sessionId) return badRequest('sessionId 필요');
-  const node = b.node || null;
-  const step = Number.isFinite(b.step) ? b.step : null;
-  const status = b.type === 'end' ? '완료' : '진행';
-  const gen = ['senior', 'youth', 'family'].includes(b.gen) ? b.gen : null;   // 통화 중 세대 톤 전환
-  await safe(() => sql`update visual_sessions set
-    node = coalesce(${node}, node),
-    step = coalesce(${step}, step),
-    status = ${status}
-    where id = ${sessionId}`, null);
+  let b; try { b = await req.json(); } catch { return invalidJson(); }
+  const ev = parseEvent(b);
+  if (!ev.ok) return badRequest(ev.error);
+  const { sessionId, node, step, status, gen } = ev;
+  if (!hasDB) return Response.json({ ok: true, sessionId, applied: { node, step, status, gen } });
+
+  const r = await attempt(() => sql`update visual_sessions set
+    node   = case when status in ('완료', '이탈') then node   else coalesce(${node}, node) end,
+    step   = case when status in ('완료', '이탈') then step   else coalesce(${step}, step) end,
+    status = case when status in ('완료', '이탈') then status else coalesce(${status}, status) end
+    where id = ${sessionId}
+    returning status, node, step`);
+  if (!r.ok) return dbUnavailable();
+  const row = Array.isArray(r.value) ? r.value[0] : null;
+  if (!row) return notFound('session not found', { code: 'SESSION_NOT_FOUND' });
   if (gen) await safe(() => sql`update visual_sessions set gen = ${gen} where id = ${sessionId}`, null);
-  return Response.json({ ok: true, sessionId, applied: { node, step, status, gen } });
+  const ended = status !== row.status;   // 보낸 상태가 반영되지 않음(이미 끝난 통화) 또는 모르는 종류
+  return Response.json({
+    ok: true, sessionId,
+    applied: { node: row.node ?? null, step: row.step ?? null, status: row.status ?? null, gen },
+    ...(ended && status ? { ignored: 'session ended' } : {}),
+    ...(!ev.known ? { ignored: 'unknown type' } : {}),
+  });
 }
