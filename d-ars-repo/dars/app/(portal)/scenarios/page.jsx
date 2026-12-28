@@ -33,6 +33,7 @@ import { pressableProps } from '@/lib/keyActivate';
 import Toast, { useToast } from '@/lib/Toast.jsx';
 import { preflight } from '@/lib/scenarioPreflight';
 import { scenarioSaveIssues, saveBlockMessage } from '@/lib/scenarioSave';
+import { appendNode, removeNode } from '@/lib/scenarioNodes';
 import { deployNotice } from '@/lib/deployNotice';
 import { defaultConfig } from '@/lib/hoursBranch';
 import HoursBranchEditor from '@/lib/HoursBranchEditor.jsx';
@@ -204,9 +205,10 @@ export default function Scenarios() {
 
   if (!cur) return <div className="card">불러오는 중…</div>;
 
-  const addNode = (type) => setCur({ ...cur, nodes: [...cur.nodes, { id: Math.max(0,...cur.nodes.map(n=>n.id))+1, type, label: NODE_TYPES[type].name, ...(type==='HOURS_BRANCH' ? { config: defaultConfig() } : {}) }] });
+  // D29: 새 번호는 노드 번호와 출구가 가리키는 번호보다 크게(지운 노드의 번호를 물려받아 출구가 엉뚱한 곳으로 가지 않게).
+  const addNode = (type) => setCur({ ...cur, nodes: appendNode(cur.nodes, type, NODE_TYPES[type].name, type==='HOURS_BRANCH' ? { config: defaultConfig() } : {}) });
   const setConfig = (id, config) => setCur({ ...cur, nodes: cur.nodes.map(x=>x.id===id?{...x,config}:x) });
-  const delNode = (id) => setCur({ ...cur, nodes: cur.nodes.filter(n=>n.id!==id) });
+  const delNode = (id) => setCur({ ...cur, nodes: removeNode(cur.nodes, id) });
   const move = (id, dir) => { const ns=[...cur.nodes]; const i=ns.findIndex(n=>n.id===id); const j=i+dir; if(j<0||j>=ns.length)return; [ns[i],ns[j]]=[ns[j],ns[i]]; setCur({...cur,nodes:ns}); };
   const editLabel = (id) => { const n=cur.nodes.find(x=>x.id===id); const v=prompt('라벨', n.label); if(v===null)return; setCur({...cur,nodes:cur.nodes.map(x=>x.id===id?{...x,label:v}:x)}); };
   const save = async () => {
