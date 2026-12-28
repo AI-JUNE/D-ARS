@@ -32,7 +32,7 @@ import { pressableProps } from '@/lib/keyActivate';
 // (회귀 방지: tests/importcase.test.mjs)
 import Toast, { useToast } from '@/lib/Toast.jsx';
 import { preflight } from '@/lib/scenarioPreflight';
-import { scenarioSaveIssues, saveBlockMessage } from '@/lib/scenarioSave';
+import { scenarioSaveIssues, saveBlockMessage, baseVersionOf, CONFLICT_MESSAGE } from '@/lib/scenarioSave';
 import { appendNode, removeNode } from '@/lib/scenarioNodes';
 import { deployNotice } from '@/lib/deployNotice';
 import { defaultConfig } from '@/lib/hoursBranch';
@@ -216,8 +216,9 @@ export default function Scenarios() {
     // D28: 서버 정리가 다른 시각으로 바꿔 저장할 입력이면 요청을 보내지 않고 까닭을 보인다(편집 내용은 그대로).
     const blocked = saveBlockMessage(scenarioSaveIssues(cur.nodes));
     if (blocked) { setSaveErr(blocked); return; }
-    const { data, error } = await putJSON('/api/scenarios/'+cur.id, { nodes: cur.nodes, name: cur.name, type: cur.type, status: cur.status });
-    if (error) { setSaveErr(error); return; }            // 실패를 성공처럼 알리지 않는다
+    // D35: 연 판 번호를 함께 보내 그 사이 다른 사람이 저장했으면 409(덮어쓰지 않음, 편집 내용은 그대로).
+    const { data, error, status } = await putJSON('/api/scenarios/'+cur.id, { nodes: cur.nodes, name: cur.name, type: cur.type, status: cur.status, base_version: baseVersionOf(cur) });
+    if (error) { setSaveErr(status === 409 ? CONFLICT_MESSAGE : error); return; } // 실패를 성공처럼 알리지 않는다
     setSaveErr(null);
     if (data && data.id) setCur({ ...data, nodes: [...(data.nodes || cur.nodes)] }); // 상향된 버전 즉시 반영
     setSavedTick((n) => n + 1); // D16: 저장에 성공했을 때만 기준을 새로 잡는다(실패하면 고친 것으로 남는다)

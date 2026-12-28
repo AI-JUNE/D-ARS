@@ -1,9 +1,9 @@
 import { hasDB, sql, attempt, dbUnavailable } from '@/lib/db';
 import { demoScenarios } from '@/lib/demo';
 import { guardWrite } from '@/lib/auth';
-import { notFound } from '@/lib/apiError';
+import { notFound, fail } from '@/lib/apiError';
 import { readJson, badRequest, clampStr, clampNodes } from '@/lib/validate';
-import { scenarioSaveIssues, saveBlockMessage } from '@/lib/scenarioSave';
+import { scenarioSaveIssues, saveBlockMessage, readBaseVersion, CONFLICT_MESSAGE } from '@/lib/scenarioSave';
 export const dynamic = 'force-dynamic';
 
 export async function GET(_req, { params }) {
@@ -23,6 +23,10 @@ export async function PUT(req, { params }) {
   // D28: 정리 단계가 값을 다른 시각으로 바꿔 저장할 입력(빈 종료 시각, 점심 한 칸만 등)은 400.
   const blocked = saveBlockMessage(scenarioSaveIssues(b.nodes));
   if (blocked) return badRequest(blocked);
+  // D35: 화면이 연 판 번호. 그 사이 다른 사람이 저장했으면 409(덮어쓰지 않음). 보내지 않으면 종전처럼 저장.
+  const bv = readBaseVersion(b.base_version);
+  if (!bv.ok) return badRequest('base_version 은 0 이상의 정수여야 합니다.');
+  const base = bv.value;
   const name = b.name == null ? null : clampStr(b.name, 120);
   const type = b.type == null ? null : clampStr(b.type, 40);
   const status = b.status == null ? null : clampStr(b.status, 20);
@@ -34,9 +38,16 @@ export async function PUT(req, { params }) {
     name=coalesce(${name}, name), type=coalesce(${type}, type), status=coalesce(${status}, status),
     nodes=coalesce(${nodes ? JSON.stringify(nodes) : null}, nodes),
     version=version+1, updated_by=${updatedBy}, updated_at=now()
-    where id=${params.id} returning *`)[0]);
+    where id=${params.id} and (${base}::int is null or version = ${base}::int) returning *`)[0]);
   if (!r.ok) return dbUnavailable();
-  if (!r.value) return notFound('scenario not found');
+  if (!r.value) {
+    if (base === null) return notFound('scenario not found');
+    // 저장은 이미 막혔다. 없는 번호인지, 판이 바뀐 것인지만 가른다(이 조회는 저장과 무관).
+    const ex = await attempt(async () => (await sql`select version from scenarios where id=${params.id}`)[0]);
+    if (!ex.ok) return dbUnavailable();
+    if (!ex.value) return notFound('scenario not found');
+    return fail(CONFLICT_MESSAGE, 409, { code: 'VERSION_CONFLICT', current_version: ex.value.version ?? null, base_version: base });
+  }
   return Response.json(r.value);
 }
 export async function DELETE(req, { params }) {

@@ -45,6 +45,23 @@ export function scenarioSaveIssues(nodes) {
   return out;
 }
 
+// D35: 두 사람이 같은 판을 열어 차례로 저장하면 앞사람 내용이 말없이 사라졌다(3판 → 4판 → 5판).
+// 화면은 연 판 번호(base_version)를 보내고, 서버는 「번호가 같을 때만」 한 번의 조건 있는 저장을 한다.
+// 판 번호를 보내지 않는 부름(다른 도구, 옛 화면)은 종전처럼 바로 저장한다.
+/** 받은 판 번호 → { ok:true, value: 정수 | null } | { ok:false }. 없음(undefined·null)은 null. */
+export function readBaseVersion(v) {
+  if (v === undefined || v === null) return { ok: true, value: null };
+  if (typeof v === 'number' && Number.isSafeInteger(v) && v >= 0) return { ok: true, value: v };
+  if (typeof v === 'string' && /^\d{1,9}$/.test(v.trim())) return { ok: true, value: Number(v.trim()) };
+  return { ok: false };
+}
+/** 화면이 보낼 판 번호: 열었을 때의 정수 버전만, 아니면 undefined(본문에서 빠짐). */
+export function baseVersionOf(cur) {
+  const v = cur ? cur.version : undefined;
+  return Number.isSafeInteger(v) && v >= 0 ? v : undefined;
+}
+export const CONFLICT_MESSAGE = '저장하지 않았습니다. 다른 사람이 먼저 저장했습니다. 고친 내용은 화면에 그대로 있습니다. 바뀐 내용을 확인하려면 고친 내용을 따로 적어 둔 뒤 시나리오를 다시 여십시오.';
+
 /** 화면과 API 응답에 쓸 한 문장. 문제가 없으면 ''.
  *  다시 봄(D30): 라벨이 긴 노드가 100개면 문장 101개가 오류 띠 한 줄에 늘어서 읽을 수 없었다 → 앞 MAX_SHOWN 건과 「외 n건」. */
 export const MAX_SHOWN = 5;
