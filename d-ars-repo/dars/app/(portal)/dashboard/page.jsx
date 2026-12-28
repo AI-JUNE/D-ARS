@@ -72,7 +72,7 @@ export default function Dashboard() {
         getJSON('/api/docs'),
         getJSON(statsUrl('/api/stats', range)),
         getJSON(aggUrl('/api/multimodal')),
-        getJSON('/api/ums?limit=1&offset=0&meta=1'),
+        getJSON('/api/ums?limit=1&offset=0&meta=1&real=1'), // 「시험」 기록은 문자발송 건수에서 뺀다(D15)
       ]);
       if (stopped) return;
       if (!d.error) setDocs(asArray(d.data));

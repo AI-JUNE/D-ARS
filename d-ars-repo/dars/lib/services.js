@@ -15,6 +15,9 @@
 export const LAUNCH_NODE = 'VISUAL_LAUNCH';
 export const SMS_CHANNEL = '문자 발송';
 export const SMS_SENT_STATUS = '발송완료';
+// D15: 「시험 기록 추가」가 남기는 기록의 상태. 문자는 나가지 않았으므로 발송 실적(총계, 성공률, 대시보드, 통계)에서 뺀다.
+// (상태 칸은 제약 없는 글자 칸이라 표 구조는 그대로다. 이미 「발송완료」로 쌓인 예전 시험 기록은 고치지 않는다.)
+export const UMS_TEST_STATUS = '시험';
 export const RESULT_DROP = '이탈';
 export const RESULT_DONE = '완료';
 

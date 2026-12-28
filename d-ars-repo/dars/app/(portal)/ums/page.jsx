@@ -67,7 +67,8 @@ export default function Ums() {
   const loadCounts = useCallback(async () => {
     const rq = JSON.parse(countParams);
     const one = async (status) => {
-      const { data, error } = await getJSON(buildListUrl('/api/ums', { limit: 1, offset: 0, params: { status, ...rq } }));
+      // real=1: 「시험 기록 추가」로 남긴 「시험」 기록은 문자가 나가지 않았으므로 전체 발송과 성공률 분모에서 뺀다(D15).
+      const { data, error } = await getJSON(buildListUrl('/api/ums', { limit: 1, offset: 0, params: { status, real: '1', ...rq } }));
       if (error) return null;
       return readPage(data, { limit: 1, offset: 0 }).total;
     };
