@@ -28,6 +28,10 @@ import { onSearchEnter } from '@/lib/searchEnter';
 /* 검색어·상태 필터 URL 보존(2026-07-14): 기간(?range=)에 이어 검색어(?q=)·상태(?status=)도 URL 에 남긴다
    → "'실패' 발송만" 링크를 공유하면 상대도 같은 화면을 본다. 기본값(전체·빈 검색어)이면 파라미터가 붙지 않는다. */
 const STATUSES = ['전체', '발송완료', '대기', '실패'];
+// 「시험 기록 추가」 단추의 사실 안내(실제 문자는 나가지 않는다).
+// (페이지 파일은 기본 내보내기 외에 내보내면 빌드가 깨지므로 모듈 안 상수로 둔다.)
+const UMS_TEST_NOTE = '실제 문자는 보내지 않고 발송 이력에 시험 기록 1건을 남깁니다.';
+const UMS_TEST_DONE = '시험 기록 1건을 남겼습니다. 실제 문자는 보내지 않았습니다.';
 const URL_SPEC = { q: { qs: 'q', def: '' }, status: { qs: 'status', def: '전체', values: STATUSES } };
 
 /* 서버 사이드 검색 + "더 보기" 페이징(2026-07-12).
@@ -47,6 +51,7 @@ export default function Ums() {
   // 정렬도 URL(?sort=&dir=)에 보존한다(19회차) → 기간·검색어·상태에 이어 **순서까지** 링크로 재현된다.
   const [sort, setSort] = useSortState(UMS_SORTS);
   const [sendErr, setSendErr] = useState(null);
+  const [testNote, setTestNote] = useState('');
   const [counts, setCounts] = useState({ 전체: 0, 발송완료: 0, 대기: 0, 실패: 0 });
   const rangeParams = rangeQuery(range); // 'all' 이면 {} → 기존 요청 URL 과 동일(하위호환)
   const listParams = { status: filter, ...rangeParams, ...sortQuery(sort) };
@@ -75,8 +80,8 @@ export default function Ums() {
 
   const test = async () => {
     const { error } = await postJSON('/api/ums', { service:'영수증 발급', doc:'거래 영수증' });
-    if (error) { setSendErr(error); return; }
-    setSendErr(null); L.reload(); loadCounts();
+    if (error) { setTestNote(''); setSendErr(error); return; }
+    setSendErr(null); setTestNote(UMS_TEST_DONE); L.reload(); loadCounts();
   };
   const retry = () => { L.reload(); loadCounts(); };
   const time = (t) => fmtTime(t);
@@ -112,8 +117,10 @@ export default function Ums() {
         <input className="input" placeholder="서비스, 서류 검색" aria-label="서비스, 서류 검색" value={L.q} onChange={e=>L.setQ(e.target.value)} enterKeyHint="search" onKeyDown={e=>onSearchEnter(e, L.flush)} style={{flex:'1 1 160px'}} />
         <span className="sp" />
         <button type="button" className="btn sm" disabled={X.busy} onClick={exportCsv}>CSV 다운로드</button><button type="button" className="btn sm" disabled={X.busy} onClick={exportXlsx}>Excel 다운로드</button><button type="button" className="btn sm" disabled={X.busy} onClick={exportPdf}>PDF 다운로드</button>
-        <button type="button" className="btn primary sm" onClick={test}>테스트 발송</button>
+        {/* 이 단추는 문자를 보내지 않고 이력에 시험 기록만 남긴다 → 「테스트 발송」이라 부르지 않는다(처음 쓰는 손님이 문자를 기다리지 않게). */}
+        <button type="button" className="btn primary sm" onClick={test} title={UMS_TEST_NOTE}>시험 기록 추가</button>
       </div>
+      {testNote && <div role="status" className="d" style={{ margin: '0 0 6px' }}>{testNote}</div>}
       <SavedViews screen="ums" />
       <SelectionNote S={S} />
       <div className="card"><table className="tbl" aria-label="UMS 발송 이력"><thead><tr>
