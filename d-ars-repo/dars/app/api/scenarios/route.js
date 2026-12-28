@@ -1,4 +1,4 @@
-import { hasDB, sql, safe } from '@/lib/db';
+import { hasDB, sql, safe, attempt, dbUnavailable } from '@/lib/db';
 import { demoScenarios } from '@/lib/demo';
 import { readJson, badRequest, clampStr, clampNodes } from '@/lib/validate';
 import { guardWrite } from '@/lib/auth';
@@ -99,8 +99,10 @@ export async function POST(req) {
   const updatedBy = clampStr(b.updated_by, 60) || '운영 관리자';
   const nodes = clampNodes(b.nodes) || [{ id:1, type:'VISUAL_LAUNCH', label:'화면 런칭' }, { id:2, type:'END', label:'종료' }];
   if (!hasDB) return Response.json({ id, name, type, status, version:1, nodes }, { status:201 });
-  const row = await safe(async () => (await sql`insert into scenarios (id,name,type,status,version,nodes,updated_by)
+  // D9: DB 오류면 만든 것처럼 201 을 주지 않고 503(새로 고침하면 사라지는 시나리오 방지).
+  const r = await attempt(async () => (await sql`insert into scenarios (id,name,type,status,version,nodes,updated_by)
     values (${id}, ${name}, ${type}, ${status}, 1, ${JSON.stringify(nodes)}, ${updatedBy})
-    returning *`)[0], { id, name, type, status, version:1, nodes });
-  return Response.json(row, { status:201 });
+    returning *`)[0]);
+  if (!r.ok || !r.value) return dbUnavailable();
+  return Response.json(r.value, { status:201 });
 }

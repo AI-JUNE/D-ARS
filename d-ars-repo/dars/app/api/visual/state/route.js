@@ -1,7 +1,7 @@
 // 고객 화면 상태 조회(공개, 서명토큰 스코프) — /visual 이 폴링해 콜봇 node 이벤트를 실시간 반영
 // GET /api/visual/state?s=<서명토큰>  → { ok, sessionId, node, step, status, scenario }
 import { verifyLink } from '@/lib/cpaas';
-import { sql, safe } from '@/lib/db';
+import { hasDB, sql, safe, attempt, dbUnavailable } from '@/lib/db';
 import { unauthorized, gone } from '@/lib/apiError';
 import { consume, ipKey } from '@/lib/apiLimits';
 export const runtime = 'nodejs';
@@ -19,7 +19,14 @@ export async function GET(req) {
   // 다른 이용자에게 전이되지 않는다. 화면 폴링 주기(2.5초)의 5배 여유.
   const over = consume('visualState', v.sessionId);
   if (over) return over;
-  const rows = await safe(() => sql`select node, step, status, scenario from visual_sessions where id = ${v.sessionId}`, null);
+  // D9: DB 가 설정된 채 조회가 실패하면 ok:true 로 덮지 않고 503 → 화면이 연속 실패를 세어
+  // 「전화 음성 안내로 계속」을 띄운다. DB 가 없는 체험 상태는 지금처럼 빈 상태로 ok:true.
+  let rows = null;
+  if (hasDB) {
+    const q = await attempt(() => sql`select node, step, status, scenario from visual_sessions where id = ${v.sessionId}`);
+    if (!q.ok) return dbUnavailable();
+    rows = q.value;
+  }
   const r = Array.isArray(rows) && rows[0] ? rows[0] : null;
   // gen 컬럼은 분리 조회(미마이그레이션 시에도 node 조회가 깨지지 않도록)
   const g = await safe(() => sql`select gen from visual_sessions where id = ${v.sessionId}`, null);

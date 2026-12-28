@@ -1,6 +1,7 @@
-import { hasDB, sql, safe } from '@/lib/db';
+import { hasDB, sql, safe, attempt, dbUnavailable } from '@/lib/db';
 import { demoScenarios } from '@/lib/demo';
 import { guardWrite } from '@/lib/auth';
+import { notFound } from '@/lib/apiError';
 import { readJson, badRequest, clampStr, clampNodes } from '@/lib/validate';
 export const dynamic = 'force-dynamic';
 
@@ -21,12 +22,15 @@ export async function PUT(req, { params }) {
   const nodes = b.nodes == null ? null : clampNodes(b.nodes);   // 배열이 아니면 null → 기존 노드 유지
   const updatedBy = clampStr(b.updated_by, 60) || '운영 관리자';
   if (!hasDB) return Response.json({ id: params.id, ...b, updated: true });
-  const row = await safe(async () => (await sql`update scenarios set
+  // D9: DB 오류를 { updated:true } 로 덮지 않는다 → 503(화면은 오류를 알리고 편집 내용을 남긴다), 없는 번호는 404.
+  const r = await attempt(async () => (await sql`update scenarios set
     name=coalesce(${name}, name), type=coalesce(${type}, type), status=coalesce(${status}, status),
     nodes=coalesce(${nodes ? JSON.stringify(nodes) : null}, nodes),
     version=version+1, updated_by=${updatedBy}, updated_at=now()
-    where id=${params.id} returning *`)[0], { id: params.id, ...b, updated: true });
-  return Response.json(row || {});
+    where id=${params.id} returning *`)[0]);
+  if (!r.ok) return dbUnavailable();
+  if (!r.value) return notFound('scenario not found');
+  return Response.json(r.value);
 }
 export async function DELETE(req, { params }) {
   const denied = await guardWrite(req, 'admin');   // 삭제는 admin 이상
