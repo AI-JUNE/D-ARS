@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { INDUSTRIES } from './industries';
+import DemoIcon from './DemoIcon';
 
 const CAPTIONS = {
   sms: '고객님, 화면으로 보면서 처리하실 수 있게 문자를 보내 드렸습니다.',
@@ -53,7 +54,7 @@ export default function DemoPage() {
       <div className="vd-tabs" role="group" aria-label="업종">
         {INDUSTRIES.map((x) => (
           <button key={x.key} type="button" aria-pressed={x.key === key} onClick={() => pickIndustry(x.key)}>
-            <span aria-hidden="true">{x.icon}</span>{x.label}
+            <DemoIcon name={x.icon} />{x.label}
           </button>
         ))}
       </div>
@@ -87,7 +88,7 @@ export default function DemoPage() {
                     {menu.map(([icon, label], i) => (
                       <li key={i}>
                         <button type="button" onClick={() => pickMenu(i)}>
-                          <span className={`vd-ic vd-c${i}`} aria-hidden="true">{icon}</span>{label}
+                          <span className={`vd-ic vd-c${i}`} aria-hidden="true"><DemoIcon name={icon} size={20} /></span>{label}
                         </button>
                       </li>
                     ))}
@@ -130,7 +131,7 @@ export default function DemoPage() {
               ) : null}
               {screen === 'done' ? (
                 <>
-                  <div className="vd-done" aria-hidden="true">✓</div>
+                  <div className="vd-done" aria-hidden="true"><DemoIcon name="check" size={36} /></div>
                   <h2 className="vd-center">{task.done}</h2>
                   <div className="vd-card">
                     <div><span>접수번호</span><b>{task.no}</b></div>
@@ -161,8 +162,8 @@ export default function DemoPage() {
               ) : null}
             </div>
             <div className="vd-foot">
-              <button type="button" onClick={speak}>🔊 음성으로 듣기</button>
-              <button type="button" onClick={() => setScreen('agent')}>🎧 상담사 연결</button>
+              <button type="button" onClick={speak}><DemoIcon name="sound" /> 음성으로 듣기</button>
+              <button type="button" onClick={() => setScreen('agent')}><DemoIcon name="agent" /> 상담사 연결</button>
             </div>
             <div className="vd-ai">음성 안내는 인공지능이 응대할 수 있습니다.</div>
           </div>
@@ -174,7 +175,7 @@ export default function DemoPage() {
             <div className="vd-edit">
               {menu.map(([icon, label], i) => (
                 <label key={`${key}-${i}`}>
-                  {icon} 메뉴 {i + 1}
+                  <span><DemoIcon name={icon} size={16} /> 메뉴 {i + 1}</span>
                   <input type="text" value={label} maxLength={14} onChange={(e) => { setLabels({ ...labels, [`${key}-${i}`]: e.target.value }); setScreen('menu'); }} />
                 </label>
               ))}

@@ -21,3 +21,9 @@ test('시연: 자료에 실제 도로명 주소와 전화번호를 두지 않는
   assert.doesNotMatch(src, /세종대로|월드컵로|효원로/);
   assert.doesNotMatch(src, /0\d{1,2}-\d{3,4}-\d{4}|1[5-6]\d{2}-\d{4}/);
 });
+
+test('시연: 그림문자 대신 선 아이콘을 쓰고, 자료의 아이콘 이름이 모두 있다', () => {
+  const icons = readFileSync(new URL('../app/demo/DemoIcon.jsx', import.meta.url), 'utf8');
+  for (const x of INDUSTRIES) for (const n of [x.icon, ...x.menu.map(([i]) => i)]) assert.match(icons, new RegExp(`^  ${n}: <`, 'm'), n);
+  for (const f of ['page.jsx', 'industries.js']) assert.doesNotMatch(readFileSync(new URL(`../app/demo/${f}`, import.meta.url), 'utf8'), /\p{Extended_Pictographic}/u, f);
+});
