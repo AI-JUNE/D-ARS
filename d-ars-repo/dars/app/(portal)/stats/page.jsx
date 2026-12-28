@@ -1,5 +1,6 @@
 'use client';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { exportGate, latestGuard } from '@/lib/loadGate';
 import { pct, fmtMD } from '@/lib/ui';
 import { AreaChart, GroupedBars, ProgressRow, KpiCard } from '@/lib/charts';
 import { getJSON } from '@/lib/fetchJson';
@@ -30,11 +31,21 @@ export default function Stats() {
   const [err, setErr] = useState(null); // 통계 로드 실패 안내(배너 + 다시 시도)
 
   // 에러처리 하드닝: 실패 시 차트가 영구 스켈레톤으로 남지 않도록 원인을 안내한다.
+  // D24: 지금 보이는 숫자의 기간(loadedFor)과 조회 중인지를 든다. 늦게 온 옛 답은 버린다.
+  const [loadedFor, setLoadedFor] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const seq = useRef(null);
+  if (!seq.current) seq.current = latestGuard();
   const load = useCallback(async () => {
+    const id = seq.current.next();
+    setLoading(true);
     const { data, error } = await getJSON(statsUrl('/api/stats', range));
+    if (!seq.current.isLatest(id)) return;
     setErr(error);
-    if (!error) setS(data);
+    if (!error) { setS(data); setLoadedFor(range); }
+    setLoading(false);
   }, [range]);
+  const gate = exportGate({ want: range, loadedFor, loading, error: err });
   useEffect(() => { load(); }, [load]);
 
   const daily = s?.daily || [];
@@ -47,6 +58,7 @@ export default function Stats() {
   const svcSum = servicesTotal(services);
 
   const downloadReport = () => {
+    if (!gate.ok) return;
     const blob = new Blob([servicesCsv(services)], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -56,6 +68,7 @@ export default function Stats() {
   };
 
   const downloadXlsx = () => {
+    if (!gate.ok) return;
     const blob = new Blob([servicesXlsx(services)], { type: XLSX_MIME });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -74,6 +87,8 @@ export default function Stats() {
   const srv = readRange(s?.range);                        // 서버가 실제로 적용한 구간
   const period = rangeLabel(srv, daily.length) || (daily.length ? `전체 ${daily.length}일 합계` : '');
   const days = grouped.length ? `${grouped.length}${unitSuffix(unit)}` : '기간';
+  const canDownload = gate.ok && services.length > 0;
+  const downloadTitle = !gate.ok ? gate.reason : (services.length === 0 ? '조회 기간에 다운로드할 서비스 이력이 없습니다' : undefined);
 
   return (
     <>
@@ -91,11 +106,12 @@ export default function Stats() {
               onClick={() => setRange(r.key)}>{r.label}</button>
           ))}
         </div>
-        <button type="button" className="btn primary" disabled={services.length === 0} onClick={downloadReport}
-          title={services.length === 0 ? '조회 기간에 다운로드할 서비스 이력이 없습니다' : undefined}>리포트 다운로드</button>
-        <button type="button" className="btn" disabled={services.length === 0} onClick={downloadXlsx}
-          title={services.length === 0 ? '조회 기간에 다운로드할 서비스 이력이 없습니다' : undefined}>XLSX 다운로드</button>
+        <button type="button" className="btn primary" disabled={!canDownload} onClick={downloadReport}
+          aria-describedby={gate.ok ? undefined : 'st-gate'} title={downloadTitle}>리포트 다운로드</button>
+        <button type="button" className="btn" disabled={!canDownload} onClick={downloadXlsx}
+          aria-describedby={gate.ok ? undefined : 'st-gate'} title={downloadTitle}>XLSX 다운로드</button>
       </div>
+      {!gate.ok && <p className="d" id="st-gate" role="status" style={{ margin: '0 0 8px' }}>{gate.reason}</p>}
 
       <ErrorBanner message={err} onRetry={load} />
 

@@ -39,5 +39,7 @@ test('servicesCsvName: 기간 키를 안전한 문자만 남기고 날짜를 붙
 
 test('통계 화면: 리포트 다운로드 단추는 이력이 없으면 비활성', () => {
   const src = readFileSync(new URL('../app/(portal)/stats/page.jsx', import.meta.url), 'utf8');
-  assert.match(src, /disabled=\{services\.length === 0\}[\s\S]*리포트 다운로드/);
+  // D24: canDownload 에 이력 있음(services.length > 0)이 들어 있고 단추가 그것으로 막힌다.
+  assert.match(src, /const canDownload = [^;]*services\.length > 0;/);
+  assert.match(src, /disabled=\{!canDownload\}[\s\S]*리포트 다운로드/);
 });

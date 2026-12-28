@@ -1,5 +1,6 @@
 'use client';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { exportGate, latestGuard } from '@/lib/loadGate';
 import { pct, fmt, fmtDur, stepLabel, fmtDay } from '@/lib/ui';
 import { GroupedBars } from '@/lib/charts';
 import { getJSON, asArray } from '@/lib/fetchJson';
@@ -34,18 +35,28 @@ export default function Report() {
   const conditions = exportSubtitle(qs);
 
   // 에러처리 하드닝: 인쇄 직전 데이터가 조용히 비어 잘못된 리포트가 출력되지 않도록 실패를 알린다.
+  // D24: 지금 보이는 숫자가 어느 기간 것인지와 조회 중인지를 따로 든다. 늦게 온 옛 답은 버린다.
+  const [loadedFor, setLoadedFor] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const seq = useRef(null);
+  if (!seq.current) seq.current = latestGuard();
   const load = useCallback(async () => {
+    const id = seq.current.next();
+    setLoading(true);
     const [s, d, v] = await Promise.all([
       getJSON(statsUrl('/api/stats', range)),
       getJSON('/api/docs'),
       getJSON('/api/sessions'),
     ]);
+    if (!seq.current.isLatest(id)) return;
     const e = s.error || d.error || v.error;
     setErr(e);
-    if (!s.error) setStats(s.data);
+    if (!s.error) { setStats(s.data); setLoadedFor(range); }
     if (!d.error) setDocs(asArray(d.data));
     if (!v.error) setSessions(asArray(v.data));
+    setLoading(false);
   }, [range]);
+  const gate = exportGate({ want: range, loadedFor, loading, error: err });
 
   useEffect(() => {
     load();
@@ -74,7 +85,8 @@ export default function Report() {
               onClick={() => setRange(r.key)}>{r.label}</button>
           ))}
         </div>
-        <button type="button" className="btn sm primary" onClick={()=>window.print()}>PDF 저장 및 인쇄</button>
+        <button type="button" className="btn sm primary" disabled={!gate.ok} aria-describedby={gate.ok ? undefined : 'rp-gate'}
+          onClick={()=>{ if (gate.ok) window.print(); }}>PDF 저장 및 인쇄</button>
       </div>
 
       <div className="noprint"><ErrorBanner message={err} onRetry={load} /></div>
@@ -85,6 +97,8 @@ export default function Report() {
           <h1 className="rp-title">운영 리포트</h1>
           <div className="rp-meta">생성 {now || '…'}, 운영 GOWON, {period}</div>
           <div className="rp-meta">{conditions}</div>
+          {/* D24: 브라우저 메뉴로 인쇄해도 종이에 남도록 리포트 안(인쇄 영역)에 둔다. */}
+          {!gate.ok && <div className="rp-meta" id="rp-gate" role="status"><b>{gate.reason}</b></div>}
         </div>
 
         <div className="rp-kpis">
