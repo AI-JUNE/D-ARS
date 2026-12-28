@@ -2,7 +2,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { pollInitial, pollNext, SCREEN_LOST_MESSAGE, SCREEN_POLL_INTERVAL_MS, SCREEN_POLL_TIMEOUT_MS } from '@/lib/ivrFallback';
 import { fetchOnce } from '@/lib/fetchJson';
-import { menuReply, cardAction, noticeText, idleHint, introText, pollStopMessage } from '@/lib/visualLive';
+import { menuReply, cardAction, noticeText, idleHint, introText, pollStopMessage, genFromServer } from '@/lib/visualLive';
 
 // 보이는 ARS 고객 화면 데모 — 통화 중 화면 동반 안내 시연
 // 콜봇 events node 키(합의안): SHOW_WELFARE_FORM · SHOW_TRIO_MATCH · SHOW_SAFETY_CHECK
@@ -39,6 +39,11 @@ export default function Visual() {
   const [stopMsg, setStopMsg] = useState(null);
   const runId = useRef(0);
   const boxRef = useRef(null);
+  // D39: 손님이 세대 단추를 눌렀는지, 지금 화면의 세대(폴링 클로저가 최신 값을 읽게).
+  const pickedGen = useRef(false);
+  const genRef = useRef(gen);
+  genRef.current = gen;
+  const pickGen = (k) => { pickedGen.current = true; setGen(k); };
   const scale = (GENS.find((g) => g.k === gen) || GENS[0]).scale;
   const S = (n) => Math.round(n * scale * 10) / 10;
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -74,6 +79,7 @@ export default function Visual() {
     setLive(true);
     setMsgs([{ who: 'bot', text: introText(true) }]);   // live 첫 안내는 「메뉴에서 바로 시작」을 말하지 않는다
     let lastNode = null;
+    let lastServerGen = GK.includes(g0) ? g0 : null;   // 주소의 gen 은 서버가 링크에 실은 값이다
     let timer = null;
     let health = pollInitial();
     const mark = (ok) => { health = pollNext(health, ok); if (alive) setLost(health.lost); };
@@ -104,7 +110,12 @@ export default function Visual() {
           if (NODE_STEP[d.node] != null) setStep(NODE_STEP[d.node]);
           push({ who: 'bot', text: '통화 진행에 맞춰 화면을 안내합니다.', node: d.node });
         }
-        if (d.gen && GK.includes(d.gen)) setGen((cur) => (cur === d.gen ? cur : d.gen));  // 통화 중 톤 전환
+        // 통화 중 톤 전환. D39: 손님이 고른 뒤에는 서버 값이 바뀔 때만 따른다(lib/visualLive.genFromServer).
+        if (d.gen) {
+          const n = genFromServer({ current: genRef.current, server: d.gen, lastServer: lastServerGen, picked: pickedGen.current });
+          lastServerGen = n.lastServer;
+          if (n.apply) setGen(n.gen);
+        }
         if (d.status === '완료') setStep(4);
       } catch { mark(false); /* 네트워크 오류 — 연속 실패만 누적, 다음 폴링에서 재시도 */ }
     };
@@ -173,7 +184,7 @@ export default function Visual() {
           <div style={{ display: 'flex', gap: 6, padding: '9px 14px 4px', alignItems: 'center' }}>
             <span style={{ fontSize: 12, color: '#64748b', fontWeight: 700 }}>세대별 화면</span>
             {GENS.map((g) => (
-              <button key={g.k} type="button" aria-pressed={gen === g.k} onClick={() => setGen(g.k)} style={{
+              <button key={g.k} type="button" aria-pressed={gen === g.k} onClick={() => pickGen(g.k)} style={{
                 fontSize: 12, fontWeight: 700, padding: '4px 12px', minHeight: 44, borderRadius: 999, cursor: 'pointer', fontFamily: 'inherit',
                 border: gen === g.k ? '0' : '1px solid #e2e8f0', background: gen === g.k ? 'var(--brand)' : '#fff', color: gen === g.k ? '#fff' : '#64748b',
               }}>{g.label}</button>

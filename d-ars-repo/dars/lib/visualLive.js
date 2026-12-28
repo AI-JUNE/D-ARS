@@ -74,6 +74,18 @@ export function pollStopMessage(status) {
   return null;
 }
 
+// D39: 상태 조회가 실어 온 세대 톤(gen)을 화면에 적용할지 정한다.
+// 종전에는 조회 때마다 서버 값으로 덮어 손님이 「어르신」(큰 글자)을 눌러도 2.5초 뒤 작은 글자로 돌아갔다.
+// 규칙: 손님이 고르기 전이면 서버 값을 따른다. 고른 뒤에는 서버 값이 지난번과 같으면 고른 화면을 그대로 두고,
+// 콜봇이 통화 중 다른 값으로 바꿨을 때만 바꾼다. lastServer 는 지난번에 본 서버 값(첫 값은 주소의 gen).
+export const GEN_KEYS = Object.freeze(['senior', 'youth', 'family']);
+export function genFromServer({ current, server, lastServer = null, picked = false } = {}) {
+  const last = GEN_KEYS.includes(lastServer) ? lastServer : null;
+  if (!GEN_KEYS.includes(server)) return { apply: false, gen: current, lastServer: last };
+  if (picked && server === last) return { apply: false, gen: current, lastServer: last };
+  return { apply: server !== current, gen: server, lastServer: server };
+}
+
 // 아래 안내 줄(듣는 중, 준비 중이 아닐 때).
 export function idleHint(live) {
   return live ? `통화 안내에 맞춰 화면이 바뀝니다. ${LIVE_SPEAK_PROMPT}` : '메뉴를 누르거나 통화를 시작하세요';
