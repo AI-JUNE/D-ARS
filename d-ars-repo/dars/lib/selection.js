@@ -18,6 +18,7 @@
 //
 // (상대 경로 임포트 — node:test 러너가 별칭 해석 없이 직접 임포트한다)
 import { currentSearch, exportSubtitle, conditionSlug } from './conditionSummary.js';
+import { fmtNum } from './kpi.js';
 
 export const DEFAULT_GET_ID = (r) => (r && r.id != null ? r.id : null);
 
@@ -111,6 +112,25 @@ export function exportScope(count, search = '') {
   };
 }
 
+// D25: 서버 전체 수집이 상한(5,000건)에 걸려 잘렸을 때의 표기. 종전에는 잘림 정보를 버려
+// 12,000건 가운데 5,000건만 든 PDF·Excel 머리말이 「조회 조건 없음(전체)」였다.
+// 잘렸으면 머리말에 「전체 12,000건 중 5,000건」, 파일 이름(CSV 를 가를 유일한 수단)에 같은 뜻의 조각을 붙인다.
+// 안 잘렸으면 {} 를 돌려 종전과 같다(export.js 가 조건을 자동 기록).
+export function truncationScope(res, search = '') {
+  if (!res || res.truncated !== true) return {};
+  const n = Array.isArray(res.rows) ? res.rows.length : Math.max(0, Math.floor(Number(res.count) || 0));
+  const total = Math.floor(Number(res.total) || 0);
+  const known = total > n;
+  const note = known ? `전체 ${fmtNum(total)}건 중 ${fmtNum(n)}건` : `앞 ${fmtNum(n)}건만 내보냄`;
+  const base = exportSubtitle(search, { none: '조회 조건 없음' });
+  const slug = conditionSlug(search);
+  const tag = known ? `전체${total}건중${n}건` : `앞${n}건`;
+  return {
+    subtitle: `${base} · ${note}`,
+    slug: slug ? `${slug}_${tag}` : tag,
+  };
+}
+
 // 화면 호출부 공통 진입점:
 //   const R = exportRunner(S, X);
 //   const exportCsv = () => R.run((rows, opts) => downloadCSV('ums.csv', rows, cols, opts));
@@ -129,7 +149,8 @@ export function exportRunner(S, X, { search = currentSearch } = {}) {
         return handler(rows, exportScope(count, typeof search === 'function' ? search() : String(search || '')));
       }
       if (!X || typeof X.run !== 'function') return undefined;
-      return X.run((all) => handler(all, {}));
+      // D25: useExportAll 이 넘기는 수집 결과(res)의 잘림 정보를 머리말·파일 이름에 남긴다. 안 잘렸으면 {}.
+      return X.run((all, res) => handler(all, truncationScope(res, typeof search === 'function' ? search() : String(search || ''))));
     },
   };
 }
