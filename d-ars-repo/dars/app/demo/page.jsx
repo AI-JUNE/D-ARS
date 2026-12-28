@@ -5,6 +5,7 @@ import { INDUSTRIES } from './industries';
 import { datedTask } from './dates';
 import DemoIcon from './DemoIcon';
 import DemoStats from './DemoStats';
+import { shownLabel, inputLabel, MENU_LABEL_MAX } from './menuLabels';
 
 const CAPTIONS = {
   sms: '고객님, 화면으로 보면서 처리하실 수 있게 문자를 보내 드렸습니다.',
@@ -25,7 +26,8 @@ export default function DemoPage() {
   const [topic, setTopic] = useState('');
   const [labels, setLabels] = useState({});
   const ind = INDUSTRIES.find((x) => x.key === key);
-  const menu = ind.menu.map(([icon, label], i) => [icon, labels[`${key}-${i}`] ?? label]);
+  // D33: 이름 칸을 비워도 휴대폰 메뉴 단추가 빈 단추가 되지 않게 보일 이름은 원래 이름으로 돌린다.
+  const menu = ind.menu.map(([icon, label], i) => [icon, shownLabel(labels[`${key}-${i}`], label)]);
   // 날짜는 첫 그리기 뒤에 연 날 기준으로 채운다(미리 만든 정적 화면과 브라우저 화면이 어긋나지 않게).
   const [now, setNow] = useState(null);
   useEffect(() => { setNow(new Date()); }, []);
@@ -180,10 +182,10 @@ export default function DemoPage() {
             <h2 id="vd-edit">메뉴 편집기</h2>
             <p>이름을 고치면 휴대폰 화면에 바로 반영됩니다. 시연 화면이라 저장되지 않습니다.</p>
             <div className="vd-edit">
-              {menu.map(([icon, label], i) => (
+              {ind.menu.map(([icon, original], i) => (
                 <label key={`${key}-${i}`}>
                   <span><DemoIcon name={icon} size={16} /> 메뉴 {i + 1}</span>
-                  <input type="text" value={label} maxLength={14} onChange={(e) => { setLabels({ ...labels, [`${key}-${i}`]: e.target.value }); setScreen('menu'); }} />
+                  <input type="text" value={inputLabel(labels[`${key}-${i}`], original)} maxLength={MENU_LABEL_MAX} placeholder={original} onChange={(e) => { setLabels({ ...labels, [`${key}-${i}`]: e.target.value }); setScreen('menu'); }} />
                 </label>
               ))}
             </div>
