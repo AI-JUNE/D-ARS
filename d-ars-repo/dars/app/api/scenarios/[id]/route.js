@@ -3,6 +3,7 @@ import { demoScenarios } from '@/lib/demo';
 import { guardWrite } from '@/lib/auth';
 import { notFound } from '@/lib/apiError';
 import { readJson, badRequest, clampStr, clampNodes } from '@/lib/validate';
+import { scenarioSaveIssues, saveBlockMessage } from '@/lib/scenarioSave';
 export const dynamic = 'force-dynamic';
 
 export async function GET(_req, { params }) {
@@ -19,6 +20,9 @@ export async function PUT(req, { params }) {
   // 지정하지 않은 필드는 null → coalesce 로 기존 값 유지(부분 수정 하위호환).
   const b = await readJson(req);
   if (!b) return badRequest('invalid json');
+  // D28: 정리 단계가 값을 다른 시각으로 바꿔 저장할 입력(빈 종료 시각, 점심 한 칸만 등)은 400.
+  const blocked = saveBlockMessage(scenarioSaveIssues(b.nodes));
+  if (blocked) return badRequest(blocked);
   const name = b.name == null ? null : clampStr(b.name, 120);
   const type = b.type == null ? null : clampStr(b.type, 40);
   const status = b.status == null ? null : clampStr(b.status, 20);

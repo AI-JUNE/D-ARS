@@ -32,6 +32,7 @@ import { pressableProps } from '@/lib/keyActivate';
 // (회귀 방지: tests/importcase.test.mjs)
 import Toast, { useToast } from '@/lib/Toast.jsx';
 import { preflight } from '@/lib/scenarioPreflight';
+import { scenarioSaveIssues, saveBlockMessage } from '@/lib/scenarioSave';
 import { deployNotice } from '@/lib/deployNotice';
 import { defaultConfig } from '@/lib/hoursBranch';
 import HoursBranchEditor from '@/lib/HoursBranchEditor.jsx';
@@ -210,6 +211,9 @@ export default function Scenarios() {
   const editLabel = (id) => { const n=cur.nodes.find(x=>x.id===id); const v=prompt('라벨', n.label); if(v===null)return; setCur({...cur,nodes:cur.nodes.map(x=>x.id===id?{...x,label:v}:x)}); };
   const save = async () => {
     if (cur.id === '-') return;
+    // D28: 서버 정리가 다른 시각으로 바꿔 저장할 입력이면 요청을 보내지 않고 까닭을 보인다(편집 내용은 그대로).
+    const blocked = saveBlockMessage(scenarioSaveIssues(cur.nodes));
+    if (blocked) { setSaveErr(blocked); return; }
     const { data, error } = await putJSON('/api/scenarios/'+cur.id, { nodes: cur.nodes, name: cur.name, type: cur.type, status: cur.status });
     if (error) { setSaveErr(error); return; }            // 실패를 성공처럼 알리지 않는다
     setSaveErr(null);

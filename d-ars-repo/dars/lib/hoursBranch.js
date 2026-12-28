@@ -186,6 +186,26 @@ export function sanitizeConfig(cfg) {
 }
 
 // 출구가 가리키는 노드 id. 지정이 없으면 순서상 다음 노드, 다음 노드가 없으면 null.
+// D28: 저장하면 sanitizeConfig 가 「다른 시각」으로 바꿔 버리는 입력을 저장 앞에서 찾는다.
+// 종전에는 평일 22:00~(종료 빈칸)이 22:00~다음 날 18:00 으로 저장돼 화요일 오후 2시가 업무시간이 됐고,
+// 점심 시작만 넣으면 점심시간이 말없이 사라졌다. 칸이 아예 없는(undefined) 설정의 기본값 채우기,
+// 점심 두 칸 모두 비움, 24:00, 야간 구간은 바뀌는 것이 없으므로 막지 않는다.
+// 반환: 문장 목록(비면 저장해도 됨). 시작과 끝이 같음 같은 배포 전 점검 항목은 여기서 보지 않는다(임시 저장 허용).
+export function hoursSaveIssues(cfg) {
+  const c = cfg && typeof cfg === 'object' ? cfg : {};
+  const h = c.hours && typeof c.hours === 'object' ? c.hours : null;
+  if (!h) return [];
+  const issues = [];
+  const given = (k) => h[k] !== undefined && h[k] !== null;
+  if (given('start') && parseHHMM(h.start) === null) issues.push(String(h.start).trim() ? '시작 시각 형식이 올바르지 않습니다.' : '시작 시각이 비어 있습니다.');
+  if (given('end') && parseEndHHMM(h.end) === null) issues.push(String(h.end).trim() ? '종료 시각 형식이 올바르지 않습니다.' : '종료 시각이 비어 있습니다.');
+  const bs = given('breakStart') ? String(h.breakStart).trim() : '';
+  const be = given('breakEnd') ? String(h.breakEnd).trim() : '';
+  if (!!bs !== !!be) issues.push('점심시간은 시작과 종료를 함께 입력하거나 두 칸을 모두 비워야 합니다.');
+  else if (bs && (parseHHMM(h.breakStart) === null || parseEndHHMM(h.breakEnd) === null)) issues.push('점심시간 형식이 올바르지 않습니다.');
+  return issues;
+}
+
 export function resolveExit(nodes, index, exitName) {
   const list = Array.isArray(nodes) ? nodes : [];
   const n = list[index];

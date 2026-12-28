@@ -1,6 +1,7 @@
 import { hasDB, sql, load, dbUnavailable, insertWithId } from '@/lib/db';
 import { demoScenarios } from '@/lib/demo';
 import { readJson, badRequest, clampStr, clampNodes } from '@/lib/validate';
+import { scenarioSaveIssues, saveBlockMessage } from '@/lib/scenarioSave';
 import { guardWrite } from '@/lib/auth';
 import { parseListParams, likeParam, filterRows, sliceRows, listResponse } from '@/lib/paginate';
 import { parseSortParams, orderBySql, sortRowsBy } from '@/lib/sortParams';
@@ -96,6 +97,9 @@ export async function POST(req) {
   if (denied) return denied;
   const b = await readJson(req);
   if (!b) return badRequest('invalid json');
+  // D28: 정리 단계가 값을 다른 시각으로 바꿔 저장할 입력은 400(PUT 과 같은 판정).
+  const blocked = saveBlockMessage(scenarioSaveIssues(b.nodes));
+  if (blocked) return badRequest(blocked);
   const givenId = clampStr(b.id, 40);
   // 자동 번호: 처음은 종전 꼴(SC-시각 끝 4자리), 겹쳐서 다시 넣을 때는 6자리 무작위.
   const makeId = (n) => n === 0 ? 'SC-' + Date.now().toString().slice(-4) : 'SC-' + String(Math.floor(Math.random() * 1e6)).padStart(6, '0');
