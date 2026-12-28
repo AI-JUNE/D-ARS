@@ -52,7 +52,8 @@ export async function GET(req) {
     });
     if (!g.ok) return dbUnavailable(); // D13: DB 오류를 견본 집계 48건으로 덮지 않는다
     const groups = g.value;
-    if (groups && groups.length) return aggResponse(foldGroups(groups), range);
+    // D14: 목록과 같은 규칙 — 조건(채널·검색어·기간)이 있으면 0건도 0 으로(종전: 집계는 견본 48건, 목록은 0건으로 어긋남).
+    if (groups && (groups.length || hasCh || p.q || range)) return aggResponse(foldGroups(groups), range);
     const demo = filterRows(
       filterByDate(demoMultimodal(48).filter((r) => !hasCh || r.channel === channel), range, 'ts'),
       p.q,
@@ -98,7 +99,8 @@ export async function GET(req) {
   if (!q.ok) return dbUnavailable();
   const hit = q.value;
   // 기간을 좁혀 결과가 0건인 것은 **정상 응답**이다 → 데모로 폴백하면 없는 이력이 있는 것처럼 보인다(range 조건 추가).
-  if (hit && (hit.rows.length || p.q || p.offset || range)) return listResponse(hit.rows, hit.total, p, 20);
+  // D14: 채널 조건의 0건도 정상 응답(hasCh 추가) — 집계 쪽과 같은 규칙이라 두 총계가 같다.
+  if (hit && (hit.rows.length || p.q || p.offset || range || hasCh)) return listResponse(hit.rows, hit.total, p, 20);
   let all = demoMultimodal(48).filter((r) => !hasCh || r.channel === channel);
   all = filterByDate(all, range, 'ts');
   all = filterRows(all, p.q, MM_SEARCH_FIELDS);

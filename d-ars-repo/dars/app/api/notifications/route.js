@@ -35,7 +35,8 @@ export async function GET(req) {
   const { notes, summary, thresholds: applied } = deriveNotifications({
     docs: docs && docs.length ? docs : demoDocs,
     ums: ums && ums.length ? ums : demoUms(30),
-    sessions: sessions && sessions.length ? sessions : demoSessions(6),
+    // D14: 진행 세션은 지금 상태라 DB 가 있으면 0건이면 0건(종전: 「진행 세션 6건」이 견본으로 나옴).
+    sessions: hasDB ? (sessions || []) : demoSessions(6),
     daily: daily && daily.length ? daily : demoDaily,
     demo: !hasDB, // DB 가 없는 체험 상태면 「연결 정상」 대신 체험 자료라고 알린다
   }, Date.now(), thresholds);

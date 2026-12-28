@@ -76,7 +76,8 @@ export async function GET(req) {
   if (!q.ok) return dbUnavailable();
   const hit = q.value;
   // 기간을 좁혀 0건인 것은 정상 응답 → 데모로 폴백하면 없는 발송이 있는 것처럼 보인다(range 조건 추가).
-  if (hit && (hit.rows.length || p.q || p.offset || range)) return listResponse(hit.rows, hit.total, p, 15);
+  // D14: 상태 조건(예: 실패만)의 0건도 정상 응답이다 → 견본 실패 건수로 바꾸지 않는다(hasStatus 조건 추가).
+  if (hit && (hit.rows.length || p.q || p.offset || range || hasStatus)) return listResponse(hit.rows, hit.total, p, 15);
   let all = demoUms(30);
   if (hasStatus) all = all.filter((x) => x.status === status);
   all = filterByDate(all, range, 'sent_at');

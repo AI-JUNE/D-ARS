@@ -61,8 +61,7 @@ export async function GET(req) {
               and sent_at::date >= ${range.from}::date and sent_at::date <= ${range.to}::date
             group by service`
       : sql`select service, count(*)::int as sms from ums_log where status = ${SMS_SENT_STATUS} group by service`);
-    const rows = foldServiceGroups(mm, ums || []);
-    return rows.length ? rows : null;
+    return foldServiceGroups(mm, ums || []);
   });
   if (!sq.ok) return dbUnavailable();
   const services = sq.value;
@@ -83,19 +82,22 @@ export async function GET(req) {
             count(*) filter (where duration > 0)::int as dur_n
           from multimodal_log
           group by node`;
-    const rows = foldNodeGroups(q);
-    return rows.length ? rows : null;
+    return foldNodeGroups(q);
   });
   if (!nq.ok) return dbUnavailable();
   const nodeGroups = nq.value;
-  const nodesOut = nodeGroups && nodeGroups.length
+
+  // D14: DB 결과를 쓸지(real) — 기간을 정한 조회의 0건은 정상 응답이라 0 으로 둔다(견본 일별 값으로 바꾸지 않는다).
+  // 기간 없는 첫 조회에서 표가 통째로 빈 때와 DB 가 없는 체험 상태만 견본을 쓴다(라이브 데모 무붕괴).
+  const real = (v) => Array.isArray(v) && (v.length > 0 || !!range);
+  const nodesOut = real(nodeGroups)
     ? nodeGroups
     : aggregateNodeRows(filterByDate(demoMultimodal(48), range, 'ts'));
 
   // 데모 폴백: 서비스 로그는 최근 시각으로 생성되므로 캘린더 필터가 그대로 통한다.
   // daily 데모는 **고정된 과거 날짜**라 캘린더 필터 시 0건이 되므로 tailDays(마지막 N일 근사)를 쓴다.
-  const dailyOut = daily && daily.length ? daily : tailDays(demoDaily, range);
-  const servicesOut = services && services.length
+  const dailyOut = real(daily) ? daily : tailDays(demoDaily, range);
+  const servicesOut = real(services)
     ? services
     : aggregateServiceRows(
         filterByDate(demoMultimodal(48), range, 'ts'),

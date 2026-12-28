@@ -13,8 +13,8 @@ async function snapshot() {
   const r = await load(() => sql`select id,phone,scenario,step,node,elapsed,status
     from visual_sessions where status='진행' order by started_at desc limit 20`);
   if (!r.ok) return null;
-  const rows = r.value;
-  return rows && rows.length ? rows : demoSessions(6);
+  // D14: DB 가 있으면 0건은 빈 배열(견본 6건은 DB 가 없는 체험 상태만).
+  return hasDB ? (r.value || []) : demoSessions(6);
 }
 export async function GET() {
   const first = await snapshot();

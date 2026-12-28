@@ -41,7 +41,8 @@ export async function GET(req) {
     });
     if (!g.ok) return dbUnavailable(); // D13: DB 오류를 견본 세션 6건으로 덮지 않는다
     const groups = g.value;
-    if (groups && groups.length) return aggResponse(foldSessionGroups(groups));
+    // D14: DB 가 있으면 진행 세션 0건은 조건이 없어도 0 이다(견본 6건으로 바꾸지 않는다).
+    if (groups) return aggResponse(foldSessionGroups(groups));
     const demo = filterRows(demoSessions(6), p.q, SESSION_SEARCH_FIELDS);
     return aggResponse(sessionAggRows(demo));
   }
@@ -80,7 +81,8 @@ export async function GET(req) {
   });
   if (!q.ok) return dbUnavailable();
   const hit = q.value;
-  if (hit && (hit.rows.length || p.q || p.offset)) return listResponse(hit.rows, hit.total, p, 3);
+  // D14: 진행 세션은 지금 이 순간의 실제 상태라 0건이면 0건이다(견본 6건 폴백은 DB 가 없는 체험 상태만).
+  if (hit) return listResponse(hit.rows, hit.total, p, 3);
   const all = sortRowsBy(filterRows(demoSessions(6), p.q, SESSION_SEARCH_FIELDS), sort, SESSION_SORTS);
   return listResponse(sliceRows(all, p), all.length, p, 3);
 }
