@@ -50,6 +50,63 @@ test('4. 같은 링크로 연달아 눌러도 매번 정상 응답하고 세션�
   }
 });
 
+// 콜봇 전달 횟수를 세는 가짜 fetch. 실제 전송은 하지 않는다.
+async function withFakeCallbot(okResponse, fn) {
+  const prevUrl = process.env.CALLBOT_CALLBACK_URL;
+  const prevFetch = globalThis.fetch;
+  let calls = 0;
+  process.env.CALLBOT_CALLBACK_URL = 'http://callbot.invalid/cb';
+  globalThis.fetch = async () => { calls++; return new Response('{}', { status: okResponse ? 200 : 500 }); };
+  try { await fn(() => calls); } finally {
+    globalThis.fetch = prevFetch;
+    if (prevUrl === undefined) delete process.env.CALLBOT_CALLBACK_URL; else process.env.CALLBOT_CALLBACK_URL = prevUrl;
+  }
+}
+
+test('6. 같은 동작을 잇따라 눌러도 콜봇에는 한 번만 전달된다', async () => {
+  await withFakeCallbot(true, async (calls) => {
+    const token = signLink('VS-ONCE');
+    const a = await action.POST(post({ token, action: 'to_agent' }, '10.5.1.1'));
+    const b = await action.POST(post({ token, action: 'to_agent' }, '10.5.1.1'));
+    assert.equal(a.status, 200); assert.equal(b.status, 200);
+    assert.equal(calls(), 1);
+    assert.equal((await a.json()).duplicate, undefined);
+    assert.equal((await b.json()).duplicate, true);
+  });
+});
+
+test('7. 동시에 두 번 와도 한 번만 전달된다', async () => {
+  await withFakeCallbot(true, async (calls) => {
+    const token = signLink('VS-PARALLEL');
+    const rs = await Promise.all([1, 2, 3].map(() => action.POST(post({ token, action: 'send_sms' }, '10.5.1.2'))));
+    for (const r of rs) assert.equal(r.status, 200);
+    assert.equal(calls(), 1);
+  });
+});
+
+test('8. 값이나 동작이 다르면 따로 전달되고, 다른 세션과 섞이지 않는다', async () => {
+  await withFakeCallbot(true, async (calls) => {
+    const t1 = signLink('VS-DIFF1'); const t2 = signLink('VS-DIFF2');
+    await action.POST(post({ token: t1, action: 'select_menu', value: 'SHOW_DOCS' }, '10.5.1.3'));
+    await action.POST(post({ token: t1, action: 'select_menu', value: 'SHOW_TRIO_MATCH' }, '10.5.1.3'));
+    await action.POST(post({ token: t1, action: 'request_doc' }, '10.5.1.3'));
+    await action.POST(post({ token: t2, action: 'select_menu', value: 'SHOW_DOCS' }, '10.5.1.3'));
+    assert.equal(calls(), 4);
+  });
+});
+
+test('9. 전달에 실패한 접수는 기억하지 않아 다시 눌러 재시도된다', async () => {
+  await withFakeCallbot(false, async (calls) => {
+    const token = signLink('VS-RETRY');
+    const a = await action.POST(post({ token, action: 'to_agent' }, '10.5.1.4'));
+    const first = calls();
+    assert.ok(first >= 1);
+    assert.equal((await a.json()).fallback.mode, 'ivr');
+    await action.POST(post({ token, action: 'to_agent' }, '10.5.1.4'));
+    assert.ok(calls() > first, '실패한 뒤 다시 누르면 전달을 다시 시도해야 한다');
+  });
+});
+
 test('5. 기록에는 쿼리의 전화번호가 남지 않는다', () => {
   const ev = buildLogEvent({ method: 'GET', path: '/visual?phone=01012345678&s=abc', status: 200, msg: '문의 010-1234-5678' });
   assert.ok(!JSON.stringify(ev).includes('01012345678'));
