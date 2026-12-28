@@ -154,7 +154,7 @@ export default function Visual() {
           <div style={{ background: 'linear-gradient(135deg,var(--brand),var(--brand-d))', color: '#fff', padding: '20px 18px 13px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <b style={{ fontSize: 15.5 }}>D-ARS 보이는 ARS</b>
-              <span style={{ fontSize: 12, background: 'rgba(255,255,255,.18)', padding: '4px 9px', borderRadius: 999 }}>{live ? '실시간 연동' : '통화 연결'}</span>
+              <span style={{ fontSize: 12, background: 'rgba(255,255,255,.08)', padding: '4px 9px', borderRadius: 999 }}>{live ? '실시간 연동' : '통화 연결'}</span>
             </div>
             <div style={{ fontSize: 12, opacity: .92, marginTop: 5 }}>{live ? '통화 중 화면 안내' : '통화 중 화면 안내, 체험 화면'}</div>
           </div>
