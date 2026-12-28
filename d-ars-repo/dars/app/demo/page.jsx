@@ -160,7 +160,8 @@ export default function DemoPage() {
                   <button type="button" className="vd-back" onClick={() => setScreen('menu')}>← 메뉴</button>
                   <h2>상담사에게 연결합니다</h2>
                   <div className="vd-card">
-                    <div><span>예상 대기</span><b>약 40초</b></div>
+                    {/* D26: 재지 않은 고정 숫자(약 40초)를 빼고, 도입하면 무엇이 보이는지만 적는다. */}
+                    <div><span>예상 대기</span><b>도입 시 상담 시스템 값 표시</b></div>
                     <div><span>함께 전달</span><b>본 메뉴와 입력 내용</b></div>
                   </div>
                   <p>상담사 화면에 고객이 누른 내용이 먼저 떠서 처음부터 다시 설명하지 않아도 됩니다.</p>
