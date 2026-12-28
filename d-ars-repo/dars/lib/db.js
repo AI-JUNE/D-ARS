@@ -17,7 +17,29 @@ export async function safe(run, fallback) {
 // DB 가 설정된 채 오류가 나면 { ok:false } → 라우트가 503 을 준다(새로 고침하면 사라지는 「저장했습니다」 방지).
 // DB 가 없는 체험 상태는 부르는 쪽이 hasDB 로 먼저 갈라 지금처럼 둔다.
 export async function attempt(run) {
-  try { return { ok: true, value: await run() }; } catch (e) { console.error('DB error:', e?.message); return { ok: false }; }
+  try { return { ok: true, value: await run() }; } catch (e) {
+    console.error('DB error:', e?.message);
+    // code: Postgres 오류 번호(23505 = 같은 번호가 이미 있음). 내부 상세는 응답에 싣지 않는다.
+    return { ok: false, code: typeof e?.code === 'string' ? e.code : null };
+  }
+}
+// 다시 봄(D9): 같은 번호로 만들기는 잠시 뒤 다시 해도 안 되므로 503 이 아니라 409 로 가른다.
+export const isDuplicate = (r) => !!r && r.ok === false && r.code === '23505';
+export function dbConflict() {
+  return Response.json({ ok: false, error: 'duplicate id', code: 'DUPLICATE_ID' },
+    { status: 409, headers: { 'Cache-Control': 'no-store' } });
+}
+// 만들기 공통(시나리오, 문서): 사용자가 번호를 주지 않았을 때 자동 번호가 겹치면 새 번호로 두 번까지 다시 넣는다.
+// 사용자가 준 번호가 겹치면 바로 409. DB 오류는 503. 성공한 행이 없으면(드묾) 503.
+export async function insertWithId({ givenId, makeId, run }) {
+  let id = givenId || makeId(0);
+  for (let i = 0; ; i++) {
+    const r = await attempt(() => run(id));
+    if (r.ok) return r.value ? { row: r.value } : { res: dbUnavailable() };
+    if (!isDuplicate(r)) return { res: dbUnavailable() };
+    if (givenId || i >= 2) return { res: dbConflict() };
+    id = makeId(i + 1);
+  }
 }
 // DB 오류 응답(내부 상세는 싣지 않는다). no-store 로 캐시되지 않게 한다.
 export function dbUnavailable() {

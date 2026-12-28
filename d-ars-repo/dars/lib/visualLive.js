@@ -59,6 +59,21 @@ export function noticeText(live) {
   return live ? AI_NOTICE : `${AI_NOTICE} 본 화면은 체험용이며 실제 고객 데이터가 아닙니다.`;
 }
 
+// 첫 안내 말풍선. live 에서는 메뉴로 시작할 수 없으므로 「메뉴에서 바로 시작」을 말하지 않는다(다시 봄 12-28 밤).
+export const DEMO_INTRO = '통화가 연결되면 음성 안내와 함께 이 화면에 안내 내용이 표시됩니다. 아래 메뉴에서 바로 시작할 수도 있습니다.';
+export function introText(live) {
+  return live ? `통화 안내에 맞춰 이 화면에 안내 내용이 표시됩니다. 궁금한 것은 ${LIVE_SPEAK_PROMPT}` : DEMO_INTRO;
+}
+
+// 상태 조회가 다시 해도 나아지지 않는 답(주소 만료 410, 주소 위조·손상 401)이면 조회를 멈추고 까닭을 알린다.
+// 종전에는 2.5초마다 끝없이 다시 물으며 「화면 연결이 끊겼습니다」만 보였다(만료인지 모름, 헛요청이 쌓임).
+// 그 밖의 실패(503, 429, 네트워크)는 null → 지금처럼 연속 실패를 세어 끊김 안내.
+export function pollStopMessage(status) {
+  if (status === 410) return '이 화면 주소는 사용 시간이 지났습니다. 전화 음성 안내로 계속 진행해 주세요.';
+  if (status === 401) return '화면 주소가 올바르지 않습니다. 받은 문자의 주소를 다시 눌러 주세요. 통화 중이면 음성 안내로 계속 진행해 주세요.';
+  return null;
+}
+
 // 아래 안내 줄(듣는 중, 준비 중이 아닐 때).
 export function idleHint(live) {
   return live ? `통화 안내에 맞춰 화면이 바뀝니다. ${LIVE_SPEAK_PROMPT}` : '메뉴를 누르거나 통화를 시작하세요';

@@ -1,4 +1,4 @@
-import { hasDB, sql, safe, attempt, dbUnavailable } from '@/lib/db';
+import { hasDB, sql, safe, insertWithId } from '@/lib/db';
 import { demoScenarios } from '@/lib/demo';
 import { readJson, badRequest, clampStr, clampNodes } from '@/lib/validate';
 import { guardWrite } from '@/lib/auth';
@@ -92,7 +92,10 @@ export async function POST(req) {
   if (denied) return denied;
   const b = await readJson(req);
   if (!b) return badRequest('invalid json');
-  const id = clampStr(b.id, 40) || 'SC-' + Date.now().toString().slice(-4);
+  const givenId = clampStr(b.id, 40);
+  // 자동 번호: 처음은 종전 꼴(SC-시각 끝 4자리), 겹쳐서 다시 넣을 때는 6자리 무작위.
+  const makeId = (n) => n === 0 ? 'SC-' + Date.now().toString().slice(-4) : 'SC-' + String(Math.floor(Math.random() * 1e6)).padStart(6, '0');
+  const id = givenId || makeId(0);
   const name = clampStr(b.name, 120) || '새 시나리오';
   const type = clampStr(b.type, 40) || '인바운드';
   const status = clampStr(b.status, 20) || '미운영';
@@ -100,9 +103,10 @@ export async function POST(req) {
   const nodes = clampNodes(b.nodes) || [{ id:1, type:'VISUAL_LAUNCH', label:'화면 런칭' }, { id:2, type:'END', label:'종료' }];
   if (!hasDB) return Response.json({ id, name, type, status, version:1, nodes }, { status:201 });
   // D9: DB 오류면 만든 것처럼 201 을 주지 않고 503(새로 고침하면 사라지는 시나리오 방지).
-  const r = await attempt(async () => (await sql`insert into scenarios (id,name,type,status,version,nodes,updated_by)
-    values (${id}, ${name}, ${type}, ${status}, 1, ${JSON.stringify(nodes)}, ${updatedBy})
-    returning *`)[0]);
-  if (!r.ok || !r.value) return dbUnavailable();
-  return Response.json(r.value, { status:201 });
+  // 다시 봄: 같은 번호가 이미 있으면 409(다시 해도 같으니 503 이 아님), 자동 번호가 겹치면 새 번호로 다시.
+  const r = await insertWithId({ givenId, makeId: (n) => (n === 0 ? id : makeId(n)), run: async (rid) => (await sql`insert into scenarios (id,name,type,status,version,nodes,updated_by)
+    values (${rid}, ${name}, ${type}, ${status}, 1, ${JSON.stringify(nodes)}, ${updatedBy})
+    returning *`)[0] });
+  if (r.res) return r.res;
+  return Response.json(r.row, { status:201 });
 }

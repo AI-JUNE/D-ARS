@@ -26,6 +26,7 @@ export function httpMessage(status) {
   if (status === 401) return '로그인이 필요합니다. 다시 로그인해 주세요.';
   if (status === 403) return '이 작업에 대한 권한이 없습니다.';
   if (status === 404) return '데이터를 찾을 수 없습니다.';
+  if (status === 409) return '같은 번호의 자료가 이미 있습니다. 목록을 새로 고쳐 확인해 주세요.';
   if (status === 400) return '요청 값이 올바르지 않습니다.';
   if (status === 429) return '요청이 많습니다. 잠시 후 다시 시도해 주세요.';
   if (status >= 500) return '서버 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.';

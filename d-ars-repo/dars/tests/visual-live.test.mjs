@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { menuReply, cardAction, noticeText, idleHint, LIVE_SPEAK_PROMPT } from '../lib/visualLive.js';
+import { menuReply, cardAction, noticeText, idleHint, LIVE_SPEAK_PROMPT, introText, DEMO_INTRO, pollStopMessage } from '../lib/visualLive.js';
 
 const MENU = ['SHOW_WELFARE_FORM', 'SHOW_TRIO_MATCH', 'SHOW_SAFETY_CHECK', 'SHOW_CARD_POINTS', 'TRANSFER_COORDINATOR'];
 const PAGE = readFileSync(new URL('../app/visual/page.jsx', import.meta.url), 'utf8');
@@ -75,6 +75,30 @@ test('6. 화면은 위 판정을 쓰고, live 에서 견본 카드·자동 시�
 test('7. live 에서 콜봇에서 온 노드 카드는 견본 이름·값을 숨긴다', () => {
   assert.match(PAGE, /<NodeCard node=\{m\.node\} S=\{S\} live=\{live\} \/>/);
   assert.match(PAGE, /function NodeCard\(\{ node, S, live \}\)/);
+});
+
+// ── 다시 봄(12-28 밤) ──
+test('9. 첫 안내: 체험은 종전 문장, live 는 「메뉴에서 바로 시작」을 말하지 않는다', () => {
+  assert.equal(introText(false), DEMO_INTRO);
+  assert.match(DEMO_INTRO, /메뉴에서 바로 시작/);
+  assert.doesNotMatch(introText(true), /메뉴에서 바로 시작|체험/);
+  assert.ok(introText(true).endsWith(LIVE_SPEAK_PROMPT));
+  assert.match(PAGE, /useState\(\[\{ who: 'bot', text: introText\(false\) \}\]\)/);
+  assert.match(PAGE, /setLive\(true\);\s*setMsgs\(\[\{ who: 'bot', text: introText\(true\) \}\]\)/);
+});
+
+test('10. 주소 만료(410)·위조(401)는 끝없이 다시 묻지 않고 까닭을 알린다, 그 밖의 실패는 종전대로', () => {
+  assert.match(pollStopMessage(410), /사용 시간이 지났습니다/);
+  assert.match(pollStopMessage(401), /올바르지 않습니다/);
+  for (const s of [410, 401]) assert.match(pollStopMessage(s), /음성 안내로 계속/);
+  for (const s of [200, 404, 429, 500, 503, 0, undefined, null]) assert.equal(pollStopMessage(s), null, String(s));
+  // 화면: 멈춤 판정이 연속 실패 세기보다 먼저, 멈추면 타이머를 끄고 문구를 띄운다
+  const i = PAGE.indexOf('pollStopMessage(r.status)');
+  assert.ok(i > 0 && i < PAGE.indexOf('if (failure || !r.ok) { mark(false); return; }'));
+  assert.match(PAGE, /if \(stop\) \{ clearInterval\(timer\);/);
+  assert.match(PAGE, /\{stopMsg \|\| \(lost \? SCREEN_LOST_MESSAGE : ''\)\}/);
+  // 타이머를 첫 조회보다 먼저 잡아, 첫 조회가 410 이어도 끌 타이머가 있다
+  assert.ok(PAGE.indexOf('timer = setInterval(poll') < PAGE.indexOf('    poll();'));
 });
 
 test('8. 단추를 콜봇이나 접수 API 에 새로 잇지 않았다', () => {

@@ -1,4 +1,4 @@
-import { hasDB, sql, safe } from '@/lib/db';
+import { hasDB, sql, safe, insertWithId } from '@/lib/db';
 import { demoDocs } from '@/lib/demo';
 import { readJson, badRequest, clampStr } from '@/lib/validate';
 import { guardWrite } from '@/lib/auth';
@@ -56,10 +56,16 @@ export async function POST(req) {
   if (denied) return denied;
   const b = await readJson(req);
   if (!b) return badRequest('invalid json');
-  const id = clampStr(b.id, 40) || 'D' + Date.now().toString().slice(-4);
+  const givenId = clampStr(b.id, 40);
+  const makeId = (n) => n === 0 ? 'D' + Date.now().toString().slice(-4) : 'D' + String(Math.floor(Math.random() * 1e6)).padStart(6, '0');
+  const id = givenId || makeId(0);
   const biz = clampStr(b.biz, 80) || '-';
   const name = clampStr(b.name, 120) || '새 서류';
   if (!hasDB) return Response.json({ id, biz, name, req:0, sent:0, done:0, in_use:true }, { status:201 });
-  const row = await safe(async () => (await sql`insert into docs (id,biz,name) values (${id}, ${biz}, ${name}) returning *`)[0], { id, biz, name, req:0, sent:0, done:0, in_use:true });
-  return Response.json(row, { status:201 });
+  // 다시 봄(D9): 종전에는 DB 오류에도 만든 것처럼 201 과 가짜 행을 줬다(새로 고침하면 사라짐) → 503.
+  // 같은 번호가 이미 있으면 409, 자동 번호가 겹치면 새 번호로 다시.
+  const r = await insertWithId({ givenId, makeId: (n) => (n === 0 ? id : makeId(n)),
+    run: async (rid) => (await sql`insert into docs (id,biz,name) values (${rid}, ${biz}, ${name}) returning *`)[0] });
+  if (r.res) return r.res;
+  return Response.json(r.row, { status:201 });
 }

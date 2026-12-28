@@ -10,17 +10,23 @@ process.env.CPAAS_PROVIDER = 'mock';
 await import('./aliasloader.mjs');
 
 const { neonConfig } = await import('@neondatabase/serverless');
-let mode = 'error';      // 'error' | 'empty' | 'row'
+let mode = 'error';      // 'error' | 'empty' | 'row' | 'dup'(같은 번호, Postgres 23505)
+let queue = [];          // 차례로 쓸 모드(비면 mode)
 let calls = 0;
+const sentIds = [];      // 만들기 요청에 실린 번호(자동 번호 다시 만들기 확인용)
 const ROW = { id: 'SC-1', name: '배송 문의', type: '인바운드', status: '운영', version: 3, nodes: [], node: 'SHOW_DOCS', step: 2, scenario: 'SC-1' };
-neonConfig.fetchFunction = async () => {
+neonConfig.fetchFunction = async (_url, init) => {
   calls++;
-  if (mode === 'error') throw new TypeError('fetch failed');
+  const m = queue.length ? queue.shift() : mode;
+  try { const q = JSON.parse(init?.body || '{}'); if (/^insert/i.test(q.query || '')) sentIds.push(q.params?.[0]); } catch {}
+  if (m === 'error') throw new TypeError('fetch failed');
+  if (m === 'dup') return new Response(JSON.stringify({ message: 'duplicate key value violates unique constraint', code: '23505' }),
+    { status: 400, headers: { 'content-type': 'application/json' } });
   // neon 은 글자 배열(raw text, array mode)로 받아 열 형식 번호로 되돌린다: 23=int4, 114=json, 25=text
   const TYPE = { version: 23, step: 23, nodes: 114 };
   const keys = Object.keys(ROW);
   const fields = keys.map((name) => ({ name, dataTypeID: TYPE[name] || 25 }));
-  const rows = mode === 'row' ? [keys.map((k) => (typeof ROW[k] === 'object' ? JSON.stringify(ROW[k]) : String(ROW[k])))] : [];
+  const rows = m === 'row' ? [keys.map((k) => (typeof ROW[k] === 'object' ? JSON.stringify(ROW[k]) : String(ROW[k])))] : [];
   return new Response(JSON.stringify({ command: 'SELECT', rowCount: rows.length, rows, fields, rowAsArray: false }),
     { status: 200, headers: { 'content-type': 'application/json' } });
 };
@@ -101,6 +107,64 @@ test('6. 상태 조회가 거듭 503 이면 화면 판정이 끊김(음성 안�
   mode = 'row';
   const r = await state.GET(getState(signLink('VS-D9-LOST')));
   assert.equal(pollNext(h, r.ok).lost, false, '다시 되면 바로 회복');
+});
+
+// ── 다시 봄(12-28 밤): 같은 종류의 빈틈(삭제, 문서 만들기)과 번호 겹침 ──
+const docsList = await import('../app/api/docs/route.js');
+const { httpMessage } = await import('../lib/fetchJson.js');
+const del = (url) => new Request(url, { method: 'DELETE' });
+
+test('8. 시나리오 삭제도 DB 오류면 ok:true 가 아니라 503, 이미 없는 번호는 종전처럼 ok', async () => {
+  queue = []; mode = 'error';
+  const r = await one.DELETE(del('http://x/api/scenarios/SC-1'), { params: { id: 'SC-1' } });
+  assert.equal(r.status, 503);
+  assert.equal((await r.json()).ok, false);
+  mode = 'empty';
+  const ok = await one.DELETE(del('http://x/api/scenarios/SC-NONE'), { params: { id: 'SC-NONE' } });
+  assert.equal(ok.status, 200);
+  assert.equal((await ok.json()).ok, true);
+});
+
+test('9. 문서 만들기: DB 오류면 가짜 행과 201 이 아니라 503, 정상이면 201', async () => {
+  queue = []; mode = 'error';
+  const r = await docsList.POST(post('http://x/api/docs', { biz: '반품 교환', name: '새 서류' }));
+  assert.equal(r.status, 503);
+  const d = await r.json();
+  assert.equal(d.ok, false);
+  assert.equal(d.id, undefined, '만든 것처럼 번호를 돌려주지 않는다');
+  mode = 'row';
+  assert.equal((await docsList.POST(post('http://x/api/docs', { name: '새 서류' }))).status, 201);
+});
+
+test('10. 사용자가 준 번호가 이미 있으면 409(다시 해도 같으니 503 아님), 다시 넣지 않는다', async () => {
+  for (const [route, url] of [[list, 'http://x/api/scenarios'], [docsList, 'http://x/api/docs']]) {
+    queue = []; mode = 'dup'; sentIds.length = 0;
+    const r = await route.POST(post(url, { id: 'SAME-1', name: '이름' }));
+    assert.equal(r.status, 409, url);
+    const d = await r.json();
+    assert.equal(d.code, 'DUPLICATE_ID');
+    assert.doesNotMatch(JSON.stringify(d), /unique constraint/, '내부 상세를 싣지 않는다');
+    assert.deepEqual(sentIds, ['SAME-1'], '한 번만 넣어 본다');
+  }
+  assert.match(httpMessage(409), /이미 있습니다/);
+});
+
+test('11. 자동 번호가 겹치면 새 번호로 다시 넣어 만들고, 세 번 모두 겹치면 409', async () => {
+  for (const [route, url, prefix] of [[list, 'http://x/api/scenarios', 'SC-'], [docsList, 'http://x/api/docs', 'D']]) {
+    queue = ['dup']; mode = 'row'; sentIds.length = 0;
+    const ok = await route.POST(post(url, { name: '이름' }));
+    assert.equal(ok.status, 201, url);
+    assert.equal(sentIds.length, 2);
+    assert.notEqual(sentIds[0], sentIds[1], '두 번째는 다른 번호');
+    assert.ok(sentIds.every((x) => x.startsWith(prefix)));
+    queue = []; mode = 'dup'; sentIds.length = 0;
+    const no = await route.POST(post(url, { name: '이름' }));
+    assert.equal(no.status, 409);
+    assert.equal(sentIds.length, 3, '끝없이 되풀이하지 않는다');
+    // 겹침 다음 DB 오류는 409 가 아니라 503
+    queue = ['dup', 'error']; mode = 'row';
+    assert.equal((await route.POST(post(url, { name: '이름' }))).status, 503);
+  }
 });
 
 test('7. 시험이 가짜 DB 에만 요청했다', () => {

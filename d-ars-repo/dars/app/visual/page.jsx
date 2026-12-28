@@ -2,7 +2,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { pollInitial, pollNext, SCREEN_LOST_MESSAGE, SCREEN_POLL_INTERVAL_MS, SCREEN_POLL_TIMEOUT_MS } from '@/lib/ivrFallback';
 import { fetchOnce } from '@/lib/fetchJson';
-import { menuReply, cardAction, noticeText, idleHint } from '@/lib/visualLive';
+import { menuReply, cardAction, noticeText, idleHint, introText, pollStopMessage } from '@/lib/visualLive';
 
 // 보이는 ARS 고객 화면 데모 — 통화 중 화면 동반 안내 시연
 // 콜봇 events node 키(합의안): SHOW_WELFARE_FORM · SHOW_TRIO_MATCH · SHOW_SAFETY_CHECK
@@ -25,7 +25,7 @@ const MENU = [
 const NODE_STEP = { SHOW_WELFARE_FORM: 2, SHOW_TRIO_MATCH: 2, SHOW_SAFETY_CHECK: 3, SHOW_CARD_POINTS: 3, TRANSFER_COORDINATOR: 3, SHOW_DOCS: 4 };
 
 export default function Visual() {
-  const [msgs, setMsgs] = useState([{ who: 'bot', text: '통화가 연결되면 음성 안내와 함께 이 화면에 안내 내용이 표시됩니다. 아래 메뉴에서 바로 시작할 수도 있습니다.' }]);
+  const [msgs, setMsgs] = useState([{ who: 'bot', text: introText(false) }]);
   const [step, setStep] = useState(0);
   const [listening, setListening] = useState(false);
   const [typing, setTyping] = useState(false);
@@ -35,6 +35,8 @@ export default function Visual() {
   // 실시간 연동 중 서버 상태 조회가 연속 실패하면 true — 화면이 조용히 멈추는 대신
   // "음성 안내로 계속" 을 알린다(장애 폴백 계약 · lib/ivrFallback). 성공 1회로 즉시 복구.
   const [lost, setLost] = useState(false);
+  // 주소 만료(410)·위조(401)면 조회를 멈추고 이 문구를 띄운다(lib/visualLive.pollStopMessage).
+  const [stopMsg, setStopMsg] = useState(null);
   const runId = useRef(0);
   const boxRef = useRef(null);
   const scale = (GENS.find((g) => g.k === gen) || GENS[0]).scale;
@@ -70,7 +72,9 @@ export default function Visual() {
     const s = params.get('s');
     if (!s) return;               // 세션 토큰 없으면 데모 모드
     setLive(true);
+    setMsgs([{ who: 'bot', text: introText(true) }]);   // live 첫 안내는 「메뉴에서 바로 시작」을 말하지 않는다
     let lastNode = null;
+    let timer = null;
     let health = pollInitial();
     const mark = (ok) => { health = pollNext(health, ok); if (alive) setLost(health.lost); };
     const poll = async () => {
@@ -87,6 +91,8 @@ export default function Visual() {
         const { res: r, failure, data: d } = await fetchOnce(`/api/visual/state?s=${encodeURIComponent(s)}`, {
           cache: 'no-store', json: true, timeout: SCREEN_POLL_TIMEOUT_MS,
         });
+        const stop = !failure && r ? pollStopMessage(r.status) : null;
+        if (stop) { clearInterval(timer); if (alive) { setLost(false); setStopMsg(stop); } return; }
         if (failure || !r.ok) { mark(false); return; }
         if (!alive) return;
         // 본문을 못 받은 것도(상한·JSON 아님) **실패로 센다** — 노드를 알 수 없으면 화면은
@@ -102,8 +108,8 @@ export default function Visual() {
         if (d.status === '완료') setStep(4);
       } catch { mark(false); /* 네트워크 오류 — 연속 실패만 누적, 다음 폴링에서 재시도 */ }
     };
+    timer = setInterval(poll, SCREEN_POLL_INTERVAL_MS);
     poll();
-    const timer = setInterval(poll, SCREEN_POLL_INTERVAL_MS);
     return () => { alive = false; clearInterval(timer); };
     // 최초 마운트 시 1회만 폴링 셋업(언마운트에서 clearInterval). push 는 의도적으로 최신 클로저를
     // 다시 구독하지 않는 run-once 이펙트 → deps 를 비워둔다.
@@ -162,8 +168,8 @@ export default function Visual() {
             {noticeText(live)}</div>
           {/* 장애 폴백 안내: 항상 DOM 에 두고(display:none 이면 aria-live 낭독이 누락된다) 끊겼을 때만 내용·높이를 채운다.
               색 대비: #9f1239 on #fbe2e7 ≈ 6.5:1 (어르신 배율에도 S() 로 확대). */}
-          <div role="status" aria-live="assertive" style={{ background: '#fbe2e7', borderBottom: lost ? '1px solid #f3cbd5' : 0, color: '#9f1239', fontSize: S(13), fontWeight: 700, padding: lost ? '9px 16px' : 0, lineHeight: 1.45 }}>
-            {lost ? SCREEN_LOST_MESSAGE : ''}</div>
+          <div role="status" aria-live="assertive" style={{ background: '#fbe2e7', borderBottom: (lost || stopMsg) ? '1px solid #f3cbd5' : 0, color: '#9f1239', fontSize: S(13), fontWeight: 700, padding: (lost || stopMsg) ? '9px 16px' : 0, lineHeight: 1.45 }}>
+            {stopMsg || (lost ? SCREEN_LOST_MESSAGE : '')}</div>
           <div style={{ display: 'flex', gap: 6, padding: '9px 14px 4px', alignItems: 'center' }}>
             <span style={{ fontSize: 12, color: '#64748b', fontWeight: 700 }}>세대별 화면</span>
             {GENS.map((g) => (

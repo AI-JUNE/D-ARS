@@ -35,6 +35,10 @@ export async function PUT(req, { params }) {
 export async function DELETE(req, { params }) {
   const denied = await guardWrite(req, 'admin');   // 삭제는 admin 이상
   if (denied) return denied;
-  await safe(() => sql`delete from scenarios where id=${params.id}`, null);
+  if (!hasDB) return Response.json({ ok: true });
+  // 다시 봄(D9): 삭제도 DB 오류를 ok:true 로 덮지 않는다(새로 고침하면 되살아나는 시나리오 방지) → 503.
+  // 이미 없는 번호는 지우려던 결과와 같으므로 종전처럼 ok:true(두 번 눌러도 오류가 아님).
+  const r = await attempt(() => sql`delete from scenarios where id=${params.id}`);
+  if (!r.ok) return dbUnavailable();
   return Response.json({ ok: true });
 }
