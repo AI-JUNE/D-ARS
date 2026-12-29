@@ -50,7 +50,10 @@ async function handleInbound(req) {
     on conflict (id) do nothing returning id`, null);
   const isExisting = Array.isArray(inserted) ? inserted.length === 0 : false;
 
-  if (gen) await safe(() => sql`update visual_sessions set gen = ${gen} where id = ${id}`, null);
+  // 세대 저장은 기다리지 않고 문자 발송과 함께 진행한다(D38 다시 봄). 종전에는 이것을 기다린 뒤에야
+  // 「보내는 중」을 기록해, 같은 통화의 동시 재시도가 그 사이에 판정하면 문자는 나갔는데 ivr(unconfirmed)라고 답했다.
+  // insert 다음부터 기록까지 await 가 없어야 한다. safe 는 throw 하지 않는다. 링크에는 gen 이 실려 있다.
+  const genSaved = gen ? safe(() => sql`update visual_sessions set gen = ${gen} where id = ${id}`, null) : null;
   const token = signLink(id);
   const link = `${baseUrl()}/visual?s=${token}${gen ? `&gen=${gen}` : ''}`;
 
@@ -62,6 +65,7 @@ async function handleInbound(req) {
     id, hasMobile: !!to, isExisting, provider: PROVIDER,
     send: () => sendSms(to || from, `[복지 보이는 ARS] 상담 화면을 열어주세요 (15분 유효): ${link}`),
   });
+  if (genSaved) await genSaved;   // 답하기 전에 세대 저장을 마친다(화면 첫 조회가 서버 값을 읽게)
 
   return Response.json({ ok: true, provider: PROVIDER, sessionId: id, callId, idempotent: isExisting, link, sms, ...fallbackEnvelope(decideInbound({ sms })) });
 }

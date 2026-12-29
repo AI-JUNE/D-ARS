@@ -20,10 +20,16 @@ globalThis.fetch = async () => {
 
 const { neonConfig } = await import('@neondatabase/serverless');
 let dbMode = 'ok';
+let genDelayMs = 0;   // 세대 저장(update ... set gen)만 늦게 답하게(실제 DB 지연 흉내)
 const ids = new Set();
 neonConfig.fetchFunction = async (_u, init) => {
   if (dbMode === 'error') throw new TypeError('fetch failed');
   const { query, params } = JSON.parse(init?.body || '{}');
+  if (/set gen/i.test(query)) {
+    // 숫자면 모든 세대 저장을 그만큼, 배열이면 n번째 세대 저장을 n번째 값만큼 늦춘다(첫 호출만 느린 경우).
+    const d = Array.isArray(genDelayMs) ? (genDelayMs.shift() ?? 0) : genDelayMs;
+    if (d) await new Promise((r) => setTimeout(r, d));
+  }
   let rows = [];
   if (/insert into visual_sessions/i.test(query)) {
     if (!ids.has(params[0])) { ids.add(params[0]); rows = [[params[0]]]; }
@@ -46,7 +52,7 @@ async function call(callId, from = '01012345678', extra = {}) {
   }));
   return { status: res.status, body: await res.json() };
 }
-const reset = () => { sent = 0; smsUp = true; hold = null; dbMode = 'ok'; };
+const reset = () => { sent = 0; smsUp = true; hold = null; dbMode = 'ok'; genDelayMs = 0; };
 
 test('1. 재현: 1차 공급자 500 → ivr, 공급자 복구 뒤 같은 통화 → 다시 보내 성공해 visual', async () => {
   reset(); smsUp = false;
@@ -136,11 +142,11 @@ test('6. 동시에 들어온 같은 통화 두 번은 발송 하나를 함께 �
 });
 
 test('6-2. 다시 봄: 회선 세대(gen)가 있는 통화도 동시 두 번은 발송 하나, 둘 다 visual(보낸 문자를 ivr 로 말하지 않음)', async () => {
-  for (const gen of ['youth', 'senior', 'family']) {
-    reset();
+  for (const [gen, delay] of [['youth', 0], ['senior', 0], ['family', 0], ['youth', 15], ['senior', 40], ['family', [60, 0]]]) {
+    reset(); genDelayMs = Array.isArray(delay) ? [...delay] : delay;
     let release; hold = new Promise((r) => { release = r; });
-    const p1 = call(`D38-H-${gen}`, '01012345678', { gen });
-    const p2 = call(`D38-H-${gen}`, '01012345678', { gen });
+    const p1 = call(`D38-H-${gen}-${delay}`, '01012345678', { gen });
+    const p2 = call(`D38-H-${gen}-${delay}`, '01012345678', { gen });
     await new Promise((r) => setTimeout(r, 20));
     release();
     const [a, b] = await Promise.all([p1, p2]);
@@ -149,6 +155,27 @@ test('6-2. 다시 봄: 회선 세대(gen)가 있는 통화도 동시 두 번은 
     assert.equal(b.body.fallback.mode, 'visual', `${gen}: 문자는 나갔는데 둘째 답이 unconfirmed(ivr)이면 안 됨`);
     assert.match(a.body.link, new RegExp(`&gen=${gen}$`), '링크의 gen 그대로');
   }
+  // 답은 세대 저장이 끝난 뒤에 나간다(화면 첫 조회가 서버 값을 읽게)
+  reset(); genDelayMs = 30;
+  let genDone = false;
+  const before = neonConfig.fetchFunction;
+  neonConfig.fetchFunction = async (u, init) => {
+    const r = await before(u, init);
+    if (/set gen/i.test(JSON.parse(init?.body || '{}').query || '')) genDone = true;
+    return r;
+  };
+  try {
+    const r = await call('D38-H-order', '01012345678', { gen: 'family' });
+    assert.equal(genDone, true, '답하기 전에 세대 저장 끝');
+    assert.equal(r.body.fallback.mode, 'visual');
+  } finally { neonConfig.fetchFunction = before; }
+  // 소스: insert 와 문자 기록 사이에 세대 저장을 기다리지 않음
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../app/api/cpaas/voice/route.js', import.meta.url), 'utf8');
+  const between = src.slice(src.indexOf('on conflict (id) do nothing'), src.indexOf('const sms = await sendLinkSmsOnce'))
+    .split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
+  assert.doesNotMatch(between, /\bawait\b/, 'insert 뒤 문자 기록 전에 await 없음');
+  assert.ok(src.indexOf('if (genSaved) await genSaved;') > src.indexOf('sendLinkSmsOnce(linkSmsLedger'));
   // gen 저장이 DB 오류여도 문자와 답은 그대로
   reset(); dbMode = 'error';
   const r = await call('D38-H-dberr', '01012345678', { gen: 'youth' });
