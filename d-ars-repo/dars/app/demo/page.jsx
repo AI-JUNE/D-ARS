@@ -6,6 +6,7 @@ import { datedTask } from './dates';
 import DemoIcon from './DemoIcon';
 import DemoStats from './DemoStats';
 import { shownLabel, inputLabel, MENU_LABEL_MAX } from './menuLabels';
+import { speakCaption, stopSpeaking } from './speak';
 
 const CAPTIONS = {
   sms: '고객님, 화면으로 보면서 처리하실 수 있게 문자를 보내 드렸습니다.',
@@ -40,13 +41,13 @@ export default function DemoPage() {
     if (i === 0) setScreen('verify');
     else setScreen('info');
   };
+  // 음성 합성이 없거나 읽지 못하면 까닭을 한 줄로 알린다(종전에는 눌러도 아무 반응이 없었다).
+  const [speakNote, setSpeakNote] = useState('');
+  useEffect(() => { setSpeakNote(''); stopSpeaking(window); }, [screen]);
   const speak = () => {
-    try {
-      const u = new SpeechSynthesisUtterance(CAPTIONS[screen]);
-      u.lang = 'ko-KR';
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(u);
-    } catch { /* 음성 합성이 없는 브라우저에서는 자막만 본다 */ }
+    setSpeakNote('');
+    const note = speakCaption(window, CAPTIONS[screen], setSpeakNote);
+    if (note) setSpeakNote(note);
   };
 
   return (
@@ -174,6 +175,7 @@ export default function DemoPage() {
               <button type="button" onClick={speak}><DemoIcon name="sound" /> 음성으로 듣기</button>
               <button type="button" onClick={() => setScreen('agent')}><DemoIcon name="agent" /> 상담사 연결</button>
             </div>
+            {speakNote ? <p className="vd-ai" role="alert">{speakNote}</p> : null}
             <div className="vd-ai">음성 안내는 인공지능이 응대할 수 있습니다.</div>
           </div>
         </div>
