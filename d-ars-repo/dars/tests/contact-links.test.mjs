@@ -61,12 +61,15 @@ test('5. 링크가 가리키는 값: tel 은 숫자만, 메일 두 출처는 같
 // D46: 운영 앞단이 서버 글의 메일 주소를 바꿔 보내도 이어 붙일 글이 달라지지 않게, 서버 글에 메일 주소 꼴을 두지 않는다.
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-const loadMail = async () => (await import('../app/MailLink.js')).default;
+const MAIL_SHAPE = /[^<>\s@]+@[^<>\s@]+\.[a-z]{2,}/i;
+const loadMail =async () => (await import('../app/MailLink.js')).default;
 
 test('6. 메일 링크 부품: 서버 글에 메일 주소 꼴과 mailto 가 없고, 글자는 그대로 이어 읽힌다', async () => {
   const MailLink = await loadMail();
   const html = renderToStaticMarkup(h(MailLink, { address: COMPANY.email }));
-  assert.ok(!/[^<>s@]+@[^<>s@]+.[a-z]{2,}/i.test(html), '메일 주소 꼴 없음: ' + html);
+  assert.ok(!MAIL_SHAPE.test(html), '메일 주소 꼴 없음: ' + html);
+  // 실패 경로: 검사 식이 실제 메일 꼴을 잡는다(이름이 s 로 끝나도)
+  assert.ok(MAIL_SHAPE.test('ecs@gowon.co.kr') && MAIL_SHAPE.test('a@b.kr'), '검사 식이 메일 꼴을 잡음');
   assert.ok(!html.includes('mailto:'), 'mailto 없음');
   assert.equal(html.replace(/<[^>]+>/g, ''), COMPANY.email, '글자는 주소 그대로');
 });
