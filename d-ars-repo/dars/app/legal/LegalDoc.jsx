@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import MailLink from '../MailLink';
 import { LEGAL_META } from '@/lib/legalContent';
 import { displayBody } from '@/lib/legalDisplay';
 
@@ -42,7 +43,7 @@ export default function LegalDoc({ title, sections }) {
         </div>
         <footer style={{ color:MUT, fontSize:12.5, textAlign:'center', padding:'24px 0 8px', lineHeight:1.8 }}>
           {/* D45: 글자로만 있어 휴대폰에서 눌러 메일을 쓸 수 없었다 */}
-          문의: <a href={`mailto:${LEGAL_META.contactEmail}`} style={{ color:TR }}>{LEGAL_META.contactEmail}</a><br/>
+          문의: <MailLink address={LEGAL_META.contactEmail} style={{ color:TR }} /><br/>
           <Link href="/legal/terms" style={{ color:TR, textDecoration:'none', margin:'0 10px' }}>이용약관</Link>
           <Link href="/legal/privacy" style={{ color:TR, textDecoration:'none', margin:'0 10px' }}>개인정보처리방침</Link>
           <Link href="/pricing" style={{ color:TR, textDecoration:'none', margin:'0 10px' }}>요금제</Link>

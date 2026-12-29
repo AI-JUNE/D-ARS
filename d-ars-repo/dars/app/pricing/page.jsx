@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import MailLink from '../MailLink';
 import { LEGAL_META } from '@/lib/legalContent';
 import { PLANS } from '@/lib/plans';
 import { inquiryHref } from '@/lib/inquiry';
@@ -95,7 +96,7 @@ export default function PricingPage() {
         <p style={{ textAlign:'center', color:MUT, fontSize:12.5, lineHeight:1.7, marginTop:16 }}>
           모든 요금은 부가가치세 별도이며, 실제 계약 및 과금 조건은 개별 계약에 따릅니다.<br/>
           {/* D45: 글자로만 있어 휴대폰에서 눌러 메일을 쓸 수 없었다 */}
-          문의: <a href={`mailto:${LEGAL_META.contactEmail}`} style={{ color:TR }}>{LEGAL_META.contactEmail}</a>
+          문의: <MailLink address={LEGAL_META.contactEmail} style={{ color:TR }} />
         </p>
 
         <footer style={{ color:MUT, fontSize:12.5, textAlign:'center', padding:'20px 0 8px', lineHeight:1.8 }}>

@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import MailLink from './MailLink';
 import { submitInquiry, rejectMessage, planNameFromId, withUrlPlan, withCardPlan, COMPANY, PRIVACY_URL, LIMITS, CONSENT_NOTICE } from '@/lib/inquiry';
 import { PLANS } from '@/lib/plans';
 
@@ -119,7 +120,7 @@ export default function InquiryForm() {
                   ? <>접수하지 못했습니다. {why} 쓰신 내용은 그대로 있습니다. 아래 연락처로 직접 문의하셔도 됩니다.</>
                   : <>접수 여부를 확인하지 못했습니다. 이미 접수됐을 수 있으니, 다시 보내기 전에 아래 연락처로 확인해 주십시오. 쓰신 내용은 그대로 있습니다.</>}
                 <br />
-                이메일 <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>, 대표 전화 <a href={`tel:${COMPANY.phone.replace(/-/g, '')}`}>{COMPANY.phone}</a>
+                이메일 <MailLink address={COMPANY.email} />, 대표 전화 <a href={`tel:${COMPANY.phone.replace(/-/g, '')}`}>{COMPANY.phone}</a>
               </div>
             )}
             <button type="submit" className="btn btn-primary" disabled={state === 'sending'} style={{ justifyContent: 'center' }}>
@@ -128,7 +129,7 @@ export default function InquiryForm() {
           </form>
         )}
         <p style={{ margin: '14px 0 0', fontSize: 14, color: 'var(--body)' }}>
-          양식을 쓰기 어려우면 <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a> 또는 대표 전화 <a href={`tel:${COMPANY.phone.replace(/-/g, '')}`}>{COMPANY.phone}</a> 로 문의하십시오.
+          양식을 쓰기 어려우면 <MailLink address={COMPANY.email} /> 또는 대표 전화 <a href={`tel:${COMPANY.phone.replace(/-/g, '')}`}>{COMPANY.phone}</a> 로 문의하십시오.
         </p>
       </div>
     </section>
