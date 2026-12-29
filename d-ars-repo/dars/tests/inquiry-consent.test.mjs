@@ -79,3 +79,17 @@ test('8. 첫 화면 본문(랜딩 템플릿)에 가운뎃점이 없다(CSS·HTML
   assert.ok(start > 0 && end > start, '랜딩 템플릿 위치');
   assert.equal(stripComments(page.slice(start, end)).includes(DOT), false);
 });
+
+// D42 다시 봄: 처음 온 손님이 첫 화면 다음에 여는 요금, 로그인, 체험 화면과 그 화면이 그리는 자료에도 없다.
+test('9. 요금, 로그인, 체험 화면과 그 자료 글에 가운뎃점이 없다(주석 제외)', () => {
+  const files = [
+    '../app/pricing/page.jsx', '../lib/plans.js', '../app/login/page.jsx',
+    '../app/demo/page.jsx', '../app/demo/industries.js', '../app/demo/dates.js',
+    '../app/demo/menuLabels.js', '../app/demo/speak.js', '../app/demo/DemoStats.jsx',
+  ];
+  for (const f of files) {
+    const url = new URL(f, import.meta.url);
+    assert.ok(existsSync(url), f);
+    assert.equal(stripComments(readFileSync(url, 'utf8')).includes(DOT), false, f);
+  }
+});
