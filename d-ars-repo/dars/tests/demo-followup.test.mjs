@@ -24,6 +24,20 @@ test('1. 완료 화면과 사용법에 첫 화면 문의 양식 링크, 요금 �
   assert.doesNotMatch(guide, /요금 안내 페이지에 있습니다/);
 });
 
+test('1-1. D43: 체험을 끝내지 않아도 상단에서 문의 양식으로 갈 수 있다(어느 화면에서나 보이는 자리)', () => {
+  const demo = read('../app/demo/page.jsx');
+  const top = demo.slice(demo.indexOf('<div className="vd-top">'), demo.indexOf('<div className="vd-tabs"'));
+  assert.ok(top.length > 0, '상단 줄 위치');
+  assert.match(top, /<nav aria-label="[^"]+"/, '링크 묶음에 이름표');
+  assert.match(top, /<Link className="vd-link" href="\/demo\/guide">사용법<\/Link>/, '사용법 링크는 그대로');
+  assert.match(top, /<Link className="vd-link" href="\/#lp-inquiry">도입 문의<\/Link>/);
+  // 상단 줄은 화면 상태(screen) 조건 밖이라 문자, 메뉴, 상담사 연결 어느 화면에서도 보인다.
+  assert.doesNotMatch(top, /screen ===/);
+  // 실패 경로: 완료 화면의 링크는 그대로 남는다(지우고 옮긴 것이 아니다).
+  const done = demo.slice(demo.indexOf("screen === 'done'"), demo.indexOf("screen === 'info'"));
+  assert.match(done, /href="\/#lp-inquiry">우리 업무로 도입 문의하기/);
+});
+
 test('2. 병원 예약 날짜는 고정값이 아니고, 여는 날보다 뒤이며 요일이 맞다', () => {
   assert.doesNotMatch(read('../app/demo/industries.js'), /\d+월 \d+일/, '자료에 고정 날짜가 없다');
   for (const iso of ['2026-12-28T12:00:00+09:00', '2027-03-01T00:00:00+09:00', '2027-06-17T23:59:00+09:00']) {

@@ -59,7 +59,11 @@ export default function DemoPage() {
           <h1>전화 중에 문자 링크를 누르면, 이 화면이 열립니다</h1>
           <p>업종을 고르고 아래 휴대폰을 직접 눌러 보세요. 앱 설치와 가입이 없습니다.</p>
         </div>
-        <Link className="vd-link" href="/demo/guide">사용법</Link>
+        {/* D43: 끝까지 눌러야만 문의 링크가 보여, 중간에 멈춘 손님은 문의로 갈 길이 없었다. 같은 모양의 링크를 옆에 둔다. */}
+        <nav aria-label="체험 화면 바로 가기" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+          <Link className="vd-link" href="/demo/guide">사용법</Link>
+          <Link className="vd-link" href="/#lp-inquiry">도입 문의</Link>
+        </nav>
       </div>
       <div className="vd-tabs" role="group" aria-label="업종">
         {INDUSTRIES.map((x) => (
