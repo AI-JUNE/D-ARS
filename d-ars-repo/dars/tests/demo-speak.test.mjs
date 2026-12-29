@@ -50,14 +50,13 @@ test('3. 읽기 요청이 바로 실패하면 「읽지 못했습니다」', () 
 test('4. 시작 뒤 브라우저 오류는 알리고, 화면을 넘겨 끊은 것은 알리지 않음', () => {
   const w = fakeWin();
   const got = [];
-  speakCaption(w, '안내', (m) => got.push(m));
-  const u = w.spoken[0];
-  u.onerror({ error: 'interrupted' });
-  u.onerror({ error: 'canceled' });
+  const errorOnce = (ev) => { speakCaption(w, '안내', (m) => got.push(m)); w.spoken.at(-1).onerror(ev); };
+  errorOnce({ error: 'interrupted' });
+  errorOnce({ error: 'canceled' });
   assert.deepEqual(got, []);
-  u.onerror({ error: 'synthesis-failed' });
-  u.onerror({ error: 'not-allowed' });
-  u.onerror(undefined);
+  errorOnce({ error: 'synthesis-failed' });
+  errorOnce({ error: 'not-allowed' });
+  errorOnce(undefined);
   assert.deepEqual(got, [SPEAK_FAILED, SPEAK_FAILED, SPEAK_FAILED]);
   const w2 = fakeWin();
   speakCaption(w2, '안내');
@@ -87,5 +86,36 @@ test('7. 화면 연결: 단추가 speakCaption 을 쓰고, 까닭 줄은 있을 
   assert.match(src, /speakCaption\(window, CAPTIONS\[screen\], setSpeakNote\)/);
   assert.match(src, /\{speakNote \? <p className="vd-ai" role="alert">\{speakNote\}<\/p> : null\}/);
   assert.match(src, /useEffect\(\(\) => \{ setSpeakNote\(''\); stopSpeaking\(window\); \}, \[screen\]\)/);
+  assert.match(src, /useEffect\(\(\) => \(\) => stopSpeaking\(window\), \[\]\)/, '체험 화면을 떠나면 멈춤');
   assert.doesNotMatch(src, /new SpeechSynthesisUtterance/, '예전처럼 오류를 조용히 삼키는 식이 남지 않음');
+});
+
+// 다시 봄(12-29 저녁): 앞 안내의 오류가 늦게 와도 지금 화면에 엉뚱한 알림을 띄우지 않는다.
+test('8. 다른 안내로 바꾼 뒤 앞 안내의 늦은 오류는 알리지 않고, 지금 안내의 오류만 알림', () => {
+  const w = fakeWin();
+  const got = [];
+  speakCaption(w, '앞 화면 안내', (m) => got.push(`앞:${m}`));
+  const old = w.spoken[0];
+  speakCaption(w, '새 화면 안내', (m) => got.push(`새:${m}`));
+  const now = w.spoken[1];
+  old.onerror({ error: 'synthesis-failed' });
+  assert.deepEqual(got, [], '앞 안내 오류는 무시');
+  now.onerror({ error: 'synthesis-failed' });
+  assert.deepEqual(got, [`새:${SPEAK_FAILED}`]);
+  now.onerror({ error: 'synthesis-failed' });
+  assert.equal(got.length, 1, '같은 안내의 오류는 한 번만 알림');
+});
+
+test('9. 멈춘 뒤(화면 바뀜, 떠남) 오는 오류와 끝까지 읽은 뒤의 오류는 알리지 않음', () => {
+  const w = fakeWin();
+  const got = [];
+  speakCaption(w, '안내', (m) => got.push(m));
+  stopSpeaking(w);
+  w.spoken[0].onerror({ error: 'synthesis-failed' });
+  assert.deepEqual(got, []);
+  speakCaption(w, '안내', (m) => got.push(m));
+  w.spoken[1].onend();
+  w.spoken[1].onerror({ error: 'synthesis-failed' });
+  assert.deepEqual(got, []);
+  assert.equal(speakCaption(fakeWin({ speakThrows: true }), '안내'), SPEAK_FAILED, '바로 실패는 그대로 알림');
 });

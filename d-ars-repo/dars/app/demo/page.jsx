@@ -44,6 +44,8 @@ export default function DemoPage() {
   // 음성 합성이 없거나 읽지 못하면 까닭을 한 줄로 알린다(종전에는 눌러도 아무 반응이 없었다).
   const [speakNote, setSpeakNote] = useState('');
   useEffect(() => { setSpeakNote(''); stopSpeaking(window); }, [screen]);
+  // 체험 화면을 떠나면(다른 주소로 이동) 읽던 안내도 멈춘다.
+  useEffect(() => () => stopSpeaking(window), []);
   const speak = () => {
     setSpeakNote('');
     const note = speakCaption(window, CAPTIONS[screen], setSpeakNote);

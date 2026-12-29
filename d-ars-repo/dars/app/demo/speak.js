@@ -6,6 +6,10 @@ export const SPEAK_FAILED = '소리 내어 읽지 못했습니다. 위 음성 �
 
 const IGNORED_ERRORS = new Set(['interrupted', 'canceled']);
 
+// 다시 봄(D41): 지금 읽는 안내 하나. 멈췄거나 다른 안내로 바뀐 뒤 앞 안내의 오류가 늦게 와도
+// 새 화면에 「읽지 못했습니다」를 띄우지 않게, 오류는 지금 읽는 안내의 것만 알린다.
+let current = null;
+
 function synthOf(win) {
   try {
     const synth = win && win.speechSynthesis;
@@ -27,20 +31,26 @@ export function speakCaption(win, text, onFail) {
     const u = new s.Utter(text);
     u.lang = 'ko-KR';
     u.onerror = (e) => {
+      if (current !== u) return;
+      current = null;
       const code = e && e.error;
       if (IGNORED_ERRORS.has(code)) return;
       if (typeof onFail === 'function') onFail(SPEAK_FAILED);
     };
+    u.onend = () => { if (current === u) current = null; };
+    current = u;
     if (typeof s.synth.cancel === 'function') s.synth.cancel();
     s.synth.speak(u);
     return null;
   } catch {
+    current = null;
     return SPEAK_FAILED;
   }
 }
 
 // 화면이 바뀌면 앞 화면의 안내를 끝까지 읽지 않게 멈춘다. 음성 합성이 없으면 아무것도 하지 않는다.
 export function stopSpeaking(win) {
+  current = null;
   const s = synthOf(win);
   if (!s || typeof s.synth.cancel !== 'function') return;
   try { s.synth.cancel(); } catch { /* 멈추지 못해도 화면은 그대로 쓴다 */ }
