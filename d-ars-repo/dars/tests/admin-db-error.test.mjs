@@ -85,6 +85,35 @@ test('4. 표가 아직 없음(42P01)과 실제 0건은 200 빈 상태', async ()
   assert.match(z.headers.get('content-type'), /csv/);
 });
 
+test('4-2. 다시 봄: 표 없음과 실제 0건을 응답에서 가름(missingTables·tableMissing)', async () => {
+  reset(); mode = 'missing';
+  const j = await (await get(S, '/api/admin/settlement?month=2026-12')).json();
+  assert.deepEqual(j.missingTables, ['partners', 'organizations', 'partner_attributions'], '셋 다 없음');
+  reset(); mode = 'missing'; failOnly = 'partner_attributions'; data = SAMPLE;
+  const one = await get(S, '/api/admin/settlement?month=2026-12');
+  assert.equal(one.status, 200);
+  const oj = await one.json();
+  assert.deepEqual(oj.missingTables, ['partner_attributions'], '귀속 표만 없음');
+  reset();
+  const zero = await (await get(S, '/api/admin/settlement?month=2026-12')).json();
+  assert.deepEqual(zero.missingTables, [], '실제 0건은 빈 목록');
+  assert.equal(zero.summary.partners, 0);
+  reset(); data = SAMPLE;
+  assert.deepEqual((await (await get(S, '/api/admin/settlement?month=2026-12')).json()).missingTables, []);
+  // CSV 본문과 머리는 그대로(빠진 표 정보는 JSON 에만)
+  reset(); mode = 'missing';
+  const c = await get(S, '/api/admin/settlement?month=2026-12&format=csv');
+  assert.equal(c.status, 200);
+  assert.doesNotMatch(await c.text(), /missingTables/);
+  // 감사 기록
+  reset(); mode = 'missing';
+  assert.equal((await (await get(A, '/api/admin/audit')).json()).tableMissing, true);
+  reset();
+  const az = await (await get(A, '/api/admin/audit')).json();
+  assert.equal(az.tableMissing, false, '실제 0건');
+  assert.deepEqual(az.events, []);
+});
+
 test('5. 정상 자료는 그대로(파트너 1, 금액 미산출, CSV 첨부)', async () => {
   reset(); data = SAMPLE;
   const j = await (await get(S, '/api/admin/settlement?month=2026-12')).json();

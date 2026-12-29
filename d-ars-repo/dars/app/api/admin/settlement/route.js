@@ -69,8 +69,11 @@ export async function GET(req) {
       },
     });
   }
+  // 다시 봄(D40): 표가 아직 없어서(42P01) 빈 것과 실제 0건을 가른다 — 둘 다 「파트너 0」이라 받는 쪽이 구분하지 못했다.
+  const missingTables = [['partners', p], ['organizations', o], ['partner_attributions', a]]
+    .filter(([, r]) => r.missing).map(([t]) => t);
   return ok(
-    { ...report, source: hasDB ? 'db' : 'none', usageSource: 'none', rateProblems },
+    { ...report, source: hasDB ? 'db' : 'none', usageSource: 'none', rateProblems, missingTables },
     { headers: { 'Cache-Control': 'no-store' } },
   );
 }

@@ -53,8 +53,9 @@ export async function GET(req) {
   if (!r.ok && r.code !== PG_UNDEFINED_TABLE) return dbUnavailable();
   const rows = r.ok && Array.isArray(r.value) ? r.value : [];
 
+  // 다시 봄(D40): 표가 아직 없어 빈 것(tableMissing:true)과 실제 0건을 가른다.
   return ok(
-    { persisted: true, ...auditPage(rows, limit) },
+    { persisted: true, tableMissing: !r.ok, ...auditPage(rows, limit) },
     { headers: { 'Cache-Control': 'no-store' } },
   );
 }
