@@ -2,7 +2,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { pollInitial, pollNext, SCREEN_LOST_MESSAGE, SCREEN_POLL_INTERVAL_MS, SCREEN_POLL_TIMEOUT_MS } from '@/lib/ivrFallback';
 import { fetchOnce } from '@/lib/fetchJson';
-import { menuReply, cardAction, noticeText, idleHint, introText, pollStopMessage, genFromServer } from '@/lib/visualLive';
+import { menuReply, cardAction, noticeText, idleHint, introText, pollStopMessage, genFromServer, saveGenPick, loadGenPick } from '@/lib/visualLive';
 
 // 보이는 ARS 고객 화면 데모 — 통화 중 화면 동반 안내 시연
 // 콜봇 events node 키(합의안): SHOW_WELFARE_FORM · SHOW_TRIO_MATCH · SHOW_SAFETY_CHECK
@@ -43,7 +43,14 @@ export default function Visual() {
   const pickedGen = useRef(false);
   const genRef = useRef(gen);
   genRef.current = gen;
-  const pickGen = (k) => { pickedGen.current = true; setGen(k); };
+  // 지난번에 본 서버 세대 값과 통화 주소 토큰. 고른 값은 새로 고침해도 이어지게 탭 저장소에 남긴다(D39 다시 봄).
+  const lastServerGen = useRef(null);
+  const liveToken = useRef(null);
+  const tabStore = () => { try { return window.sessionStorage; } catch { return null; } };
+  const pickGen = (k) => {
+    pickedGen.current = true; setGen(k);
+    if (liveToken.current) saveGenPick(tabStore(), liveToken.current, k, lastServerGen.current);
+  };
   const scale = (GENS.find((g) => g.k === gen) || GENS[0]).scale;
   const S = (n) => Math.round(n * scale * 10) / 10;
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -79,7 +86,10 @@ export default function Visual() {
     setLive(true);
     setMsgs([{ who: 'bot', text: introText(true) }]);   // live 첫 안내는 「메뉴에서 바로 시작」을 말하지 않는다
     let lastNode = null;
-    let lastServerGen = GK.includes(g0) ? g0 : null;   // 주소의 gen 은 서버가 링크에 실은 값이다
+    liveToken.current = s;
+    lastServerGen.current = GK.includes(g0) ? g0 : null;   // 주소의 gen 은 서버가 링크에 실은 값이다
+    const savedPick = loadGenPick(tabStore(), s);          // 새로 고침 전에 손님이 고른 값
+    if (savedPick) { pickedGen.current = true; setGen(savedPick.gen); lastServerGen.current = savedPick.lastServer; }
     let timer = null;
     let health = pollInitial();
     const mark = (ok) => { health = pollNext(health, ok); if (alive) setLost(health.lost); };
@@ -112,8 +122,8 @@ export default function Visual() {
         }
         // 통화 중 톤 전환. D39: 손님이 고른 뒤에는 서버 값이 바뀔 때만 따른다(lib/visualLive.genFromServer).
         if (d.gen) {
-          const n = genFromServer({ current: genRef.current, server: d.gen, lastServer: lastServerGen, picked: pickedGen.current });
-          lastServerGen = n.lastServer;
+          const n = genFromServer({ current: genRef.current, server: d.gen, lastServer: lastServerGen.current, picked: pickedGen.current });
+          lastServerGen.current = n.lastServer;
           if (n.apply) setGen(n.gen);
         }
         if (d.status === '완료') setStep(4);

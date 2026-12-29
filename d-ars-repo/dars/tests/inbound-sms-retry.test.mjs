@@ -37,12 +37,12 @@ const { sessionIdFor, CPAAS_FAIL_REASONS } = await import('../lib/cpaas/index.js
 const { planLinkSms, createLinkSmsLedger, sendLinkSmsOnce, linkSmsLedger, LINK_SMS_TTL_MS } = await import('../lib/cpaas/linkSms.js');
 
 let ip = 0;
-async function call(callId, from = '01012345678') {
+async function call(callId, from = '01012345678', extra = {}) {
   ip += 1;
   const res = await voice.POST(new Request('http://x/api/cpaas/voice', {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-forwarded-for': `10.38.${ip >> 8}.${ip & 255}` },
-    body: JSON.stringify({ from, callId }),
+    body: JSON.stringify({ from, callId, ...extra }),
   }));
   return { status: res.status, body: await res.json() };
 }
@@ -133,6 +133,28 @@ test('6. 동시에 들어온 같은 통화 두 번은 발송 하나를 함께 �
   assert.equal(sent, 1);
   assert.equal(x.body.fallback.mode, 'ivr');
   assert.equal(y.body.fallback.mode, 'ivr');
+});
+
+test('6-2. 다시 봄: 회선 세대(gen)가 있는 통화도 동시 두 번은 발송 하나, 둘 다 visual(보낸 문자를 ivr 로 말하지 않음)', async () => {
+  for (const gen of ['youth', 'senior', 'family']) {
+    reset();
+    let release; hold = new Promise((r) => { release = r; });
+    const p1 = call(`D38-H-${gen}`, '01012345678', { gen });
+    const p2 = call(`D38-H-${gen}`, '01012345678', { gen });
+    await new Promise((r) => setTimeout(r, 20));
+    release();
+    const [a, b] = await Promise.all([p1, p2]);
+    assert.equal(sent, 1, gen);
+    assert.equal(a.body.fallback.mode, 'visual', gen);
+    assert.equal(b.body.fallback.mode, 'visual', `${gen}: 문자는 나갔는데 둘째 답이 unconfirmed(ivr)이면 안 됨`);
+    assert.match(a.body.link, new RegExp(`&gen=${gen}$`), '링크의 gen 그대로');
+  }
+  // gen 저장이 DB 오류여도 문자와 답은 그대로
+  reset(); dbMode = 'error';
+  const r = await call('D38-H-dberr', '01012345678', { gen: 'youth' });
+  assert.equal(r.status, 200);
+  assert.equal(sent, 1);
+  assert.equal(r.body.fallback.mode, 'visual');
 });
 
 test('7. 번호 없는 통화는 재시도여도 보내지 않고 ivr(D27 그대로), 기억에 남기지 않음', async () => {

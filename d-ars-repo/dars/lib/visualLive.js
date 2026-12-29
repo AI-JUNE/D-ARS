@@ -86,6 +86,32 @@ export function genFromServer({ current, server, lastServer = null, picked = fal
   return { apply: server !== current, gen: server, lastServer: server };
 }
 
+// D39 다시 봄(12-29): 새로 고침하면 「고른 표시」가 사라져 주소의 gen(작은 글자)으로 돌아갔다.
+// 고른 값과 그때 본 서버 값을 이 탭의 sessionStorage 에 통화 주소(토큰)별로 남겨, 다시 열면 이어 쓴다.
+// 탭을 닫으면 지워지고, 다른 통화 주소에는 쓰지 않는다. 저장이 막힌 브라우저(사생활 보호 모드 등)는
+// 종전처럼 동작한다(throw 하지 않음). 체험 화면(토큰 없음)은 남기지 않는다.
+export const GEN_PICK_KEY_PREFIX = 'dars.genPick.';
+export function genPickKey(token) {
+  return typeof token === 'string' && token ? GEN_PICK_KEY_PREFIX + token : null;
+}
+export function saveGenPick(storage, token, gen, lastServer) {
+  const key = genPickKey(token);
+  if (!key || !storage || !GEN_KEYS.includes(gen)) return false;
+  try {
+    storage.setItem(key, JSON.stringify({ gen, lastServer: GEN_KEYS.includes(lastServer) ? lastServer : null }));
+    return true;
+  } catch { return false; }
+}
+export function loadGenPick(storage, token) {
+  const key = genPickKey(token);
+  if (!key || !storage) return null;
+  try {
+    const v = JSON.parse(storage.getItem(key) || 'null');
+    if (!v || typeof v !== 'object' || !GEN_KEYS.includes(v.gen)) return null;
+    return { gen: v.gen, lastServer: GEN_KEYS.includes(v.lastServer) ? v.lastServer : null };
+  } catch { return null; }
+}
+
 // 아래 안내 줄(듣는 중, 준비 중이 아닐 때).
 export function idleHint(live) {
   return live ? `통화 안내에 맞춰 화면이 바뀝니다. ${LIVE_SPEAK_PROMPT}` : '메뉴를 누르거나 통화를 시작하세요';
