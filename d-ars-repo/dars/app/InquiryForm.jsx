@@ -102,7 +102,7 @@ export default function InquiryForm() {
             <div>
               <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 14 }}>
                 <input type="checkbox" checked={v.consent} onChange={set('consent')} aria-invalid={!!errors.consent} aria-describedby="iq-consent-notice" style={{ marginTop: 3 }} />
-                <span>개인정보 수집·이용에 동의합니다 (필수). <a href={PRIVACY_URL} target="_blank" rel="noopener noreferrer">개인정보처리방침 보기</a></span>
+                <span>개인정보 수집과 이용에 동의합니다 (필수). <a href={PRIVACY_URL} target="_blank" rel="noopener noreferrer">개인정보처리방침 보기</a></span>
               </label>
               {/* D19: 받는 항목, 쓰는 곳, 보관 기간, 거부 안내가 없어 무엇에 동의하는지 알 수 없었다 */}
               <ul id="iq-consent-notice" style={{ margin: '6px 0 0', paddingLeft: 26, fontSize: 13, color: 'var(--body)', lineHeight: 1.6 }}>
@@ -119,7 +119,7 @@ export default function InquiryForm() {
                   ? <>접수하지 못했습니다. {why} 쓰신 내용은 그대로 있습니다. 아래 연락처로 직접 문의하셔도 됩니다.</>
                   : <>접수 여부를 확인하지 못했습니다. 이미 접수됐을 수 있으니, 다시 보내기 전에 아래 연락처로 확인해 주십시오. 쓰신 내용은 그대로 있습니다.</>}
                 <br />
-                이메일 <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a> · 대표 전화 <a href={`tel:${COMPANY.phone.replace(/-/g, '')}`}>{COMPANY.phone}</a>
+                이메일 <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>, 대표 전화 <a href={`tel:${COMPANY.phone.replace(/-/g, '')}`}>{COMPANY.phone}</a>
               </div>
             )}
             <button type="submit" className="btn btn-primary" disabled={state === 'sending'} style={{ justifyContent: 'center' }}>

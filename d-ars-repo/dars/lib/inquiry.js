@@ -113,7 +113,7 @@ export function validateInquiry(values) {
       errors[k] = `${LIMIT_LABEL[k]}은(는) ${LIMITS[k].toLocaleString('ko-KR')}자까지 접수됩니다. 지금 ${n.toLocaleString('ko-KR')}자입니다. 줄여 주십시오.`;
     }
   }
-  if (v.consent !== true) errors.consent = '개인정보 수집·이용에 동의해야 접수할 수 있습니다.';
+  if (v.consent !== true) errors.consent = '개인정보 수집과 이용에 동의해야 접수할 수 있습니다.';
   return { ok: Object.keys(errors).length === 0, errors };
 }
 
@@ -140,7 +140,7 @@ export function buildPayload(values, page) {
 const REJECT_TEXT = {
   tel: '접수 서버가 전화번호를 받지 않았습니다. 휴대폰 번호나 이메일을 확인해 주십시오.',
   mail: '접수 서버가 이메일 주소를 받지 않았습니다. 주소를 확인해 주십시오.',
-  consent: '개인정보 수집·이용 동의가 확인되지 않았습니다. 동의 칸을 확인해 주십시오.',
+  consent: '개인정보 수집과 이용 동의가 확인되지 않았습니다. 동의 칸을 확인해 주십시오.',
   rate: '짧은 시간에 접수가 많아 받지 않았습니다. 10분쯤 뒤에 다시 보내 주십시오.',
 };
 // 까닭을 모르면 '' (화면은 「접수하지 못했습니다」만 보인다)
