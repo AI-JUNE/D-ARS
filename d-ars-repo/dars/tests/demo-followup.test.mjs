@@ -31,6 +31,12 @@ test('1-1. D43: 체험을 끝내지 않아도 상단에서 문의 양식으로 �
   assert.match(top, /<nav aria-label="[^"]+"/, '링크 묶음에 이름표');
   assert.match(top, /<Link className="vd-link" href="\/demo\/guide">사용법<\/Link>/, '사용법 링크는 그대로');
   assert.match(top, /<Link className="vd-link" href="\/#lp-inquiry">도입 문의<\/Link>/);
+  // 다시 봄(12-30): 두 링크가 nav 바깥에 따로 있으면 이름표가 묶지 못한다. nav 안에 둘 다 있어야 한다.
+  const nav = top.slice(top.indexOf('<nav '), top.indexOf('</nav>'));
+  assert.ok(top.indexOf('</nav>') > top.indexOf('<nav '), 'nav 가 닫힌다');
+  assert.match(nav, /href="\/demo\/guide">사용법</);
+  assert.match(nav, /href="\/#lp-inquiry">도입 문의</);
+  assert.match(nav, /flexWrap: 'wrap'/, '좁은 폭(390)에서 줄을 바꿔 넘치지 않는다');
   // 상단 줄은 화면 상태(screen) 조건 밖이라 문자, 메뉴, 상담사 연결 어느 화면에서도 보인다.
   assert.doesNotMatch(top, /screen ===/);
   // 실패 경로: 완료 화면의 링크는 그대로 남는다(지우고 옮긴 것이 아니다).
