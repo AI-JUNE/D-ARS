@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
-export const metadata = { title: '페이지를 찾을 수 없습니다 | D-ARS' };
+// D44: 루트 템플릿 '%s | D-ARS' 가 접미를 붙이므로 제목만 적는다(종전 탭 제목 「… | D-ARS | D-ARS」).
+export const metadata = { title: '페이지를 찾을 수 없습니다' };
 
 export default function NotFound() {
   return (

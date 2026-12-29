@@ -1,6 +1,8 @@
 import Link from 'next/link';
 
-export const metadata = { title: '보이는 ARS 사용법' };
+// D44: 체험 레이아웃의 제목이 글자 하나라 루트 템플릿이 이 화면까지 오지 않는다(빌드된 탭 제목에 「| D-ARS」가 없었다).
+// 다른 공개 화면과 같은 꼴로 접미를 직접 적는다.
+export const metadata = { title: { absolute: '보이는 ARS 사용법 | D-ARS' } };
 
 const STEPS = [
   { img: '/guide/1.png', title: '1. 안내 멘트를 정합니다', body: '기존 ARS 에 「화면으로 보시겠습니까?」 한 문장을 더합니다. 고객이 동의하면 문자로 링크가 나갑니다.' },
