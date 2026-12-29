@@ -128,7 +128,7 @@ export default function InquiryForm() {
           </form>
         )}
         <p style={{ margin: '14px 0 0', fontSize: 14, color: 'var(--body)' }}>
-          양식을 쓰기 어려우면 <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a> 또는 대표 전화 {COMPANY.phone} 로 문의하십시오.
+          양식을 쓰기 어려우면 <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a> 또는 대표 전화 <a href={`tel:${COMPANY.phone.replace(/-/g, '')}`}>{COMPANY.phone}</a> 로 문의하십시오.
         </p>
       </div>
     </section>
