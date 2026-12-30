@@ -1,5 +1,6 @@
-// DB 초기화: schema.sql + seed.sql 실행 (DATABASE_URL 필요)
-// 실행: (해당 폴더에서) DATABASE_URL=... npm run db:setup
+// DB 초기화 (DATABASE_URL 필요)
+// 체험용: npm run db:setup            → schema.sql + seed.sql(견본 자료)
+// 고객 설치: npm run db:setup -- --install → schema.sql + audit.sql (견본 자료 없음)
 import { readFileSync } from 'node:fs';
 import { neon } from '@neondatabase/serverless';
 
@@ -25,6 +26,7 @@ const run = async (file) => {
   console.log('applied', file, `(${stmts.length} statements)`);
 };
 
+const install = process.argv.includes('--install');
 await run('schema.sql');
-await run('seed.sql');
+await run(install ? 'audit.sql' : 'seed.sql');
 console.log('DB setup 완료');

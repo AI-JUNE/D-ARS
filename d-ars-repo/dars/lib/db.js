@@ -1,11 +1,12 @@
 import { neon } from '@neondatabase/serverless';
+import { cacheControl } from './cacheHeader.js';
 export const hasDB = !!process.env.DATABASE_URL;
 export const sql = hasDB ? neon(process.env.DATABASE_URL) : null;
 
 // 읽기 API 공통 JSON 응답: CDN 엣지 캐시로 반복 조회를 즉시 응답
 export function jsonCached(data, seconds = 60) {
   return Response.json(data, {
-    headers: { 'Cache-Control': `public, s-maxage=${seconds}, stale-while-revalidate=${seconds * 5}` },
+    headers: { 'Cache-Control': cacheControl(seconds) },
   });
 }
 // DB 쿼리를 안전하게 실행: 오류(테이블 없음/지연 등) 시 폴백 반환 → 화면이 멈추지 않음

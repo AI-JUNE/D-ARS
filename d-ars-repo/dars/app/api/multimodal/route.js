@@ -6,6 +6,7 @@ import { parseSortParams, orderBySql, sortRowsBy } from '@/lib/sortParams';
 import { MM_SORTS } from '@/lib/listSorts';
 import { parseRangeParams, rangeBounds, filterByDate } from '@/lib/statsRange';
 import { consume, ipKey } from '@/lib/apiLimits';
+import { cacheControl } from '@/lib/cacheHeader';
 
 export const dynamic = 'force-dynamic';
 
@@ -112,6 +113,6 @@ export async function GET(req) {
 function aggResponse(agg, range = null) {
   // range 는 **서버가 실제 적용한 구간** — 화면이 라벨을 서버 응답에서 만들 수 있게 함께 내린다(라벨-숫자 불일치 방지).
   return Response.json({ ...agg, range }, {
-    headers: { 'Cache-Control': 'public, s-maxage=20, stale-while-revalidate=100' },
+    headers: { 'Cache-Control': cacheControl(20, 100) },
   });
 }
