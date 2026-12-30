@@ -1,5 +1,9 @@
 {
   "_": "복구 리허설 기록. RUNBOOK.md 5장 참조. 추가만 하고 수정·삭제하지 않는다.",
   "_format": { "at": "ISO 8601 시각", "by": "수행자", "steps": ["snapshot", "restore", "schema", "rowcount", "app", "signoff"], "note": "요약" },
-  "rehearsals": []
+  "rehearsals": [
+    { "at": "2026-12-30T16:27:00+09:00", "by": "개발 담당",
+      "steps": ["snapshot", "restore", "schema", "rowcount", "app"],
+      "note": "시험 전용 DB, 가상 자료. 16:22:48 에 일부를 지운 뒤 16:20 시점 브랜치를 만들어 표 9개의 구조와 행 수가 지우기 전과 같음을 확인하고, 그 브랜치에서 지운 행과 이름을 원본에 되돌린 뒤 앱으로 확인. 결과 확인 서명(signoff)은 남음. 운영 DB 리허설 아님." }
+  ]
 }
