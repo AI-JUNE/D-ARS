@@ -269,6 +269,22 @@ footer a:hover{color:#fff}
 
 /* 상단 바가 고정(70px)이라, 내비의 페이지 내 이동이 섹션 제목을 바 아래로 밀어 넣지 않게. */
 [id^="lp-"]{scroll-margin-top:92px}
+/* 화면 정리(2026-12-31): 좁은 화면에서는 구역 여백을 줄이고 카드와 단계를 아이콘 옆 글로 놓아 길이를 줄인다. */
+@media(max-width:720px){
+  section{padding:48px 0}
+  body{word-break:keep-all;overflow-wrap:break-word}
+  p,li{text-wrap:pretty}
+  section.band{padding:32px 0}
+  .card:has(>.ic){display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:14px;align-content:start;padding:18px}
+  .card:has(>.ic)>.ic{grid-column:1;grid-row:1 / span 3;width:44px;height:44px;border-radius:12px;margin:0}
+  .card:has(>.ic)>.ic svg{width:22px;height:22px}
+  .card:has(>.ic)>:not(.ic){grid-column:2}
+  .card:has(>.ic)>h3{margin-bottom:4px}
+  .proc{gap:16px}
+  .pstep{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:14px;text-align:left;align-content:start}
+  .pstep>.pnum{grid-row:1 / span 2;width:40px;height:40px;border-radius:12px;font-size:16px;margin:0}
+  .pstep>h4{margin-bottom:2px}
+}
 </style>
 
 
@@ -409,7 +425,7 @@ footer a:hover{color:#fff}
     <div><h5>이용 안내</h5><a href="#lp-pricing">요금 안내</a><a href="/demo">데모 화면</a><a href="/login">로그인</a></div>
     <div><h5>문의</h5><a href="#lp-inquiry">도입 문의</a><a href="mailto:${COMPANY.email}">${COMPANY.email}</a><a href="tel:${COMPANY.phone.replace(/-/g, '')}">${COMPANY.phone}</a></div>
   </div>
-  <div class="fbottom"><span>${COMPANY.tradeName} | 사업자등록번호 ${COMPANY.businessNumber} | 대표 전화 ${COMPANY.phone} | 문의 ${COMPANY.email}</span><span class="badge-ai"><a href="/legal/privacy" class="flink">개인정보처리방침</a><a href="/legal/terms" class="flink">이용약관</a></span></div>
+  <div class="fbottom"><span>${COMPANY.tradeName} | 사업자등록번호 ${COMPANY.businessNumber} | 대표 전화 <span style="white-space:nowrap">${COMPANY.phone}</span> | 문의 ${COMPANY.email}</span><span class="badge-ai"><a href="/legal/privacy" class="flink">개인정보처리방침</a><a href="/legal/terms" class="flink">이용약관</a></span></div>
   <p class="fnote">이 서비스의 일부 응대와 안내문은 인공지능이 생성합니다. 상담사 전환이 필요하면 안내에 따라 요청하십시오.</p>
 </div></footer>`;
 // 문의 양식(클라이언트 컴포넌트)은 마무리 띠와 꼬리말 사이에 둔다. innerHTML 안의 스크립트는 실행되지 않으므로 둘로 나눈다.
