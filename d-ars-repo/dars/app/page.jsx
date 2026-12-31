@@ -285,6 +285,28 @@ footer a:hover{color:#fff}
   .pstep>.pnum{grid-row:1 / span 2;width:40px;height:40px;border-radius:12px;font-size:16px;margin:0}
   .pstep>h4{margin-bottom:2px}
 }
+/* 첫 화면 정리(2026-12-31 밤): 아이콘 칸과 숫자 네모를 걷고, 가운데 맞춤을 왼쪽 맞춤과 줄로. 구조, 메뉴, 가격, 문구는 그대로. */
+.card>.ic{display:none}
+.center{text-align:left}
+.center .sub{margin-left:0;margin-right:0}
+.card{background:transparent;border:0;border-top:2px solid var(--ink);border-radius:0;box-shadow:none;padding:16px 0 0}
+.card:hover{transform:none;box-shadow:none;border-color:var(--ink)}
+.proc{gap:24px}
+.pstep{text-align:left;border-top:2px solid var(--ink);padding-top:16px}
+.pnum{width:auto;height:auto;display:block;background:transparent;color:var(--brand);box-shadow:none;border-radius:0;margin:0 0 8px;font-size:28px;line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums}
+.techrow{justify-content:flex-start;gap:8px 28px}
+.techrow span{background:none;border:0;border-left:1px solid var(--line);border-radius:0;padding:2px 0 2px 14px;font-weight:500}
+.faq details{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0;margin:0}
+#lp-faq .wrap{max-width:1200px!important}
+#lp-faq .faq{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 48px;align-items:start}
+#lp-faq .faq summary{font-size:17px}
+/* 문의 양식도 위 제목들과 같은 왼쪽 선에 맞춘다(양식 코드는 그대로). */
+@media(min-width:901px){#lp-inquiry .wrap{max-width:1200px!important}#lp-inquiry .wrap>*{max-width:720px}}
+@media(max-width:900px){#lp-faq .faq{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){
+  .card:has(>.ic){display:block;padding:14px 0 0}
+  .pstep>.pnum{width:auto;height:auto;border-radius:0;font-size:24px;margin:0}
+}
 </style>
 
 
