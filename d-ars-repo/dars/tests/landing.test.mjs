@@ -72,3 +72,11 @@ test('레이아웃: viewport 선언이 존재한다(모바일 스케일 고정 �
   assert.match(layout, /export\s+const\s+viewport\s*=/);
   assert.doesNotMatch(layout, /maximumScale\s*:\s*1\b/, '확대 금지는 접근성 위반(WCAG 1.4.4)');
 });
+
+test('랜딩: 휴대폰 메뉴 단추는 PC 메뉴와 같은 항목을 같은 순서로 담는다', () => {
+  const links = (s) => [...(s ?? '').matchAll(/<a href="([^"]+)">([^<]+)<\/a>/g)].map((m) => `${m[1]} ${m[2]}`);
+  const pc = links(/<div class="navmenu">(.*?)<\/div>/s.exec(page)?.[1]);
+  const phone = links(/<div class="navsheet"[^>]*onclick="[^"]*">(.*?)<\/div>/s.exec(page)?.[1]);
+  assert.ok(pc.length >= 5, 'PC 메뉴를 찾지 못했다');
+  assert.deepEqual(phone, pc);
+});

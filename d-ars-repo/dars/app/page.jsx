@@ -93,6 +93,7 @@ nav{display:flex;align-items:center;justify-content:space-between;height:70px}
 .navmenu{display:flex;gap:30px;font-size:15px;font-weight:600;color:var(--body)}
 .navmenu a:hover{color:var(--brand)}
 .navright{display:flex;align-items:center;gap:16px}
+.navtoggle{display:none}
 .logo-sub{font-weight:600;font-size:13px;color:var(--mut);letter-spacing:0;padding-left:9px;margin-left:2px;border-left:1px solid var(--line)}
 .btn-sm{font-size:14px;padding:9px 18px;border-radius:99px}
 .btn-primary.btn-sm{box-shadow:0 14px 32px -22px rgba(36,87,197,.35)}
@@ -217,6 +218,15 @@ footer a:hover{color:#fff}
   .navmenu{display:none}
   .logo-sub{display:none}
   .navright{gap:8px}
+  .navright{margin-left:auto}
+  .navright .btn-sm{padding:9px 12px}
+  .navtoggle{display:block;margin-left:8px}
+  .navtoggle summary{list-style:none;min-height:40px;display:inline-flex;align-items:center;padding:0 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;white-space:nowrap}
+  .navtoggle summary::-webkit-details-marker{display:none}
+  .navtoggle[open] summary{border-color:var(--brand);color:var(--brand)}
+  .navtoggle summary:focus-visible,.navsheet a:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
+  .navsheet{position:absolute;left:0;right:0;top:100%;background:#fff;border-bottom:1px solid var(--line);padding:0 18px 8px;box-shadow:0 12px 20px -16px rgba(0,0,0,.35)}
+  .navsheet a{display:flex;align-items:center;min-height:48px;border-top:1px solid var(--line);font-size:15px;font-weight:600;color:var(--ink)}
   section{padding:64px 0}
   .cards4,.cards3,.price,.proc,.fgrid{grid-template-columns:1fr}
   .pcard.hot{transform:none}      /* 1열에서 scale(1.03) 은 인접 카드와 겹침 */
@@ -314,6 +324,8 @@ footer a:hover{color:#fff}
   <a class="logo" href="/" aria-label="D-ARS 보이는 ARS 홈"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><rect x="1" y="9" width="3" height="6" rx="1.5" fill="#0C66E4"/><rect x="6" y="5" width="3" height="14" rx="1.5" fill="#0C66E4" opacity=".7"/><rect x="11" y="2" width="3" height="20" rx="1.5" fill="#0C66E4"/><rect x="16" y="6" width="3" height="12" rx="1.5" fill="#0C66E4" opacity=".7"/><rect x="21" y="9" width="2.4" height="6" rx="1.2" fill="#0C66E4" opacity=".7"/></svg>D-ARS<span class="logo-sub">보이는 ARS</span></a>
   <div class="navmenu"><a href="#lp-solution">서비스 소개</a><a href="#lp-product">제품 구성</a><a href="#lp-cases">적용 업무</a><a href="#lp-tech">연동 기술</a><a href="#lp-pricing">요금 안내</a></div>
   <div class="navright"><a class="btn btn-outline btn-sm" href="/login">로그인</a><a class="btn btn-primary btn-sm" href="#lp-inquiry">도입 문의</a></div>
+  <!-- 휴대폰 폭: PC 메뉴와 같은 항목을 여는 단추. 항목을 누르면 닫는다. -->
+  <details class="navtoggle"><summary>메뉴</summary><div class="navsheet" onclick="if(event.target.tagName==='A')this.parentNode.open=false"><a href="#lp-solution">서비스 소개</a><a href="#lp-product">제품 구성</a><a href="#lp-cases">적용 업무</a><a href="#lp-tech">연동 기술</a><a href="#lp-pricing">요금 안내</a></div></details>
 </nav></div></header>
 
 <!-- HERO -->
