@@ -137,3 +137,13 @@ test('화면: 추가와 저장 뒤에 체험 줄을 겹치고, 창에서만 보�
   }
   assert.match(read('app/(portal)/ums/page.jsx'), /L\.keepDemo\(data\)/);
 });
+
+test('견본 이력의 완료율은 여는 시각이 달라도 서비스별 전체 평균(77%)과 크게 어긋나지 않는다', async () => {
+  const { demoMultimodal: mm } = await import('../lib/demo.js');
+  const t0 = Date.UTC(2026, 11, 31, 3);
+  for (let i = 0; i < 400; i++) {
+    const rows = mm(48, t0 + i * 4 * 60000);
+    const rate = rows.filter((r) => r.result === '완료').length / rows.length * 100;
+    assert.ok(rate >= 72 && rate <= 82, `${i}번째 ${rate}`);
+  }
+});

@@ -73,8 +73,9 @@ const mmChannels = [
   ['서류 안내', 'REQUEST_DOC'], ['RAG 응답', 'RAG_ANSWER'], ['문자 발송', 'REQUEST_DOC'],
   ['채널 전환', 'CHANNEL_SWITCH'],
 ];
-// 완료 76%, 상담사 전환 16%, 이탈 8% 안팎.
-const mmResultOf = (r) => (r < 0.76 ? '완료' : r < 0.92 ? '상담원 전환' : '이탈');
+// 이어진 25건마다 완료 19, 상담사 전환 4, 이탈 2. 여는 시각에 따라 완료율이 흔들리면
+// 같은 화면의 「전체 평균」과 어긋나 보인다(12-31: 67% 와 77%).
+const mmResultOf = (no) => { const r = (no * 7) % 25; return r < 19 ? '완료' : r < 23 ? '상담원 전환' : '이탈'; };
 export function demoMultimodal(n = 40, now = Date.now()) {
   const top = slotOf(now, 4);
   const out = [];
@@ -90,7 +91,7 @@ export function demoMultimodal(n = 40, now = Date.now()) {
       service: svc[no % svc.length],
       channel,
       node,
-      result: mmResultOf(hash01('r' + id)),
+      result: mmResultOf(no),
       duration: 8 + Math.floor(hash01('t' + id) * 150),
     });
   }
