@@ -80,9 +80,9 @@ export default function Ums() {
   useEffect(() => { loadCounts(); }, [loadCounts]);
 
   const test = async () => {
-    const { error } = await postJSON('/api/ums', { service:'영수증 발급', doc:'거래 영수증' });
+    const { data, error } = await postJSON('/api/ums', { service:'영수증 발급', doc:'거래 영수증' });
     if (error) { setTestNote(''); setSendErr(error); return; }
-    setSendErr(null); setTestNote(UMS_TEST_DONE); L.reload(); loadCounts();
+    setSendErr(null); L.keepDemo(data); setTestNote(UMS_TEST_DONE); L.reload(); loadCounts();
   };
   const retry = () => { L.reload(); loadCounts(); };
   const time = (t) => fmtTime(t);

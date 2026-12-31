@@ -2,7 +2,7 @@
 import { useEffect, useState, useId } from 'react';
 import Counter from '@/lib/Counter';
 import DirIcon from '@/lib/DirIcon';
-import { fmtMD, finiteNums, meterLabel, trendLabel, barsLabel } from '@/lib/ui';
+import { fmtMD, finiteNums, meterLabel, trendLabel, barsLabel, labelStep } from '@/lib/ui';
 import { fmtNum } from '@/lib/kpi';   // 툴팁 수치 ko-KR 고정·비유한값(문자열/undefined/NaN) 0 방어 — 앱 전역 숫자 표기 통일(fmtNum)
 
 // 마운트 후(또는 reduced-motion이면 즉시) 애니메이션 트리거
@@ -37,6 +37,7 @@ export function AreaChart({ data = [], labels = [], color = 'var(--brand)', heig
   const areaPath = `M${X(0).toFixed(1)},${(H - padB).toFixed(1)} L` + pts.join(' L') + ` L${X(n - 1).toFixed(1)},${(H - padB).toFixed(1)} Z`;
   let len = 0;
   for (let i = 1; i < n; i++) len += Math.hypot(X(i) - X(i - 1), Y(D[i]) - Y(D[i - 1]));
+  const every = labelStep(n);
   const grid = mini ? [] : [0.25, 0.5, 0.75, 1].map(f => padT + f * (H - padT - padB));
 
   const onMove = (e) => {
@@ -64,7 +65,7 @@ export function AreaChart({ data = [], labels = [], color = 'var(--brand)', heig
             style={{ opacity: on ? 1 : 0, transition: `opacity .3s ease ${0.6 + i * 0.05}s, r .15s` }} />
         ))}
         {!mini && idx >= 0 && <line x1={X(idx)} y1={padT} x2={X(idx)} y2={H - padB} stroke={color} strokeWidth="1" strokeDasharray="3 3" opacity="0.5" />}
-        {!mini && labels.length > 0 && labels.map((lb, i) => (
+        {!mini && labels.length > 0 && labels.map((lb, i) => (n - 1 - i) % every === 0 && (
           <text key={i} x={X(i)} y={H - 8} textAnchor="middle" fontSize="9.5" fill="#64748b">{lb}</text>
         ))}
       </svg>
@@ -88,7 +89,8 @@ export function GroupedBars({ data = [], series = [], height = 210, labelKey = '
   const max = Math.max(1, ...data.flatMap(d => series.map(s => Number(d[s.key]) || 0)));
   const gw = (W - padX * 2) / n;
   const bw = Math.min(15, (gw * 0.62) / series.length);
-  const gap = 3;
+  const gap = Math.min(3, bw * 0.3);
+  const every = labelStep(n);
   const groupW = series.length * bw + (series.length - 1) * gap;
   const baseY = H - padB;
   const grid = [0.25, 0.5, 0.75, 1].map(f => padT + f * (baseY - padT));
@@ -113,7 +115,7 @@ export function GroupedBars({ data = [], series = [], height = 210, labelKey = '
                     style={{ transform: on ? 'scaleY(1)' : 'scaleY(0)', transformBox: 'fill-box', transformOrigin: 'bottom', transition: `transform .75s cubic-bezier(.2,.85,.25,1) ${0.05 * i + 0.06 * j}s` }} />
                 );
               })}
-              <text x={cx} y={H - 10} textAnchor="middle" fontSize="9.5" fill="#64748b">{fmtMD(d[labelKey])}</text>
+              {(n - 1 - i) % every === 0 && <text x={cx} y={H - 10} textAnchor="middle" fontSize="9.5" fill="#64748b">{fmtMD(d[labelKey])}</text>}
             </g>
           );
         })}
@@ -179,7 +181,7 @@ export function KpiCard({ icon, n, l, delta, deltaDir = 'up', spark, color = 'va
   return (
     <div className="card kpi2 reveal" style={{ animationDelay: `${delay}s` }}>
       <div className="top">
-        <span className="ic">{icon}</span>
+        {icon && <span className="ic">{icon}</span>}
         <div className="n"><Counter value={n} /></div>
       </div>
       <div className="l">{l}</div>

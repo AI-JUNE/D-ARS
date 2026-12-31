@@ -117,8 +117,11 @@ export default function Visual() {
         mark(true);
         if (d.node && d.node !== lastNode) {   // 콜봇이 새 노드를 push하면 화면 전환
           lastNode = d.node;
-          if (NODE_STEP[d.node] != null) setStep(NODE_STEP[d.node]);
-          push({ who: 'bot', text: '통화 진행에 맞춰 화면을 안내합니다.', node: d.node });
+          // 보여 줄 카드가 있는 단계만 말풍선을 낸다. 없는 단계(VISUAL_LAUNCH, SHOW_MENU 등)까지 내면 바뀐 것 없이 같은 말만 쌓였다.
+          if (NODE_STEP[d.node] != null) {
+            setStep(NODE_STEP[d.node]);
+            push({ who: 'bot', text: '통화 진행에 맞춰 화면을 안내합니다.', node: d.node });
+          }
         }
         // 통화 중 톤 전환. D39: 손님이 고른 뒤에는 서버 값이 바뀔 때만 따른다(lib/visualLive.genFromServer).
         if (d.gen) {

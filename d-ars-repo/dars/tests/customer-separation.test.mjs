@@ -67,7 +67,7 @@ test('고객 설치용 표 만들기(--install)는 견본 자료를 넣지 않�
 test('업무 자료 표에 고객사 구분 칸이 없고, 설치 문서가 「고객사 한 곳에 설치 한 벌」을 적는다', () => {
   const schema = read('db/schema.sql');
   const tables = [...schema.matchAll(/create table if not exists (\w+) \(([\s\S]*?)\n\);/g)];
-  assert.deepEqual(tables.map((m) => m[1]).sort(), ['daily_stats', 'docs', 'scenarios', 'ums_log', 'visual_sessions']);
+  assert.deepEqual(tables.map((m) => m[1]).sort(), ['daily_stats', 'docs', 'multimodal_log', 'scenarios', 'ums_log', 'visual_sessions']);
   for (const [, name, body] of tables) {
     // 칸이 생기면 이 시험이 실패한다. 그때 조회 경로마다 범위를 걸고 설치 문서를 고친다.
     assert.doesNotMatch(body, /\b(org_id|organization_id|tenant_id|customer_id)\b/, name);

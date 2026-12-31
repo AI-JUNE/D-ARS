@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { getJSON } from '@/lib/fetchJson';
 import { SHORTCUTS } from '@/lib/helpShortcut';
+import { helpStatus } from '@/lib/linkStatus';
 
 const FAQ = [
   ['보이는 ARS(Visual ARS)란 무엇인가요?',
@@ -36,13 +37,9 @@ export default function Help() {
         <span className="d">관리자 포털 사용 안내와 자주 묻는 질문</span></div>
 
       <div className="grid g4" style={{marginBottom:16}}>
-        <div className="card kpi">
-          <div className="n" style={{fontSize:22}}>{health ? (health.ok!==false ? '정상' : '점검') : '…'}</div>
-          <div className="l">시스템 상태</div>
-        </div>
-        <div className="card kpi"><div className="n" style={{fontSize:22}}>연동</div><div className="l">콜봇 연계 정상</div></div>
-        <div className="card kpi"><div className="n" style={{fontSize:22}}>UMS</div><div className="l">문자발송 정상</div></div>
-        <div className="card kpi"><div className="n" style={{fontSize:22}}>데이터베이스</div><div className="l">연결 상태</div></div>
+        {helpStatus(health).map(([label, value]) => (
+          <div className="card kpi" key={label}><div className="n" style={{fontSize:22}}>{value}</div><div className="l">{label}</div></div>
+        ))}
       </div>
 
       <div className="card">
@@ -61,7 +58,7 @@ export default function Help() {
 
       <div className="card" id="shortcuts" style={{marginTop:16}}>
         <h3>단축키</h3>
-        <table aria-label="단축키 목록" style={{marginTop:8}}>
+        <table className="tbl" aria-label="단축키 목록" style={{marginTop:8}}>
           <thead><tr><th scope="col">키</th><th scope="col">동작</th></tr></thead>
           <tbody>
             {SHORTCUTS.map(([k, d]) => (

@@ -16,6 +16,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getJSON } from '@/lib/fetchJson';
 import { PAGE_SIZE, SEARCH_DEBOUNCE, buildListUrl, readPage, mergePage } from '@/lib/listUrl';
+import { keepDemoRow, mergeDemoRows } from '@/lib/demoKeep';
 
 // 검색어(q)는 기본적으로 훅 내부 state 지만, `q`·`setQ` 를 함께 넘기면 **제어 컴포넌트**처럼 동작한다
 // (2026-07-14: 검색어를 URL 쿼리에 보존하기 위해 useUrlState 가 소유권을 갖는 경우 — 기존 호출부는 변경 없음).
@@ -109,11 +110,25 @@ export function useList(base, { pageSize = PAGE_SIZE, params = {}, debounce = SE
   // (Enter/모바일 "검색" 키 — lib/searchEnter.js 와 함께 사용). dq 가 이미 같으면 no-op.
   const flush = useCallback(() => { setDq(q); }, [q]);
 
+  // keepDemo(row): 체험 상태(DB 없음)의 저장 응답을 이 창에서만 겹쳐 보인다. 체험 응답이 아니면 false(lib/demoKeep).
+  const [demoTick, setDemoTick] = useState(0);
+  const keepDemo = useCallback((row) => {
+    const kept = keepDemoRow(base, row);
+    if (kept) setDemoTick((n) => n + 1);
+    return kept;
+  }, [base]);
+  const shown = useMemo(
+    () => mergeDemoRows(base, rows, total, { q: dq, status: JSON.parse(key).status }),
+    // demoTick: 기억에 줄이 더해지면 다시 겹친다
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [base, rows, total, dq, key, demoTick]
+  );
+
   // dq(디바운스된 검색어)를 노출한다 — 화면이 목록과 **같은 조건**으로 서버 집계(agg)를 요청할 때 쓴다.
   return useMemo(() => ({
-    rows, total, hasMore, loading, loadingMore, error,
-    q, setQ, dq, loadMore, reload, patch, flush, searching: q !== dq,
-  }), [rows, total, hasMore, loading, loadingMore, error, q, setQ, dq, loadMore, reload, patch, flush]);
+    rows: shown.rows, total: shown.total, hasMore, loading, loadingMore, error,
+    q, setQ, dq, loadMore, reload, patch, flush, keepDemo, searching: q !== dq,
+  }), [shown, hasMore, loading, loadingMore, error, q, setQ, dq, loadMore, reload, patch, flush, keepDemo]);
 }
 
 export default useList;

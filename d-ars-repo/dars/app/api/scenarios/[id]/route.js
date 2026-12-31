@@ -32,7 +32,14 @@ export async function PUT(req, { params }) {
   const status = b.status == null ? null : clampStr(b.status, 20);
   const nodes = b.nodes == null ? null : clampNodes(b.nodes);   // 배열이 아니면 null → 기존 노드 유지
   const updatedBy = clampStr(b.updated_by, 60) || '운영 관리자';
-  if (!hasDB) return Response.json({ id: params.id, ...b, updated: true });
+  if (!hasDB) {
+    // 체험 상태: 저장하지 않는다. 화면이 이 창에서만 겹쳐 보이도록 DB 가 있을 때와 같은 칸을 채워 준다(lib/demoKeep).
+    const old = demoScenarios.find((s) => s.id === params.id) || {};
+    return Response.json({
+      id: params.id, name: name ?? old.name, type: type ?? old.type, status: status ?? old.status, nodes: nodes ?? old.nodes ?? [],
+      version: (base ?? old.version ?? 0) + 1, updated_by: updatedBy, updated_at: new Date().toISOString(), updated: true, demo: true,
+    });
+  }
   // D9: DB 오류를 { updated:true } 로 덮지 않는다 → 503(화면은 오류를 알리고 편집 내용을 남긴다), 없는 번호는 404.
   const r = await attempt(async () => (await sql`update scenarios set
     name=coalesce(${name}, name), type=coalesce(${type}, type), status=coalesce(${status}, status),

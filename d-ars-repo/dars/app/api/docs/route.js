@@ -63,7 +63,7 @@ export async function POST(req) {
   const id = givenId || makeId(0);
   const biz = clampStr(b.biz, 80) || '-';
   const name = clampStr(b.name, 120) || '새 서류';
-  if (!hasDB) return Response.json({ id, biz, name, req:0, sent:0, done:0, in_use:true }, { status:201 });
+  if (!hasDB) return Response.json({ id, biz, name, req:0, sent:0, done:0, in_use:true, demo: true, isNew: true }, { status:201 });
   // 다시 봄(D9): 종전에는 DB 오류에도 만든 것처럼 201 과 가짜 행을 줬다(새로 고침하면 사라짐) → 503.
   // 같은 번호가 이미 있으면 409, 자동 번호가 겹치면 새 번호로 다시.
   const r = await insertWithId({ givenId, makeId: (n) => (n === 0 ? id : makeId(n)),

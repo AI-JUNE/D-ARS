@@ -109,7 +109,7 @@ export async function POST(req) {
   const status = clampStr(b.status, 20) || '미운영';
   const updatedBy = clampStr(b.updated_by, 60) || '운영 관리자';
   const nodes = clampNodes(b.nodes) || [{ id:1, type:'VISUAL_LAUNCH', label:'화면 런칭' }, { id:2, type:'END', label:'종료' }];
-  if (!hasDB) return Response.json({ id, name, type, status, version:1, nodes }, { status:201 });
+  if (!hasDB) return Response.json({ id, name, type, status, version:1, nodes, updated_by: updatedBy, updated_at: new Date().toISOString(), demo: true, isNew: true }, { status:201 });
   // D9: DB 오류면 만든 것처럼 201 을 주지 않고 503(새로 고침하면 사라지는 시나리오 방지).
   // 다시 봄: 같은 번호가 이미 있으면 409(다시 해도 같으니 503 이 아님), 자동 번호가 겹치면 새 번호로 다시.
   const r = await insertWithId({ givenId, makeId: (n) => (n === 0 ? id : makeId(n)), run: async (rid) => (await sql`insert into scenarios (id,name,type,status,version,nodes,updated_by)

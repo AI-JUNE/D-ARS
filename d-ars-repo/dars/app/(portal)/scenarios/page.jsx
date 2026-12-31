@@ -7,6 +7,7 @@ import { downloadCSV, downloadExcel, printPDF } from '@/lib/export';
 import { getJSON, postJSON, putJSON } from '@/lib/fetchJson';
 import ErrorBanner from '@/lib/ErrorBanner';
 import { useList } from '@/lib/useList';
+import { DEMO_KEEP_NOTE } from '@/lib/demoKeep';
 import ListMore from '@/lib/ListMore';
 import { buildListUrl, readPage } from '@/lib/listUrl';
 import { useExportAll } from '@/lib/useExportAll';
@@ -220,10 +221,11 @@ export default function Scenarios() {
     const { data, error, status } = await putJSON('/api/scenarios/'+cur.id, { nodes: cur.nodes, name: cur.name, type: cur.type, status: cur.status, base_version: baseVersionOf(cur) });
     if (error) { setSaveErr(status === 409 ? CONFLICT_MESSAGE : error); return; } // 실패를 성공처럼 알리지 않는다
     setSaveErr(null);
+    const demo = L.keepDemo(data); // 체험 상태: 이 창에서만 겹쳐 보인다
     if (data && data.id) setCur({ ...data, nodes: [...(data.nodes || cur.nodes)] }); // 상향된 버전 즉시 반영
     setSavedTick((n) => n + 1); // D16: 저장에 성공했을 때만 기준을 새로 잡는다(실패하면 고친 것으로 남는다)
     setFresh(Date.now());        // D16: 저장 직후 목록은 캐시를 타지 않게(주소가 바뀌어 목록과 총계를 새로 부른다)
-    T.show('저장했습니다. 버전을 올렸습니다.'); // 비차단 — SSE·폴링을 멈추지 않고 포커스를 옮기지 않는다
+    T.show(demo ? `버전을 올렸습니다. ${DEMO_KEEP_NOTE}` : '저장했습니다. 버전을 올렸습니다.'); // 비차단 — SSE·폴링을 멈추지 않고 포커스를 옮기지 않는다
   };
   const create = async () => {
     if (!okToLeave(dirty, (m) => window.confirm(m))) return; // D16: 고친 것을 버리기 전에 묻는다
@@ -231,6 +233,7 @@ export default function Scenarios() {
     const { data, error } = await postJSON('/api/scenarios', { name });
     if (error) { setSaveErr(error); return; }
     setSaveErr(null);
+    if (L.keepDemo(data)) T.show(`시나리오를 추가했습니다. ${DEMO_KEEP_NOTE}`);
     if (data && data.id) setCur({ ...data, nodes: [...(data.nodes || [])] }); // 위에서 이미 물었다
     setFresh(Date.now());
   };

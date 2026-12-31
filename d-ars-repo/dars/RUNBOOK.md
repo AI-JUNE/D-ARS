@@ -14,6 +14,7 @@
 | `docs` | Neon Postgres | 서류 마스터 소실 → 발송 기능 정지 | 없음 |
 | `visual_sessions` | Neon Postgres | 상담 이력·통계 소실 | **있음(phone)** |
 | `ums_log` | Neon Postgres | 발송 이력 소실 → 분쟁 대응 불가 | **있음(phone)** |
+| `multimodal_log` | Neon Postgres | 멀티모달 이력·서비스별 통계 소실 | **있음(phone)** |
 | `daily_stats` | Neon Postgres | 일별 집계 소실(원천에서 재계산 가능성 있음) | 없음 |
 | `audit_events` | Neon Postgres (`AUDIT_DB=1`일 때만) | 접근·감사 이력 소실 → 규제 대응 근거 상실 | 마스킹된 값만 |
 | `partners` | Neon Postgres (`db/partner.sql` 적용 후) | 파트너(채널) 목록 소실 → 정산 대상 불명 | 없음(법인명) |
@@ -70,7 +71,7 @@
 
 ### 확인 대상 표 (복구 완료 판정 기준)
 
-`scenarios` · `docs` · `visual_sessions` · `ums_log` · `daily_stats` · `audit_events` · `partners` · `organizations` · `partner_attributions`
+`scenarios` · `docs` · `visual_sessions` · `ums_log` · `multimodal_log` · `daily_stats` · `audit_events` · `partners` · `organizations` · `partner_attributions`
 
 이 목록은 `lib/backupCheck.js`의 `COVERED_TABLES` 와 동일해야 하며, `tests/backupcheck.test.mjs` 가 `db/*.sql` 선언과 양방향으로 대조한다(표가 늘거나 줄면 테스트가 실패해 이 문서 갱신을 강제한다).
 

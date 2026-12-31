@@ -1,7 +1,10 @@
 import { neon } from '@neondatabase/serverless';
 import { cacheControl } from './cacheHeader.js';
 export const hasDB = !!process.env.DATABASE_URL;
-export const sql = hasDB ? neon(process.env.DATABASE_URL) : null;
+// cache: 'no-store' 를 빼지 않는다(12-31). Neon 드라이버는 조회를 fetch 로 보내는데, Next.js 가 같은 조회문의 답을
+// 디스크(.next/cache/fetch-cache)에 두고 다시 써서, 콜봇이 단계를 넘겨도 고객 화면이 첫 단계에 머물고 DB 가 죽어도 상태 확인이 정상으로 나왔다.
+export const DB_OPTIONS = { fetchOptions: { cache: 'no-store' } };
+export const sql = hasDB ? neon(process.env.DATABASE_URL, DB_OPTIONS) : null;
 
 // 읽기 API 공통 JSON 응답: CDN 엣지 캐시로 반복 조회를 즉시 응답
 export function jsonCached(data, seconds = 60) {

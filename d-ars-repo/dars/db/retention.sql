@@ -15,13 +15,17 @@ select 'visual_sessions.call_id' as tbl, count(*)::int as n
   from visual_sessions where started_at < :cutoff and call_id is not null
 union all
 select 'ums_log.phone' as tbl, count(*)::int as n
-  from ums_log where sent_at < :cutoff and phone is not null;
+  from ums_log where sent_at < :cutoff and phone is not null
+union all
+select 'multimodal_log.phone' as tbl, count(*)::int as n
+  from multimodal_log where ts < :cutoff and phone is not null;
 
 -- (2) 실제 파기(익명화) — [사람 승인 필요] 실행 전 반드시 (1) 결과 확인
 --     WHERE 절의 날짜 조건과 'phone is not null' 은 전량 삭제 사고를 막는 안전장치다. 제거 금지.
 -- update visual_sessions set phone   = null where started_at < :cutoff and phone   is not null;
 -- update visual_sessions set call_id = null where started_at < :cutoff and call_id is not null;
 -- update ums_log        set phone   = null where sent_at    < :cutoff and phone   is not null;
+-- update multimodal_log  set phone   = null where ts         < :cutoff and phone   is not null;
 
 -- (3) (선택) 파기 감사로그 테이블 — 언제 몇 건을 익명화했는지 남기려면 아래를 사용.
 -- create table if not exists retention_audit (

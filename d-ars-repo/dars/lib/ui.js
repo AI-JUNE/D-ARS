@@ -172,3 +172,8 @@ export function sortRows(rows, sort, val) {
   const dir = sort.dir === 'desc' ? -1 : 1;
   return [...rows].sort((a, b) => dir * compareVals(get(a, sort.key), get(b, sort.key)));
 }
+
+// 그래프 날짜 라벨을 몇 칸마다 그릴지. 14개까지는 모두, 그보다 많으면 10개 안팎만 남긴다(마지막 날은 늘 보인다).
+export function labelStep(n) {
+  return n > 14 ? Math.ceil(n / 10) : 1;
+}
