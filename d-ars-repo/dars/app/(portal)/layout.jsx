@@ -12,7 +12,7 @@ import { activeSessions } from '@/lib/kpi';
 import { breadcrumbItems } from '@/lib/breadcrumb';
 import { isSidebarShortcut, SIDEBAR_KEY } from '@/lib/sidebarShortcut';
 import { notifyUrl, loadThresholds, CHANGE_EVENT } from '@/lib/notifyRules';
-import { linkStatus } from '@/lib/linkStatus';
+import { linkStatus, dbStatus } from '@/lib/linkStatus';
 
 // 메뉴 아이콘: 이모지 대신 선 아이콘(SVG, currentColor). 장식이라 aria-hidden, 이름은 옆 글자가 낸다.
 const ICON_PATHS = {
@@ -64,6 +64,7 @@ export default function PortalLayout({ children }) {
   const [noti, setNoti] = useState(0);
   const [me, setMe] = useState(null);
   const [link, setLink] = useState(linkStatus(null)); // 머리 연동 상태: /api/health 의 콜봇 설정 여부
+  const [dbs, setDbs] = useState(dbStatus(null)); // 왼쪽 아래 데이터베이스 표시: /api/health 의 db 값
   const [folded, setFolded] = useState(false); // 넓은 화면 사이드바 접기
   const prevOverlay = useRef(null); // 메뉴·드로어 닫힘 시 포커스 복귀용(WCAG 2.4.3)
   const meta = TITLES[path] || ['D-ARS',''];
@@ -151,7 +152,7 @@ export default function PortalLayout({ children }) {
     let stopped = false;
     const ph = async () => {
       const { data } = await getJSON('/api/health', { retries: 0 });
-      if (!stopped) setLink(linkStatus(data));
+      if (!stopped) { setLink(linkStatus(data)); setDbs(dbStatus(data)); }
     };
     ph();
     const t = setInterval(ph, 300000);
@@ -168,7 +169,7 @@ export default function PortalLayout({ children }) {
 
   const UserMenu = () => (
     <div className="usermenu">
-      <div className="um-head"><div className="um-av"><Ic n="user" /></div><div><b>{me?.user?.name || '운영 관리자'}</b><br/><span className="muted" style={{fontSize:11}}>{me?.user ? (roleLabel[me.user.role]||me.user.role)+', '+me.user.u : 'admin@d-ars'}</span></div></div>
+      <div className="um-head"><div className="um-av"><Ic n="user" /></div><div><b>{me?.user?.name || '운영 관리자'}</b><br/><span className="muted" style={{fontSize:13}}>{me?.user ? (roleLabel[me.user.role]||me.user.role)+', '+me.user.u : 'admin@d-ars'}</span></div></div>
       <Link href="/dashboard" className="um-item">운영 현황</Link>
       <Link href="/" className="um-item">서비스 홈</Link>
       <Link href="/visual" className="um-item">보이는 ARS 체험</Link>
@@ -212,7 +213,7 @@ export default function PortalLayout({ children }) {
         </nav>
         <div className="side-foot">
           <div className="gw-logo">GOWON</div>
-          <div className="gw-stat"><span className="d" />데이터베이스 연결됨</div>
+          <div className="gw-stat"><span className="d" style={dbs.tone === 'ok' ? undefined : { background: dbs.tone === 'bad' ? 'var(--bad)' : '#94a3b8' }} />{dbs.label}</div>
           <div className="gw-build">D-ARS 콜봇 연계 v4</div>
         </div>
       </aside>

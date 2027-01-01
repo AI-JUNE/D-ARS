@@ -16,7 +16,11 @@ export async function PUT(req, { params }) {
   const biz = b.biz == null ? null : clampStr(b.biz, 80);
   const name = b.name == null ? null : clampStr(b.name, 120);
   const inUse = typeof b.in_use === 'boolean' ? b.in_use : null;
-  if (!hasDB) return Response.json({ id: params.id, ...b, updated: true });
+  // 체험 상태: 저장하지 않고 바뀐 칸만 돌려준다. 화면이 이 창에서만 겹쳐 보인다(lib/demoKeep).
+  if (!hasDB) {
+    const changed = Object.fromEntries(Object.entries({ biz, name, in_use: inUse }).filter(([, v]) => v !== null));
+    return Response.json({ id: params.id, ...changed, updated: true, demo: true });
+  }
   const r = await attempt(async () => (await sql`update docs set
     biz=coalesce(${biz}, biz), name=coalesce(${name}, name),
     in_use=coalesce(${inUse}, in_use)

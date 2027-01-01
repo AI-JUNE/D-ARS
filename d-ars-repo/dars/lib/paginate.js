@@ -11,6 +11,7 @@
 //     기존 배열 소비 클라이언트도 코드 변경 없이 총 개수를 알 수 있다.
 // 개인정보·인증·과금 로직과 무관(읽기 전용 조회 파라미터만 다룸).
 
+import { cacheControl } from './cacheHeader.js';
 export const MAX_LIMIT = 500;
 export const MAX_Q = 100;
 
@@ -67,7 +68,7 @@ export function listResponse(rows, total, params, seconds = 60) {
   const { limit, offset, meta } = params;
   const hasMore = offset + rows.length < total;
   const headers = {
-    'Cache-Control': `public, s-maxage=${seconds}, stale-while-revalidate=${seconds * 5}`,
+    'Cache-Control': cacheControl(seconds),
     'X-Total-Count': String(total),
     'X-Has-More': hasMore ? '1' : '0',
     'X-Limit': String(limit),

@@ -14,6 +14,7 @@
 | `docs` | Neon Postgres | 서류 마스터 소실 → 발송 기능 정지 | 없음 |
 | `visual_sessions` | Neon Postgres | 상담 이력·통계 소실 | **있음(phone)** |
 | `ums_log` | Neon Postgres | 발송 이력 소실 → 분쟁 대응 불가 | **있음(phone)** |
+| `multimodal_log` | Neon Postgres | 멀티모달 이력·서비스별 통계 소실 | **있음(phone)** |
 | `daily_stats` | Neon Postgres | 일별 집계 소실(원천에서 재계산 가능성 있음) | 없음 |
 | `audit_events` | Neon Postgres (`AUDIT_DB=1`일 때만) | 접근·감사 이력 소실 → 규제 대응 근거 상실 | 마스킹된 값만 |
 | `partners` | Neon Postgres (`db/partner.sql` 적용 후) | 파트너(채널) 목록 소실 → 정산 대상 불명 | 없음(법인명) |
@@ -53,6 +54,9 @@
 1. **멈춘다.** 추가 쓰기를 막는다(해당 기능 비활성 또는 유지보수 공지). 오염된 상태로 계속 쓰면 복구 시점이 계속 나빠진다.
 2. **시점을 정한다.** 사고 직전 시각을 로그(`lib/log.js` 구조화 로그의 `ts`)·감사 이벤트(`audit_events`)로 특정한다.
 3. **운영에 바로 복구하지 않는다.** Neon 콘솔에서 그 시점의 **새 브랜치**를 만든다(운영 브랜치는 그대로 둔다).
+   - `Create branch` 창의 기본 선택은 **지금 이 순간의 복사**다. 반드시 **`Branch data and schema from a past point in time`** 을 고르고 날짜 칸에 시각을 넣는다. `Auto-delete` 칸의 날짜는 브랜치를 지우는 때이며 복구 시점이 아니다.
+   - 시각 칸은 분까지만 보인다. 사고 시각보다 **1분 이상 앞**을 고른다.
+   - 되돌릴 수 있는 기간은 요금제마다 다르다(무료 요금제는 2026-12 기준 문서상 6시간). 사고를 알면 먼저 브랜치부터 만든다.
 4. 새 브랜치 접속 문자열로 **확인 대상 표**(1장 표 + `COVERED_TABLES`)의 존재·행수를 확인한다.
 5. 필요한 데이터만 운영으로 되돌린다. 표 전체 교체가 필요하면 사람이 SQL 을 검토한 뒤 실행한다. **[승인 필요 — 비가역]**
 6. 복구 후 5장 6단계(`app`)와 동일하게 화면·`/api/health` 를 확인하고, 사고·조치 내역을 기록한다.
@@ -67,7 +71,7 @@
 
 ### 확인 대상 표 (복구 완료 판정 기준)
 
-`scenarios` · `docs` · `visual_sessions` · `ums_log` · `daily_stats` · `audit_events` · `partners` · `organizations` · `partner_attributions`
+`scenarios` · `docs` · `visual_sessions` · `ums_log` · `multimodal_log` · `daily_stats` · `audit_events` · `partners` · `organizations` · `partner_attributions`
 
 이 목록은 `lib/backupCheck.js`의 `COVERED_TABLES` 와 동일해야 하며, `tests/backupcheck.test.mjs` 가 `db/*.sql` 선언과 양방향으로 대조한다(표가 늘거나 줄면 테스트가 실패해 이 문서 갱신을 강제한다).
 
@@ -104,9 +108,9 @@
 
 | 일시 | 수행자 | 결과 |
 |---|---|---|
-| — | — | **미실시** |
+| 2026-12-30 | 개발 담당, 대표 확인 | 시험 전용 DB(가상 자료)에서 6단계 완료 |
 
-현재 상태: **`none`(미실시)**. 리허설은 실제 Neon 프로젝트에 복구를 수행해야 하므로 자동화가 대신할 수 없다 — 사람이 수행하고 위 파일에 기록한다. **[승인 필요]**
+현재 상태: **`ok`(시험 DB 기준, 90일 뒤 다시)**. 운영 DB 를 대상으로 한 리허설은 아직 없다. 리허설은 실제 Neon 프로젝트에 복구를 수행해야 하므로 자동화가 대신할 수 없다 — 사람이 수행하고 위 파일에 기록한다. **[승인 필요]**
 
 ## 6. 롤백 (앱 장애 · 데이터 무관)
 

@@ -46,13 +46,15 @@ test('demoDocs: 깔때기 단조성(req ≥ sent ≥ done ≥ 0) — 완료율 K
 });
 
 test('demoDaily: 날짜 형식(YYYY-MM-DD)·수치 필드 — 일별 추이 차트 전제', () => {
-  assert.ok(demoDaily.length >= 1);
-  for (const r of demoDaily) {
+  const rows = demoDaily();
+  assert.equal(rows.length, 30);
+  for (const r of rows) {
     assert.match(r.day, /^\d{4}-\d{2}-\d{2}$/);
     for (const k of ['inbound', 'multimodal', 'completed', 'dropped']) {
       assert.ok(Number.isFinite(r[k]) && r[k] >= 0, `${r.day}.${k} 비수치`);
     }
-    assert.ok(r.completed + r.dropped <= r.inbound, `${r.day} 완료+이탈 > 인입`);
+    assert.ok(r.multimodal <= r.inbound, `${r.day} 전환 > 인입`);
+    assert.ok(r.completed + r.dropped <= r.multimodal, `${r.day} 완료+이탈 > 전환(완료율이 100%를 넘는다)`);
   }
 });
 

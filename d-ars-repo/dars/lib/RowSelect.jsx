@@ -58,7 +58,7 @@ export function SelectionNote({ S }) {
       aria-live="polite"
       style={{
         display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap',
-        fontSize: 12, margin: '8px 0 0', wordBreak: 'break-word',
+        fontSize: 13, margin: '8px 0 0', wordBreak: 'break-word',
       }}
     >
       <span><b>{S.count}건 선택됨</b> · 내보내기(CSV·Excel·PDF)는 <b>선택한 행만</b> 담습니다.</span>

@@ -27,7 +27,7 @@ function Row({ label, hint, children }) {
     <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 0', borderBottom: '1px dashed var(--line)', flexWrap: 'wrap' }}>
       <div style={{ minWidth: 130, flex: '1 1 130px' }}>
         <b style={{ fontSize: 13 }}>{label}</b>
-        {hint && <div className="muted" style={{ fontSize: 11.5, marginTop: 2, lineHeight: 1.4 }}>{hint}</div>}
+        {hint && <div className="muted" style={{ fontSize: 13, marginTop: 2, lineHeight: 1.4 }}>{hint}</div>}
       </div>
       <div style={{ flex: '2 1 220px', minWidth: 0, display: 'flex', justifyContent: 'flex-end' }}>{children}</div>
     </div>
@@ -38,7 +38,7 @@ function Toggle({ on, onClick, label }) {
   return (
     <button type="button" onClick={onClick} aria-pressed={on} aria-label={label}
       style={{
-        width: 46, height: 26, borderRadius: 999, border: 0, cursor: 'pointer', padding: 3,
+        width: 46, height: 26, borderRadius: 999, border: 0, cursor: 'pointer', padding: 4,
         background: on ? 'var(--brand)' : '#cbd5e1', transition: 'background .15s', flex: '0 0 auto',
         display: 'flex', justifyContent: on ? 'flex-end' : 'flex-start',
       }}>
@@ -65,21 +65,21 @@ export default function Launcher() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div className="card">
             <b style={{ fontSize: 14 }}>표출 트리거</b>
-            <div className="muted" style={{ fontSize: 12, margin: '4px 0 12px' }}>런처를 언제 띄울지 선택합니다.</div>
+            <div className="muted" style={{ fontSize: 13, margin: '4px 0 12px' }}>런처를 언제 띄울지 선택합니다.</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {TRIGGERS.map(([id, ic, name, desc]) => {
                 const on = cfg.trigger === id;
                 return (
                   <button key={id} type="button" onClick={() => set('trigger', id)} aria-pressed={on}
                     style={{
-                      textAlign: 'left', display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer',
-                      padding: 11, borderRadius: 11, background: on ? 'var(--brand-xl)' : '#fff',
+                      textAlign: 'left', display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer',
+                      padding: 12, borderRadius: 8, background: on ? 'var(--brand-xl)' : '#fff',
                       border: '1.5px solid ' + (on ? 'var(--brand)' : 'var(--line)'),
                     }}>
-                    {ic && <span style={{ fontSize: 18 }}>{ic}</span>}
+                    {ic && <span style={{ fontSize: 17 }}>{ic}</span>}
                     <span style={{ flex: 1, minWidth: 0 }}>
                       <b style={{ fontSize: 13 }}>{name}</b>
-                      <div className="muted" style={{ fontSize: 11.5, marginTop: 1, lineHeight: 1.4 }}>{desc}</div>
+                      <div className="muted" style={{ fontSize: 13, marginTop: 1, lineHeight: 1.4 }}>{desc}</div>
                     </span>
                     <span style={{
                       width: 18, height: 18, borderRadius: '50%', flex: '0 0 auto',
@@ -101,10 +101,10 @@ export default function Launcher() {
               </Row>
               <div style={{ padding: '12px 0', borderBottom: '1px dashed var(--line)', opacity: cfg.invite ? 1 : .45 }}>
                 <b style={{ fontSize: 13 }}>초대 문구</b>
-                <div className="muted" style={{ fontSize: 11.5, margin: '2px 0 8px' }}>{'{code}'}는 세션 코드로 자동 치환됩니다.</div>
+                <div className="muted" style={{ fontSize: 13, margin: '2px 0 8px' }}>{'{code}'}는 세션 코드로 자동 치환됩니다.</div>
                 <textarea className="input" rows={3} value={cfg.inviteText} disabled={!cfg.invite} aria-label="초대 문구"
                   onChange={e => set('inviteText', e.target.value)}
-                  style={{ width: '100%', resize: 'vertical', fontSize: 12.5, lineHeight: 1.5, fontFamily: 'inherit' }} />
+                  style={{ width: '100%', resize: 'vertical', fontSize: 13, lineHeight: 1.5, fontFamily: 'inherit' }} />
               </div>
               <Row label="상단 헤더 문구" hint="런처 화면 최상단에 표시">
                 <input className="input" value={cfg.header} onChange={e => set('header', e.target.value)} aria-label="상단 헤더 문구" style={{ width: '100%', maxWidth: 240 }} />
@@ -136,7 +136,7 @@ export default function Launcher() {
             </div>
           </div>
 
-          <div className="toolbar" style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+          <div className="toolbar" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
             <button type="button" className="btn primary" onClick={() => setSaved(true)}>설정 저장</button>
             <button type="button" className="btn sm" onClick={() => { setCfg(DEFAULTS); setSaved(false); }} disabled={!dirty}>기본값 복원</button>
             <span className="sp" />
@@ -154,42 +154,42 @@ export default function Launcher() {
 
           <div style={{ maxWidth: 300, margin: '0 auto' }}>
             {cfg.invite && (
-              <div style={{ marginBottom: 14 }}>
-                <div className="muted" style={{ fontSize: 11, marginBottom: 6 }}>① 문자 초대</div>
-                <div style={{ background: '#e9f0f7', border: '1px solid #d3e0ee', borderRadius: '4px 14px 14px 14px', padding: '10px 12px', fontSize: 12.5, lineHeight: 1.55, color: '#1f3b57' }}>
+              <div style={{ marginBottom: 12 }}>
+                <div className="muted" style={{ fontSize: 13, marginBottom: 6 }}>① 문자 초대</div>
+                <div style={{ background: '#e9f0f7', border: '1px solid #d3e0ee', borderRadius: '4px 8px 8px 8px', padding: '8px 12px', fontSize: 13, lineHeight: 1.55, color: '#1f3b57' }}>
                   {cfg.inviteText.replace('{code}', '8F2K')}
                 </div>
               </div>
             )}
 
-            <div className="muted" style={{ fontSize: 11, marginBottom: 6 }}>② 런처 화면</div>
-            <div style={{ border: '9px solid #0f172a', borderRadius: 30, overflow: 'hidden', boxShadow: 'var(--shadow)', background: '#0f172a' }}>
+            <div className="muted" style={{ fontSize: 13, marginBottom: 6 }}>② 런처 화면</div>
+            <div style={{ border: '9px solid #0f172a', borderRadius: 8, overflow: 'hidden', boxShadow: 'var(--shadow)', background: '#0f172a' }}>
               <div style={{ background: '#f4f1ee' }}>
-                <div style={{ background: 'linear-gradient(135deg,var(--brand),var(--brand-d))', color: '#fff', padding: '14px 14px 12px' }}>
-                  <div style={{ fontSize: 10.5, opacity: .85, fontWeight: 700, letterSpacing: .3 }}>{cfg.brandName || 'GOWON'}</div>
-                  <div style={{ fontSize: 14, fontWeight: 800, marginTop: 3 }}>{cfg.header || '보이는 ARS'}</div>
+                <div style={{ background: 'linear-gradient(135deg,var(--brand),var(--brand-d))', color: '#fff', padding: '12px 12px 12px' }}>
+                  <div style={{ fontSize: 13, opacity: .85, fontWeight: 700, letterSpacing: .3 }}>{cfg.brandName || 'GOWON'}</div>
+                  <div style={{ fontSize: 14, fontWeight: 800, marginTop: 4 }}>{cfg.header || '보이는 ARS'}</div>
                 </div>
                 <div style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: 12 }}>
+                  <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 8, padding: 12 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
                       <span style={{ width: 26, height: 26, borderRadius: 8, background: '#0f6b37', color: '#fff', display: 'grid', placeItems: 'center', fontSize: 14 }} aria-hidden="true">i</span>
-                      <b style={{ fontSize: 12.5 }}>주문 상세 카드</b>
+                      <b style={{ fontSize: 13 }}>주문 상세 카드</b>
                     </div>
                     {[['상품', '한우 등심 세트'], ['주문번호', '2026-0703-8841'], ['결제금액', '₩129,000']].map(([k, v], i) => (
-                      <div key={i} style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0', borderBottom: '1px dashed #eee', fontSize: 11.5 }}>
+                      <div key={i} style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0', borderBottom: '1px dashed #eee', fontSize: 13 }}>
                         <span className="muted">{k}</span><b>{v}</b>
                       </div>
                     ))}
                   </div>
-                  <button type="button" style={{ background: 'var(--brand)', color: '#fff', border: 0, borderRadius: 10, padding: '10px', fontSize: 12.5, fontWeight: 700 }}>필요서류 안내받기</button>
-                  <div style={{ display: 'flex', justifyContent: 'center', gap: 5, fontSize: 10, color: '#64748b', marginTop: 2 }}>
+                  <div style={{ background: 'var(--brand)', color: '#fff', border: 0, borderRadius: 8, padding: '8px', fontSize: 13, fontWeight: 700, textAlign: 'center' }}>필요서류 안내받기</div>
+                  <div style={{ display: 'flex', justifyContent: 'center', gap: 4, fontSize: 13, color: '#64748b', marginTop: 2 }}>
                     <span>{cfg.timeout}분 무응답 시 종료</span>
                     {cfg.fallbackVoice && <span>/ 음성 유지</span>}
                   </div>
                 </div>
               </div>
             </div>
-            <div className="muted" style={{ fontSize: 11, textAlign: 'center', marginTop: 10, lineHeight: 1.5 }}>
+            <div className="muted" style={{ fontSize: 13, textAlign: 'center', marginTop: 8, lineHeight: 1.5 }}>
               미리보기에 현재 설정이 바로 반영됩니다.<br />실제 표출은 콜봇 런처 연동 후 적용됩니다.
             </div>
           </div>

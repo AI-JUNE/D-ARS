@@ -110,7 +110,7 @@ export async function POST(req) {
   const service = clampStr(b.service, 80) || '영수증 발급';
   const doc = clampStr(b.doc, 120) || '거래 영수증';
   // D15: 이 단추는 문자를 보내지 않으므로 상태를 「발송완료」가 아니라 「시험」으로 남긴다(발송 실적에 섞이지 않게).
-  if (!hasDB) return Response.json({ id: Date.now(), sent_at:new Date().toISOString(), status: UMS_TEST_STATUS, phone, service, doc }, { status:201 });
+  if (!hasDB) return Response.json({ id: Date.now(), sent_at:new Date().toISOString(), status: UMS_TEST_STATUS, phone, service, doc, demo: true, isNew: true }, { status:201 });
   // D9 다시 봄: DB 오류에 가짜 행과 201 을 주면 화면은 성공으로 알고 목록을 다시 읽어 그 행이 없다 → 503.
   const r = await attempt(async () => (await sql`insert into ums_log (phone,service,doc,status)
     values (${phone}, ${service}, ${doc}, ${UMS_TEST_STATUS}) returning *`)[0]);

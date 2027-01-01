@@ -24,6 +24,7 @@
 | `visual_sessions.phone` | `started_at` | 보이는 ARS 상담 세션 발신번호 |
 | `visual_sessions.call_id` | `started_at` | 교환기 발급 통화 식별자. 통신사 원장과 대조하면 재식별될 수 있어 전화번호와 같은 기준으로 파기한다(장애 추적 목적 보존은 보관기간 안에서만 유효) |
 | `ums_log.phone` | `sent_at` | UMS(문서 발송) 대상 번호 |
+| `multimodal_log.phone` | `ts` | 멀티모달 이력의 고객 번호 |
 
 ## 2. 면제 판단 (`lib/retentionScan.js` `PII_EXEMPT`)
 

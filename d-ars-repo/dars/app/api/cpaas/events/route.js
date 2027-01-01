@@ -25,10 +25,13 @@ export async function POST(req) {
   const { sessionId, node, step, status, gen } = ev;
   if (!hasDB) return Response.json({ ok: true, sessionId, applied: { node, step, status, gen } });
 
+  // 경과(초)는 신호를 받을 때마다 시작 시각부터 잰다(12-31: 콜봇이 값을 보내지 않아 관리자 화면이 늘 00:00 이었다).
+  // 끝난 통화는 그대로 두고, 신호가 끊긴 세션의 시간은 더 늘리지 않는다.
   const r = await attempt(() => sql`update visual_sessions set
     node   = case when status in ('완료', '이탈') then node   else coalesce(${node}, node) end,
     step   = case when status in ('완료', '이탈') then step   else coalesce(${step}, step) end,
-    status = case when status in ('완료', '이탈') then status else coalesce(${status}, status) end
+    status = case when status in ('완료', '이탈') then status else coalesce(${status}, status) end,
+    elapsed = case when status in ('완료', '이탈') then elapsed else greatest(elapsed, floor(extract(epoch from now() - started_at))::int) end
     where id = ${sessionId}
     returning status, node, step`);
   if (!r.ok) return dbUnavailable();

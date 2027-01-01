@@ -80,9 +80,9 @@ export default function Ums() {
   useEffect(() => { loadCounts(); }, [loadCounts]);
 
   const test = async () => {
-    const { error } = await postJSON('/api/ums', { service:'영수증 발급', doc:'거래 영수증' });
+    const { data, error } = await postJSON('/api/ums', { service:'영수증 발급', doc:'거래 영수증' });
     if (error) { setTestNote(''); setSendErr(error); return; }
-    setSendErr(null); setTestNote(UMS_TEST_DONE); L.reload(); loadCounts();
+    setSendErr(null); L.keepDemo(data); setTestNote(UMS_TEST_DONE); L.reload(); loadCounts();
   };
   const retry = () => { L.reload(); loadCounts(); };
   const time = (t) => fmtTime(t);
@@ -104,7 +104,7 @@ export default function Ums() {
     <>
       <div className="sectionhead"><h2>UMS 문자발송</h2><span className="d">보이는 ARS 서류, 영수증 링크 발송 이력</span></div>
       <ErrorBanner message={sendErr || X.error || L.error} onRetry={retry} />
-      {(X.busy || X.truncated) && <div className="muted noprint" style={{fontSize:12, margin:'0 0 8px', wordBreak:'break-word'}}>{X.busy ? '전체 내보내기 준비 중…' : truncationNote(X.truncated, X.maxRows)}</div>}
+      {(X.busy || X.truncated) && <div className="muted noprint" style={{fontSize:13, margin:'0 0 8px', wordBreak:'break-word'}}>{X.busy ? '전체 내보내기 준비 중…' : truncationNote(X.truncated, X.maxRows)}</div>}
       <div className="grid g4">
         <div className="card kpi"><div className="n">{fmtNum(counts.전체)}</div><div className="l">전체 발송</div></div>
         <div className="card kpi"><div className="n">{pct(counts.발송완료, counts.전체)}%</div><div className="l">발송 성공률</div></div>

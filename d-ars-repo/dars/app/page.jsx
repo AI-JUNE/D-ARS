@@ -93,6 +93,7 @@ nav{display:flex;align-items:center;justify-content:space-between;height:70px}
 .navmenu{display:flex;gap:30px;font-size:15px;font-weight:600;color:var(--body)}
 .navmenu a:hover{color:var(--brand)}
 .navright{display:flex;align-items:center;gap:16px}
+.navtoggle{display:none}
 .logo-sub{font-weight:600;font-size:13px;color:var(--mut);letter-spacing:0;padding-left:9px;margin-left:2px;border-left:1px solid var(--line)}
 .btn-sm{font-size:14px;padding:9px 18px;border-radius:99px}
 .btn-primary.btn-sm{box-shadow:0 14px 32px -22px rgba(36,87,197,.35)}
@@ -186,7 +187,7 @@ section.band{padding:48px 0}
 
 /* CTA */
 .cta{background:var(--brand);color:#fff;border-radius:18px;padding:52px;display:flex;align-items:center;justify-content:space-between;gap:30px;flex-wrap:wrap;box-shadow:var(--shadow-lg)}
-.cta h2{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.3;word-break:keep-all}
+.cta h2{font-size:28px;font-weight:800;letter-spacing:-.03em;line-height:1.3;word-break:keep-all}
 .cta p{color:#e3ebfa;margin-top:10px}
 .btn-white{background:#fff;color:var(--brand-d)}
 .btn-white:hover{background:var(--brand-xl);color:var(--brand-d)}
@@ -217,6 +218,15 @@ footer a:hover{color:#fff}
   .navmenu{display:none}
   .logo-sub{display:none}
   .navright{gap:8px}
+  .navright{margin-left:auto}
+  .navright .btn-sm{padding:9px 12px}
+  .navtoggle{display:block;margin-left:8px}
+  .navtoggle summary{list-style:none;min-height:40px;display:inline-flex;align-items:center;padding:0 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;white-space:nowrap}
+  .navtoggle summary::-webkit-details-marker{display:none}
+  .navtoggle[open] summary{border-color:var(--brand);color:var(--brand)}
+  .navtoggle summary:focus-visible,.navsheet a:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
+  .navsheet{position:absolute;left:0;right:0;top:100%;background:#fff;border-bottom:1px solid var(--line);padding:0 18px 8px;box-shadow:0 12px 20px -16px rgba(0,0,0,.35)}
+  .navsheet a{display:flex;align-items:center;min-height:48px;border-top:1px solid var(--line);font-size:15px;font-weight:600;color:var(--ink)}
   section{padding:64px 0}
   .cards4,.cards3,.price,.proc,.fgrid{grid-template-columns:1fr}
   .pcard.hot{transform:none}      /* 1열에서 scale(1.03) 은 인접 카드와 겹침 */
@@ -228,7 +238,7 @@ footer a:hover{color:#fff}
 @media(max-width:480px){
   .wrap{padding:0 16px}
   .hero-in{padding:48px 0 44px}
-  .hero h1{font-size:30px}
+  .hero h1{font-size:28px}
   .hero p{font-size:16px;margin:18px 0 24px}
   .h2{font-size:25px}
   .sub{font-size:15.5px}
@@ -269,6 +279,44 @@ footer a:hover{color:#fff}
 
 /* 상단 바가 고정(70px)이라, 내비의 페이지 내 이동이 섹션 제목을 바 아래로 밀어 넣지 않게. */
 [id^="lp-"]{scroll-margin-top:92px}
+/* 화면 정리(2026-12-31): 좁은 화면에서는 구역 여백을 줄이고 카드와 단계를 아이콘 옆 글로 놓아 길이를 줄인다. */
+@media(max-width:720px){
+  section{padding:48px 0}
+  body{word-break:keep-all;overflow-wrap:break-word}
+  p,li{text-wrap:pretty}
+  section.band{padding:32px 0}
+  .card:has(>.ic){display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:14px;align-content:start;padding:18px}
+  .card:has(>.ic)>.ic{grid-column:1;grid-row:1 / span 3;width:44px;height:44px;border-radius:12px;margin:0}
+  .card:has(>.ic)>.ic svg{width:22px;height:22px}
+  .card:has(>.ic)>:not(.ic){grid-column:2}
+  .card:has(>.ic)>h3{margin-bottom:4px}
+  .proc{gap:16px}
+  .pstep{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:14px;text-align:left;align-content:start}
+  .pstep>.pnum{grid-row:1 / span 2;width:40px;height:40px;border-radius:12px;font-size:16px;margin:0}
+  .pstep>h4{margin-bottom:2px}
+}
+/* 첫 화면 정리(2026-12-31 밤): 아이콘 칸과 숫자 네모를 걷고, 가운데 맞춤을 왼쪽 맞춤과 줄로. 구조, 메뉴, 가격, 문구는 그대로. */
+.card>.ic{display:none}
+.center{text-align:left}
+.center .sub{margin-left:0;margin-right:0}
+.card{background:transparent;border:0;border-top:2px solid var(--ink);border-radius:0;box-shadow:none;padding:16px 0 0}
+.card:hover{transform:none;box-shadow:none;border-color:var(--ink)}
+.proc{gap:24px}
+.pstep{text-align:left;border-top:2px solid var(--ink);padding-top:16px}
+.pnum{width:auto;height:auto;display:block;background:transparent;color:var(--brand);box-shadow:none;border-radius:0;margin:0 0 8px;font-size:28px;line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums}
+.techrow{justify-content:flex-start;gap:8px 28px}
+.techrow span{background:none;border:0;border-left:1px solid var(--line);border-radius:0;padding:2px 0 2px 14px;font-weight:500}
+.faq details{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0;margin:0}
+#lp-faq .wrap{max-width:1200px!important}
+#lp-faq .faq{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 48px;align-items:start}
+#lp-faq .faq summary{font-size:17px}
+/* 문의 양식도 위 제목들과 같은 왼쪽 선에 맞춘다(양식 코드는 그대로). */
+@media(min-width:901px){#lp-inquiry .wrap{max-width:1200px!important}#lp-inquiry .wrap>*{max-width:720px}}
+@media(max-width:900px){#lp-faq .faq{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){
+  .card:has(>.ic){display:block;padding:14px 0 0}
+  .pstep>.pnum{width:auto;height:auto;border-radius:0;font-size:24px;margin:0}
+}
 </style>
 
 
@@ -276,6 +324,8 @@ footer a:hover{color:#fff}
   <a class="logo" href="/" aria-label="D-ARS 보이는 ARS 홈"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><rect x="1" y="9" width="3" height="6" rx="1.5" fill="#0C66E4"/><rect x="6" y="5" width="3" height="14" rx="1.5" fill="#0C66E4" opacity=".7"/><rect x="11" y="2" width="3" height="20" rx="1.5" fill="#0C66E4"/><rect x="16" y="6" width="3" height="12" rx="1.5" fill="#0C66E4" opacity=".7"/><rect x="21" y="9" width="2.4" height="6" rx="1.2" fill="#0C66E4" opacity=".7"/></svg>D-ARS<span class="logo-sub">보이는 ARS</span></a>
   <div class="navmenu"><a href="#lp-solution">서비스 소개</a><a href="#lp-product">제품 구성</a><a href="#lp-cases">적용 업무</a><a href="#lp-tech">연동 기술</a><a href="#lp-pricing">요금 안내</a></div>
   <div class="navright"><a class="btn btn-outline btn-sm" href="/login">로그인</a><a class="btn btn-primary btn-sm" href="#lp-inquiry">도입 문의</a></div>
+  <!-- 휴대폰 폭: PC 메뉴와 같은 항목을 여는 단추. 항목을 누르면 닫는다. -->
+  <details class="navtoggle"><summary>메뉴</summary><div class="navsheet" onclick="if(event.target.tagName==='A')this.parentNode.open=false"><a href="#lp-solution">서비스 소개</a><a href="#lp-product">제품 구성</a><a href="#lp-cases">적용 업무</a><a href="#lp-tech">연동 기술</a><a href="#lp-pricing">요금 안내</a></div></details>
 </nav></div></header>
 
 <!-- HERO -->
@@ -409,7 +459,7 @@ footer a:hover{color:#fff}
     <div><h5>이용 안내</h5><a href="#lp-pricing">요금 안내</a><a href="/demo">데모 화면</a><a href="/login">로그인</a></div>
     <div><h5>문의</h5><a href="#lp-inquiry">도입 문의</a><a href="mailto:${COMPANY.email}">${COMPANY.email}</a><a href="tel:${COMPANY.phone.replace(/-/g, '')}">${COMPANY.phone}</a></div>
   </div>
-  <div class="fbottom"><span>${COMPANY.tradeName} | 사업자등록번호 ${COMPANY.businessNumber} | 대표 전화 ${COMPANY.phone} | 문의 ${COMPANY.email}</span><span class="badge-ai"><a href="/legal/privacy" class="flink">개인정보처리방침</a><a href="/legal/terms" class="flink">이용약관</a></span></div>
+  <div class="fbottom"><span>${COMPANY.tradeName} | 사업자등록번호 ${COMPANY.businessNumber} | 대표 전화 <span style="white-space:nowrap">${COMPANY.phone}</span> | 문의 ${COMPANY.email}</span><span class="badge-ai"><a href="/legal/privacy" class="flink">개인정보처리방침</a><a href="/legal/terms" class="flink">이용약관</a></span></div>
   <p class="fnote">이 서비스의 일부 응대와 안내문은 인공지능이 생성합니다. 상담사 전환이 필요하면 안내에 따라 요청하십시오.</p>
 </div></footer>`;
 // 문의 양식(클라이언트 컴포넌트)은 마무리 띠와 꼬리말 사이에 둔다. innerHTML 안의 스크립트는 실행되지 않으므로 둘로 나눈다.

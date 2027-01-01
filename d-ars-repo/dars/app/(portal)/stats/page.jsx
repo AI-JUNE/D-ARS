@@ -140,7 +140,7 @@ export default function Stats() {
         {services.length > 0
           ? services.map(r => <ProgressRow key={r.name} label={r.name} value={r.done} total={r.sent}
               color={pct(r.done, r.sent) >= 75 ? '#0f6b37' : pct(r.done, r.sent) >= 60 ? '#92400e' : '#9f1239'} />)
-          : [0, 1, 2].map(i => <div key={i} className="skl" style={{ height: 34, margin: '10px 0' }} />)}
+          : [0, 1, 2].map(i => <div key={i} className="skl" style={{ height: 34, margin: '8px 0' }} />)}
       </div>
 
       <div className="card reveal" style={{ marginTop: 16, animationDelay: '.18s' }}>
@@ -149,7 +149,7 @@ export default function Stats() {
         <table className="tbl" aria-label="서비스별 상세 통계"><thead><tr><th scope="col">서비스</th><th scope="col" style={{ textAlign: 'right' }}>발송</th><th scope="col" style={{ textAlign: 'right' }}>화면 전환</th><th scope="col" style={{ textAlign: 'right' }}>문자 발송</th><th scope="col" style={{ textAlign: 'right' }}>이탈</th><th scope="col" style={{ textAlign: 'right' }}>완료</th><th scope="col">완료율</th></tr></thead>
           <tbody>{services.map(r => { const p = pct(r.done, r.sent); return (<tr key={r.name}>
             <td><b>{r.name}</b></td><td style={{ textAlign: 'right' }}>{r.sent}</td><td style={{ textAlign: 'right' }}>{r.launch}</td><td style={{ textAlign: 'right' }}>{r.sms}</td><td style={{ textAlign: 'right' }}>{r.drop}</td><td style={{ textAlign: 'right' }}><b>{r.done}</b></td>
-            <td style={{ minWidth: 120 }}><div style={{ display: 'flex', alignItems: 'center', gap: 8 }}><div className="bar2" style={{ flex: 1 }}><i style={{ width: p + '%', background: 'linear-gradient(90deg,var(--brand),color-mix(in srgb,var(--brand) 80%,transparent))' }} /></div><span className="muted" style={{ fontSize: 11, fontWeight: 700 }}>{p}%</span></div></td></tr>); })}</tbody>
+            <td style={{ minWidth: 120 }}><div style={{ display: 'flex', alignItems: 'center', gap: 8 }}><div className="bar2" style={{ flex: 1 }}><i style={{ width: p + '%', background: 'linear-gradient(90deg,var(--brand),color-mix(in srgb,var(--brand) 80%,transparent))' }} /></div><span className="muted" style={{ fontSize: 13, fontWeight: 700 }}>{p}%</span></div></td></tr>); })}</tbody>
           <tfoot>
             <tr><th scope="row">합계</th><td style={{ textAlign: 'right' }}><b>{svcSum.sent}</b></td><td style={{ textAlign: 'right' }}><b>{svcSum.launch}</b></td><td style={{ textAlign: 'right' }}><b>{svcSum.sms}</b></td><td style={{ textAlign: 'right' }}><b>{svcSum.drop}</b></td><td style={{ textAlign: 'right' }}><b>{svcSum.done}</b></td><td><b>{pct(svcSum.done, svcSum.sent)}%</b></td></tr>
           </tfoot></table>
@@ -175,7 +175,7 @@ export default function Stats() {
                   <td style={{ minWidth: 120 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <div className="bar2" style={{ flex: 1 }}><i style={{ width: (r.dropRate || 0) + '%', background: '#9f1239' }} /></div>
-                      <span className="muted" style={{ fontSize: 11, fontWeight: 700 }}>{r.dropRate == null ? '-' : `${r.dropRate}%`}</span>
+                      <span className="muted" style={{ fontSize: 13, fontWeight: 700 }}>{r.dropRate == null ? '-' : `${r.dropRate}%`}</span>
                     </div>
                   </td>
                 </tr>

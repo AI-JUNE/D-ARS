@@ -138,9 +138,9 @@ export default function SavedViews({ screen, label = '저장된 뷰', clearable 
   return (
     <div
       className="noprint"
-      style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, margin: '0 0 10px', minWidth: 0 }}
+      style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, margin: '0 0 8px', minWidth: 0 }}
     >
-      <span className="muted" style={{ fontSize: 12, flex: '0 0 auto' }}>{label}</span>
+      <span className="muted" style={{ fontSize: 13, flex: '0 0 auto' }}>{label}</span>
 
       {views.map((v) => {
         const on = sameQuery(v.q, cur);
@@ -195,7 +195,7 @@ export default function SavedViews({ screen, label = '저장된 뷰', clearable 
               if (e.key === 'Enter') { e.preventDefault(); commit(); }
               if (e.key === 'Escape') { setName(''); setNaming(false); }
             }}
-            style={{ width: 190, maxWidth: '55vw', height: 30, fontSize: 12.5 }}
+            style={{ width: 190, maxWidth: '55vw', height: 30, fontSize: 13 }}
           />
           <button type="button" className="btn primary sm" onClick={commit}>저장</button>
           <button type="button" className="btn sm" onClick={() => { setName(''); setNaming(false); }}>취소</button>
@@ -261,7 +261,7 @@ export default function SavedViews({ screen, label = '저장된 뷰', clearable 
       <span
         aria-live="polite"
         style={{
-          flexBasis: '100%', minWidth: 0, fontSize: 12, wordBreak: 'break-word',
+          flexBasis: '100%', minWidth: 0, fontSize: 13, wordBreak: 'break-word',
           color: msg ? (msg.ok ? '#0f6b37' : '#9f1239') : 'transparent',
           height: msg ? 'auto' : 0, overflow: 'hidden',
         }}

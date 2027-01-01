@@ -14,6 +14,7 @@ export const PII_TABLES = [
   { table: 'visual_sessions', dateCol: 'started_at', piiCol: 'phone',   label: '상담 세션(전화번호)' },
   { table: 'visual_sessions', dateCol: 'started_at', piiCol: 'call_id', label: '상담 세션(통화 식별자)' },
   { table: 'ums_log',         dateCol: 'sent_at',    piiCol: 'phone',   label: 'UMS 발송로그(전화번호)' },
+  { table: 'multimodal_log',  dateCol: 'ts',         piiCol: 'phone',   label: '멀티모달 이력(전화번호)' },
 ];
 
 // 기본 보관기간(일). 운영자는 RETENTION_DAYS 환경변수로 조정한다.

@@ -177,6 +177,17 @@ export default function Notifications() {
         .seg2 { display:flex; gap:6px; flex-wrap:wrap; }
         .seg2 button { border:1px solid var(--line); background:#fff; border-radius:8px; padding:7px 14px; font-weight:700; font-size:13px; cursor:pointer; }
         .seg2 button.on { background:var(--brand); color:#fff; border-color:var(--brand); }
+        .noti-row { display:flex; align-items:flex-start; gap:12px; padding:14px 6px; border-bottom:1px solid var(--line); }
+        .noti-row:last-child { border-bottom:0; }
+        .noti-row:hover { background:var(--brand-xl); border-radius:10px; }
+        .noti-ic { width:38px; height:38px; border-radius:10px; display:grid; place-items:center; flex:0 0 auto; }
+        .noti-body { min-width:0; flex:1; }
+        .noti-top { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+        .noti-top b { font-size:14px; }
+        .noti-unread { width:8px; height:8px; border-radius:50%; flex:0 0 auto; }
+        .noti-cat { font-size:11.5px; }
+        .noti-text { font-size:13px; margin-top:4px; line-height:1.55; }
+        .noti-go { color:var(--muted); font-size:20px; align-self:center; flex:0 0 auto; }
         .thr-card { margin-bottom: 4px; }
         /* 모바일 무붕괴·무오버랩: 최소폭 자동 줄바꿈 그리드 + 입력 폭 100% */
         .thr-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap:12px; margin-top:12px; }

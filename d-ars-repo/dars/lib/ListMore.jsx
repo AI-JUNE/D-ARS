@@ -12,11 +12,11 @@ export default function ListMore({ shown, total, hasMore, loading, onMore, label
     <div
       className="noprint"
       style={{
-        display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', justifyContent: 'center',
+        display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', justifyContent: 'center',
         padding: '12px 4px 4px', minHeight: 40,
       }}
     >
-      <span className="muted" role="status" style={{ fontSize: 12, wordBreak: 'break-word' }}>
+      <span className="muted" role="status" style={{ fontSize: 13, wordBreak: 'break-word' }}>
         {total > 0 ? `${fmtNum(shown)} / 총 ${fmtNum(total)}${label}` : ''}
       </span>
       {hasMore && (
@@ -25,7 +25,7 @@ export default function ListMore({ shown, total, hasMore, loading, onMore, label
         </button>
       )}
       {done && shown >= total && total > 20 && (
-        <span className="muted" style={{ fontSize: 12 }}>· 마지막입니다</span>
+        <span className="muted" style={{ fontSize: 13 }}>· 마지막입니다</span>
       )}
     </div>
   );

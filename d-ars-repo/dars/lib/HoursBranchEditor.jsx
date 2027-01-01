@@ -71,9 +71,9 @@ export default function HoursBranchEditor({ node, nodes = [], onChange }) {
   const id = `hb-${node.id}`;
   const pr = pv ? previewAt(nodes, nodes.findIndex((m) => m.id === node.id), pv) : null;
   return (
-    <div style={{ margin: '4px 0 12px 46px', fontSize: 12, wordBreak: 'break-word' }}>
+    <div style={{ margin: '4px 0 12px 44px', fontSize: 13, wordBreak: 'break-word' }}>
       <div className="d" style={{ margin: '0 0 6px' }}>출구 3개의 연결 노드(한국 시간 기준). 지정하지 않으면 다음 노드로 이어집니다.</div>
-      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 8 }}>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
         {EXITS.map((x) => {
           const cur = cfg.exits && cfg.exits[x] !== undefined ? String(cfg.exits[x]) : '';
           const idx = nodes.findIndex((m) => m.id === node.id);
@@ -95,7 +95,7 @@ export default function HoursBranchEditor({ node, nodes = [], onChange }) {
       <fieldset style={{ border: 0, padding: 0, margin: '0 0 6px' }}>
         <legend className="d">운영 요일</legend>
         {DAYS.map((name, d) => (
-          <label key={d} style={{ marginRight: 10, whiteSpace: 'nowrap' }}>
+          <label key={d} style={{ marginRight: 8, whiteSpace: 'nowrap' }}>
             <input type="checkbox" checked={cfg.hours.weekdays.includes(d)} onChange={() => toggleDay(d)} /> {name}
           </label>
         ))}
@@ -108,7 +108,7 @@ export default function HoursBranchEditor({ node, nodes = [], onChange }) {
       {isAllDay(cfg.hours) ? (
         <div className="d" style={{ margin: '0 0 6px' }}>운영 시간: 00:00~24:00(하루 종일). 끄면 09:00~18:00 으로 바뀝니다.</div>
       ) : (
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginBottom: 6 }}>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 6 }}>
           <label htmlFor={id + '-s'}>시작</label>
           <input id={id + '-s'} className="input" type="time" value={cfg.hours.start} onChange={(e) => setHours({ start: e.target.value })} />
           <label htmlFor={id + '-e'}>종료</label>
@@ -119,7 +119,7 @@ export default function HoursBranchEditor({ node, nodes = [], onChange }) {
       {isOvernight(cfg.hours) && (
         <div role="status" className="d" style={{ margin: '0 0 6px' }}>야간 운영: {describeHours(cfg.hours)}. 요일은 시작하는 날 기준입니다.</div>
       )}
-      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginBottom: 6 }}>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 6 }}>
         <label htmlFor={id + '-bs'}>점심 시작</label>
         <input id={id + '-bs'} className="input" type="time" value={cfg.hours.breakStart || ''} onChange={(e) => setBreak({ breakStart: e.target.value })} aria-describedby={id + '-bh'} />
         <label htmlFor={id + '-be'}>점심 종료</label>
@@ -170,7 +170,7 @@ export default function HoursBranchEditor({ node, nodes = [], onChange }) {
           ))}
         </ul>
       )}
-      <div style={{ margin: '10px 0 0' }}>
+      <div style={{ margin: '8px 0 0' }}>
         <div className="d" style={{ margin: '0 0 4px' }}>분기 요약</div>
         <ul style={{ margin: 0, paddingLeft: 16 }}>
           {describeBranches(nodes, nodes.findIndex((m) => m.id === node.id)).map((b) => (

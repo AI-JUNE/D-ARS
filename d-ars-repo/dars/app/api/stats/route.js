@@ -95,8 +95,8 @@ export async function GET(req) {
     : aggregateNodeRows(filterByDate(demoMultimodal(48), range, 'ts'));
 
   // 데모 폴백: 서비스 로그는 최근 시각으로 생성되므로 캘린더 필터가 그대로 통한다.
-  // daily 데모는 **고정된 과거 날짜**라 캘린더 필터 시 0건이 되므로 tailDays(마지막 N일 근사)를 쓴다.
-  const dailyOut = real(daily) ? daily : tailDays(demoDaily, range);
+  // daily 데모는 오늘까지 30일이다. 구간이 그 밖이면 0건이 되므로 tailDays(마지막 N일 근사)를 쓴다.
+  const dailyOut = real(daily) ? daily : tailDays(demoDaily(), range);
   const servicesOut = real(services)
     ? services
     : aggregateServiceRows(

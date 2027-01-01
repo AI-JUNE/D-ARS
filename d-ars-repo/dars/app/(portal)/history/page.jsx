@@ -117,7 +117,7 @@ export default function History() {
       </div>
 
       <ErrorBanner message={L.error || aggErr || X.error} onRetry={retry} />
-      {(X.busy || X.truncated) && <div className="muted noprint" style={{ fontSize: 12, margin: '0 0 8px', wordBreak: 'break-word' }}>{X.busy ? '전체 내보내기 준비 중…' : truncationNote(X.truncated, X.maxRows)}</div>}
+      {(X.busy || X.truncated) && <div className="muted noprint" style={{ fontSize: 13, margin: '0 0 8px', wordBreak: 'break-word' }}>{X.busy ? '전체 내보내기 준비 중…' : truncationNote(X.truncated, X.maxRows)}</div>}
 
       <div className="grid g4">
         <div className="card kpi"><div className="n">{total}</div><div className="l">전체 상호작용</div></div>
@@ -129,7 +129,7 @@ export default function History() {
       <div className="grid g2" style={{ marginTop: 16 }}>
         <div className="card reveal" style={{ animationDelay: '.1s' }}>
           <h3>처리 결과 분포</h3><div className="d">완료, 이탈, 상담사 전환 비율 (현재 조건 전체)</div>
-          <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap', justifyContent: 'center', padding: '10px 0 2px' }}>
+          <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', justifyContent: 'center', padding: '8px 0 2px' }}>
             <Donut value={pct(done, total)} color="#0f6b37" label={`완료 ${done}건`} />
             <Donut value={pct(drop, total)} color="#9f1239" label={`이탈 ${drop}건`} />
             <Donut value={pct(swap, total)} color="#92400e" label={`상담사 전환 ${swap}건`} />
@@ -139,7 +139,7 @@ export default function History() {
           <h3>채널별 상호작용</h3><div className="d">건수 비중, 상위 채널 (현재 조건 전체)</div>
           {chDist.length > 0
             ? chDist.map(c => <ProgressRow key={c.name} label={c.name} value={c.count} total={total} suffix="건" color="var(--brand)" />)
-            : <div className="muted" style={{ padding: '18px 0', textAlign: 'center' }}>조건에 맞는 이력이 없습니다.</div>}
+            : <div className="muted" style={{ padding: '16px 0', textAlign: 'center' }}>조건에 맞는 이력이 없습니다.</div>}
         </div>
       </div>
 
@@ -167,7 +167,7 @@ export default function History() {
       <SelectionNote S={S} />
 
       <div className="card" style={{ marginTop: 4 }}>
-        <h3>상호작용 로그 <span className="muted" style={{ fontWeight: 600, fontSize: 12.5, wordBreak: 'break-word' }}>{total}건{srvRange ? `, ${rangeLabel(srvRange)}` : ''}</span>
+        <h3>상호작용 로그 <span className="muted" style={{ fontWeight: 600, fontSize: 13, wordBreak: 'break-word' }}>{total}건{srvRange ? `, ${rangeLabel(srvRange)}` : ''}</span>
           {swap > 0 && <span className="tag t-warn" style={{ marginLeft: 6 }}>상담사 전환 {swap}</span>}
         </h3>
         <table className="tbl" aria-label="멀티모달 상호작용 이력">

@@ -46,7 +46,7 @@ export function deriveNotifications(data = {}, now = Date.now(), thr = undefined
   const fail = ums.filter(x => x.status === '실패').length;
   const wait = ums.filter(x => x.status === '대기').length;
   if (fail > 0) push(fail >= T.umsFailBad ? 'bad' : 'warn', 'UMS', 'mail', `UMS 발송 실패 ${fail}건`,
-    `최근 발송 100건 중 실패 ${fail}건. 수신 거부·번호 오류 여부를 확인하세요.`, '/ums');
+    `최근 발송 ${fmtNum(ums.length)}건 중 실패 ${fail}건. 수신 거부·번호 오류 여부를 확인하세요.`, '/ums');
   if (wait >= T.umsWait) push('info', 'UMS', 'mail', `UMS 발송 대기 ${wait}건`,
     `대기 상태 발송 건이 누적되었습니다. 발송 큐 상태를 확인하세요.`, '/ums');
 

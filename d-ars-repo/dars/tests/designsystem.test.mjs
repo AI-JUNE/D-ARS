@@ -142,6 +142,7 @@ test('요금제는 lib/plans.js 한 곳에서만 적는다 — 두 공개 화면
   for (const p of PLANS) {
     assert.ok(p.name && p.price && p.unit && p.sub, `${p.id}: 빈 칸이 있다`);
     assert.ok(p.feats.length >= 4, `${p.id}: 포함 항목이 너무 적다`);
+    assert.ok(!/\d/.test(p.price), `${p.id}: 확정 전 금액을 숫자로 적지 않는다`);
   }
 });
 

@@ -51,6 +51,20 @@ create table if not exists daily_stats (
   dropped    int default 0
 );
 
+-- 멀티모달 이력. /history, /stats, 운영 현황이 읽는다(12-31: 조회 코드만 있고 표가 없어 DB 를 붙이면 늘 503 이었다).
+create table if not exists multimodal_log (
+  id         text primary key,
+  ts         timestamptz not null default now(),
+  phone      text,
+  scenario   text,
+  service    text,
+  channel    text,
+  node       text,
+  result     text,                        -- 완료 | 이탈 | 상담원 전환
+  duration   int not null default 0       -- 초
+);
+
 alter table visual_sessions add column if not exists gen text;
 create index if not exists idx_sessions_status on visual_sessions(status);
 create index if not exists idx_ums_status on ums_log(status);
+create index if not exists idx_mm_ts on multimodal_log(ts desc);

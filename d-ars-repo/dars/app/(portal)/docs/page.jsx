@@ -7,6 +7,7 @@ import { downloadCSV, downloadExcel, printPDF } from '@/lib/export';
 import { postJSON, putJSON } from '@/lib/fetchJson';
 import ErrorBanner from '@/lib/ErrorBanner';
 import { useList } from '@/lib/useList';
+import { DEMO_KEEP_NOTE } from '@/lib/demoKeep';
 import ListMore from '@/lib/ListMore';
 import SortTh from '@/lib/SortTh';
 import { useExportAll } from '@/lib/useExportAll';
@@ -35,6 +36,7 @@ export default function Docs() {
   // 정렬도 URL(?sort=&dir=)에 보존한다(2026-07-14 · 19회차) → 링크 공유·새로고침·뒤로가기에 순서가 유지된다.
   const [sort, setSort] = useSortState(DOC_SORTS); // { key, dir } — 서버 정렬 파라미터로 전달
   const [saveErr, setSaveErr] = useState(null);
+  const [note, setNote] = useState(''); // 체험 상태에서 고쳤을 때의 안내
   const [uq, setUq] = useUrlState(URL_SPEC); // 검색어를 URL 에 보존
   const L = useList('/api/docs', { pageSize: 50, params: sortQuery(sort), q: uq.q, setQ: (v) => setUq({ q: v }) });
   const X = useExportAll('/api/docs', { q: L.dq, params: sortQuery(sort) });
@@ -42,14 +44,14 @@ export default function Docs() {
   const add = async () => {
     const biz = prompt('업무(대분류)', '반품 교환'); if (biz===null) return;
     const name = prompt('서류명', '새 서류'); if (name===null) return;
-    const { error } = await postJSON('/api/docs', { biz, name });
+    const { data, error } = await postJSON('/api/docs', { biz, name });
     if (error) { setSaveErr(error); return; }
-    setSaveErr(null); L.reload();
+    setSaveErr(null); setNote(L.keepDemo(data) ? `서류를 추가했습니다. ${DEMO_KEEP_NOTE}` : ''); L.reload();
   };
   const toggle = async (d) => {
-    const { error } = await putJSON('/api/docs/'+d.id, { in_use: !d.in_use });
+    const { data, error } = await putJSON('/api/docs/'+d.id, { in_use: !d.in_use });
     if (error) { setSaveErr(error); return; }
-    setSaveErr(null); L.reload();
+    setSaveErr(null); setNote(L.keepDemo(data) ? `사용 여부를 바꿨습니다. ${DEMO_KEEP_NOTE}` : ''); L.reload();
   };
 
   const view = L.rows; // 서버가 이미 현재 정렬로 내려준다(페이지 누적 순서 = 전체 정렬 순서)
@@ -70,11 +72,12 @@ export default function Docs() {
       <div className="sectionhead"><h2>필요서류 관리</h2><span className="d">보이는 ARS와 UMS 발송 서류</span>
         <span className="sp" /><button type="button" className="btn sm" disabled={X.busy} onClick={exportCsv}>CSV 다운로드</button><button type="button" className="btn sm" disabled={X.busy} onClick={exportXlsx}>Excel 다운로드</button><button type="button" className="btn sm" disabled={X.busy} onClick={exportPdf}>PDF 출력</button><button type="button" className="btn primary sm" onClick={add}>서류 추가</button></div>
       <ErrorBanner message={saveErr || X.error || L.error} onRetry={L.reload} />
-      {(X.busy || X.truncated) && <div className="muted noprint" style={{fontSize:12, margin:'0 0 8px', wordBreak:'break-word'}}>{X.busy ? '전체 내보내기 준비 중…' : truncationNote(X.truncated, X.maxRows)}</div>}
+      {(X.busy || X.truncated) && <div className="muted noprint" style={{fontSize:13, margin:'0 0 8px', wordBreak:'break-word'}}>{X.busy ? '전체 내보내기 준비 중…' : truncationNote(X.truncated, X.maxRows)}</div>}
       <div className="toolbar">
         <input className="input" placeholder="업무 또는 서류명 검색" aria-label="업무 또는 서류명 검색" value={L.q} onChange={e=>L.setQ(e.target.value)} enterKeyHint="search" onKeyDown={e=>onSearchEnter(e, L.flush)} style={{flex:'1 1 200px'}} />
-        <span className="muted" role="status" style={{fontSize:12}}>{L.searching || L.loading ? '검색 중…' : `${fmtNum(L.total)}건`}</span>
+        <span className="muted" role="status" style={{fontSize:13}}>{L.searching || L.loading ? '검색 중…' : `${fmtNum(L.total)}건`}</span>
       </div>
+      {note && <div role="status" className="d" style={{ margin: '0 0 6px' }}>{note}</div>}
       <SavedViews screen="docs" />
       <SelectionNote S={S} />
       <div className="card"><table className="tbl" aria-label="서류 자동화 목록">
@@ -92,7 +95,7 @@ export default function Docs() {
         <tbody>{view.map((d,i)=>{const p=pct(d.done,d.req);return (<tr key={d.id}>
           <SelectTd S={S} row={d} label={`${d.name} 선택`} />
           <td>{i+1}</td><td>{d.biz}</td><td><b>{d.name}</b></td><td>{d.req}</td><td>{d.sent}</td><td><b>{d.done}</b></td>
-          <td style={{minWidth:120}}><div className="bar"><i style={{width:p+'%'}}/></div><span className="muted" style={{fontSize:11}}>{p}%</span></td>
+          <td style={{minWidth:120}}><div className="bar"><i style={{width:p+'%'}}/></div><span className="muted" style={{fontSize:13}}>{p}%</span></td>
           <td><span className={'tag '+(d.in_use?'t-ok':'t-mut')}>{d.in_use?'사용':'미사용'}</span></td>
           <td><button type="button" className="btn sm" onClick={()=>toggle(d)}>{d.in_use?'미사용':'사용'}</button></td>
         </tr>);})}
