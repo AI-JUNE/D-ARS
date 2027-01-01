@@ -77,7 +77,7 @@ export default function PricingPage() {
               <div style={{ fontSize:17, fontWeight:800, color:INK }}>{p.name}</div>
               <div style={{ fontSize:13, color:MUT, margin:'2px 0 12px' }}>{p.sub}</div>
               <div style={{ display:'flex', alignItems:'baseline', gap:6 }}>
-                <span style={{ fontSize:'clamp(24px,6vw,30px)', fontWeight:800, color:TRD }}>{p.price}</span>
+                <span style={{ fontSize:28, fontWeight:800, color:TRD }}>{p.price}</span>
                 <span style={{ fontSize:13, color:MUT, fontWeight:600 }}>{p.unit}</span>
               </div>
               <ul style={{ listStyle:'none', padding:0, margin:'16px 0 20px', flex:1 }}>
