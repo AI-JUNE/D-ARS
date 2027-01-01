@@ -24,17 +24,17 @@ const TEMPLATES = [
 function Preview({ t }) {
   const nt = NODE_TYPES[t.node] || { c: 'var(--brand)' };
   return (
-    <div style={{ background: '#f4f1ee', borderRadius: 16, padding: 12, border: '1px solid var(--line)' }}>
-      <div style={{ background: 'linear-gradient(135deg,var(--brand),var(--brand-d))', color: '#fff', borderRadius: '12px 12px 0 0', padding: '10px 12px', fontSize: 12, fontWeight: 700 }}>
+    <div style={{ background: '#f4f1ee', borderRadius: 8, padding: 12, border: '1px solid var(--line)' }}>
+      <div style={{ background: 'linear-gradient(135deg,var(--brand),var(--brand-d))', color: '#fff', borderRadius: '8px 8px 0 0', padding: '8px 12px', fontSize: 13, fontWeight: 700 }}>
         보이는 ARS 화면 안내
       </div>
-      <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderTop: 0, borderRadius: '0 0 12px 12px', padding: 12 }}>
+      <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderTop: 0, borderRadius: '0 0 8px 8px', padding: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
           <span style={{ width: 28, height: 28, borderRadius: 8, background: nt.c, color: '#fff', display: 'grid', placeItems: 'center', fontSize: 15 }}><NodeIcon type={t.node} size={16} /></span>
           <b style={{ fontSize: 13 }}>{t.name}</b>
         </div>
         {t.rows.map(([k, v], i) => (
-          <div key={i} style={{ display: 'flex', justifyContent: 'space-between', padding: '5px 0', borderBottom: '1px dashed #eee', fontSize: 12.5 }}>
+          <div key={i} style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0', borderBottom: '1px dashed #eee', fontSize: 13 }}>
             <span className="muted">{k}</span><b style={{ textAlign: 'right', maxWidth: '62%' }}>{v}</b>
           </div>
         ))}
@@ -56,13 +56,13 @@ export default function Templates() {
         {TEMPLATES.map(t => {
           const nt = NODE_TYPES[t.node];
           return (
-            <div key={t.id} className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div key={t.id} className="card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <b style={{ fontSize: 14 }}>{t.name}</b>
                 <span className="sp" />
                 <span className="tag t-mut">사용 {t.use}</span>
               </div>
-              <div className="muted" style={{ fontSize: 12.5, lineHeight: 1.5 }}>{t.desc}</div>
+              <div className="muted" style={{ fontSize: 13, lineHeight: 1.5 }}>{t.desc}</div>
               <Preview t={t} />
               <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                 <span className="tag t-info">{nt ? nt.name : t.node}</span>
@@ -72,7 +72,7 @@ export default function Templates() {
                 </button>
               </div>
               {active === t.id && (
-                <div className="muted" style={{ fontSize: 12, background: 'var(--brand-xl)', borderRadius: 10, padding: 10, lineHeight: 1.6 }}>
+                <div className="muted" style={{ fontSize: 13, background: 'var(--brand-xl)', borderRadius: 8, padding: 8, lineHeight: 1.6 }}>
                   템플릿 ID <b>{t.id}</b>, 노드 타입 <b>{t.node}</b><br />
                   시나리오 화면에서 해당 노드에 이 템플릿을 지정하면 통화 흐름에 맞춰 표시됩니다.
                 </div>
@@ -83,7 +83,7 @@ export default function Templates() {
       </div>
 
       <div className="card" style={{ marginTop: 16 }}>
-        <div className="muted" style={{ fontSize: 12.5, lineHeight: 1.6 }}>
+        <div className="muted" style={{ fontSize: 13, lineHeight: 1.6 }}>
           화면 템플릿은 시나리오 노드(정보 카드, 필요서류 안내, 메뉴 표시, RAG 응답, 채널 전환)에 연결되어
           고객 휴대폰에 표시됩니다. 색과 배치는 <b>전 화면 공통 브랜드 규격</b>을 따르며,
           템플릿별로 지정하지 않습니다.

@@ -117,7 +117,7 @@ export default function Dashboard() {
               onClick={() => setRange(r.key)}>{r.label}</button>
           ))}
         </div>
-        {period && <span className="muted" style={{ fontSize: 12.5, wordBreak: 'break-word' }}>{period}</span>}
+        {period && <span className="muted" style={{ fontSize: 13, wordBreak: 'break-word' }}>{period}</span>}
         <span className="sp" />
         <a href="/report" className="btn sm">운영 리포트 다운로드</a>
       </div>
@@ -146,7 +146,7 @@ export default function Dashboard() {
             <div style={{ flex: 1, minWidth: 220 }}>
               {services.length > 0
                 ? services.map(d => <ProgressRow key={d.id} label={d.name} value={d.done} total={d.req} />)
-                : [0, 1, 2].map(i => <div key={i} className="skl" style={{ height: 34, margin: '10px 0' }} />)}
+                : [0, 1, 2].map(i => <div key={i} className="skl" style={{ height: 34, margin: '8px 0' }} />)}
             </div>
           </div>
         </div>
@@ -158,9 +158,9 @@ export default function Dashboard() {
         {daily.length > 0
           ? <GroupedBars data={daily} series={BAR_SERIES} />
           : <div className="skl" style={{ height: 210 }} />}
-        <div className="legend" style={{ display: 'flex', gap: 16, flexWrap: 'wrap', marginTop: 10, fontSize: 12 }}>
+        <div className="legend" style={{ display: 'flex', gap: 16, flexWrap: 'wrap', marginTop: 8, fontSize: 13 }}>
           {BAR_SERIES.map(s => (
-            <span key={s.key}><i style={{ display: 'inline-block', width: 10, height: 10, background: s.color, borderRadius: 3, marginRight: 5 }} />{s.label}</span>
+            <span key={s.key}><i style={{ display: 'inline-block', width: 10, height: 10, background: s.color, borderRadius: 4, marginRight: 4 }} />{s.label}</span>
           ))}
         </div>
       </div>

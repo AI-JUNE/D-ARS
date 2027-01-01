@@ -21,9 +21,9 @@ export default function Error({ error, reset }) {
       background:'var(--bg)',color:'var(--ink)',
       fontFamily:'"Segoe UI","Malgun Gothic","맑은 고딕",system-ui,sans-serif'}}>
       <div style={{maxWidth:460,width:'100%',textAlign:'center',
-        background:'var(--panel)',border:'1px solid var(--line)',borderRadius:16,
-        padding:'40px 26px',boxShadow:'var(--shadow)'}}>
-        <div aria-hidden style={{width:64,height:64,margin:'0 auto 18px',borderRadius:'50%',
+        background:'var(--panel)',border:'1px solid var(--line)',borderRadius:8,
+        padding:'40px 24px',boxShadow:'var(--shadow)'}}>
+        <div aria-hidden style={{width:64,height:64,margin:'0 auto 16px',borderRadius:'50%',
           display:'grid',placeItems:'center',
           background:'var(--brand-xl)',color:'var(--bad,#9f1239)'}}>
           <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -34,15 +34,15 @@ export default function Error({ error, reset }) {
         <h1 style={{margin:'0 0 8px',fontSize:'clamp(17px,5vw,20px)',wordBreak:'keep-all'}}>
           일시적인 오류가 발생했습니다
         </h1>
-        <p style={{margin:'0 0 22px',fontSize:14,color:'var(--muted)',lineHeight:1.55,wordBreak:'keep-all'}}>
+        <p style={{margin:'0 0 20px',fontSize:14,color:'var(--muted)',lineHeight:1.55,wordBreak:'keep-all'}}>
           잠시 후 다시 시도하십시오. 문제가 계속되면 관리자에게 문의하십시오.
         </p>
-        <div style={{display:'flex',gap:10,justifyContent:'center',flexWrap:'wrap'}}>
+        <div style={{display:'flex',gap:8,justifyContent:'center',flexWrap:'wrap'}}>
           <button type="button" onClick={() => reset()} style={{background:'var(--brand)',color:'#fff',
-            border:'1px solid var(--brand)',borderRadius:9,padding:'10px 16px',fontWeight:700,
+            border:'1px solid var(--brand)',borderRadius:8,padding:'8px 16px',fontWeight:700,
             fontSize:14,cursor:'pointer'}}>다시 시도</button>
           <Link href="/demo" style={{background:'#fff',color:'var(--ink)',border:'1px solid var(--line)',
-            borderRadius:9,padding:'10px 16px',fontWeight:700,fontSize:14}}>데모 화면</Link>
+            borderRadius:8,padding:'8px 16px',fontWeight:700,fontSize:14}}>데모 화면</Link>
         </div>
       </div>
     </main>

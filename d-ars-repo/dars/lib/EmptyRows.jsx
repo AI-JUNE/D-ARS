@@ -50,7 +50,7 @@ export default function EmptyRow({ colSpan = 1, ...rest }) {
 
 export function EmptyBox({ style, ...rest }) {
   return (
-    <div style={{ textAlign: 'center', padding: '18px 0', ...style }}>
+    <div style={{ textAlign: 'center', padding: '16px 0', ...style }}>
       <EmptyMessage {...rest} />
     </div>
   );

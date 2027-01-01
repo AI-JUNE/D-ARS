@@ -122,9 +122,9 @@ export function GroupedBars({ data = [], series = [], height = 210, labelKey = '
       </svg>
       {hi >= 0 && (
         <div className="ac-tip gb-tip" style={{ left: `${((padX + gw * hi + gw / 2) / W) * 100}%`, top: 6 }}>
-          <b style={{ fontSize: 11 }}>{fmtMD(data[hi][labelKey])}</b>
+          <b style={{ fontSize: 13 }}>{fmtMD(data[hi][labelKey])}</b>
           {series.map(s => (
-            <span key={s.key} style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+            <span key={s.key} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
               <i style={{ width: 8, height: 8, borderRadius: 2, background: s.color, display: 'inline-block' }} />
               {s.label} <b style={{ marginLeft: 'auto' }}>{fmtNum(data[hi][s.key])}</b>
             </span>
@@ -141,7 +141,7 @@ export function ProgressRow({ label, value, total, color = 'var(--brand)', suffi
   const p = total ? Math.round((value / total) * 100) : 0;
   return (
     <div style={{ margin: '12px 0' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, marginBottom: 5 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 4 }}>
         <b>{label}</b>
         <span className="muted">{value}/{total}{suffix} · <b style={{ color: 'var(--brand-d)' }}><Counter value={`${p}%`} /></b></span>
       </div>
@@ -167,11 +167,11 @@ export function Donut({ value = 0, size = 96, stroke = 11, color = 'var(--brand)
             transform={`rotate(-90 ${size / 2} ${size / 2})`}
             style={{ strokeDasharray: c, strokeDashoffset: on ? c * (1 - p / 100) : c, transition: 'stroke-dashoffset 1.1s cubic-bezier(.3,.8,.3,1)' }} />
         </svg>
-        <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', fontWeight: 800, color: 'var(--brand-d)', fontSize: size * 0.22 }}>
+        <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', fontWeight: 800, color: 'var(--brand-d)', fontSize: size >= 120 ? 28 : size >= 90 ? 20 : 15 }}>
           <Counter value={`${p}%`} />
         </div>
       </div>
-      {label && <div className="muted" style={{ fontSize: 12, fontWeight: 600, textAlign: 'center' }}>{label}</div>}
+      {label && <div className="muted" style={{ fontSize: 13, fontWeight: 600, textAlign: 'center' }}>{label}</div>}
     </div>
   );
 }

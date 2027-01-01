@@ -4,7 +4,7 @@ import MailLink from './MailLink';
 import { submitInquiry, rejectMessage, planNameFromId, withUrlPlan, withCardPlan, COMPANY, PRIVACY_URL, LIMITS, CONSENT_NOTICE } from '@/lib/inquiry';
 import { PLANS } from '@/lib/plans';
 
-const field = { display: 'block', width: '100%', padding: '10px 12px', border: '1px solid var(--line)', borderRadius: 9, fontSize: 15, background: '#fff', color: 'var(--ink)', fontFamily: 'inherit' };
+const field = { display: 'block', width: '100%', padding: '8px 12px', border: '1px solid var(--line)', borderRadius: 8, fontSize: 15, background: '#fff', color: 'var(--ink)', fontFamily: 'inherit' };
 const label = { display: 'block', fontSize: 14, fontWeight: 600, marginBottom: 6, color: 'var(--ink)' };
 const err = { color: '#b91c1c', fontSize: 13, marginTop: 4 };
 
@@ -56,11 +56,11 @@ export default function InquiryForm() {
           연락처를 남겨 주시면 적용 범위를 검토해 회신합니다.
         </p>
         {state === 'ok' ? (
-          <div role="status" style={{ border: '1px solid var(--line)', borderRadius: 12, padding: 20, background: '#fff' }}>
+          <div role="status" style={{ border: '1px solid var(--line)', borderRadius: 8, padding: 20, background: '#fff' }}>
             문의가 접수되었습니다. 남기신 연락처로 회신하겠습니다.
           </div>
         ) : (
-          <form onSubmit={onSubmit} noValidate style={{ display: 'grid', gap: 14, background: '#fff', border: '1px solid var(--line)', borderRadius: 12, padding: 20 }}>
+          <form onSubmit={onSubmit} noValidate style={{ display: 'grid', gap: 12, background: '#fff', border: '1px solid var(--line)', borderRadius: 8, padding: 20 }}>
             <div style={{ position: 'absolute', left: -9999, width: 1, height: 1, overflow: 'hidden' }} aria-hidden="true">
               <label>웹사이트<input type="text" name="website" tabIndex={-1} autoComplete="off" value={v.website} onChange={set('website')} /></label>
             </div>
@@ -102,11 +102,11 @@ export default function InquiryForm() {
             </div>
             <div>
               <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 14 }}>
-                <input type="checkbox" checked={v.consent} onChange={set('consent')} aria-invalid={!!errors.consent} aria-describedby="iq-consent-notice" style={{ marginTop: 3 }} />
+                <input type="checkbox" checked={v.consent} onChange={set('consent')} aria-invalid={!!errors.consent} aria-describedby="iq-consent-notice" style={{ marginTop: 4 }} />
                 <span>개인정보 수집과 이용에 동의합니다 (필수). <a href={PRIVACY_URL} target="_blank" rel="noopener noreferrer">개인정보처리방침 보기</a></span>
               </label>
               {/* D19: 받는 항목, 쓰는 곳, 보관 기간, 거부 안내가 없어 무엇에 동의하는지 알 수 없었다 */}
-              <ul id="iq-consent-notice" style={{ margin: '6px 0 0', paddingLeft: 26, fontSize: 13, color: 'var(--body)', lineHeight: 1.6 }}>
+              <ul id="iq-consent-notice" style={{ margin: '6px 0 0', paddingLeft: 24, fontSize: 13, color: 'var(--body)', lineHeight: 1.6 }}>
                 <li>받는 항목: {CONSENT_NOTICE.items}</li>
                 <li>쓰는 곳: {CONSENT_NOTICE.purpose}</li>
                 <li>보관 기간: {CONSENT_NOTICE.retention}</li>
@@ -115,7 +115,7 @@ export default function InquiryForm() {
               {errors.consent && <div role="alert" style={err}>{errors.consent}</div>}
             </div>
             {(state === 'rejected' || state === 'unknown') && (
-              <div role="alert" style={{ border: '1px solid #fca5a5', background: '#fef2f2', borderRadius: 9, padding: 12, fontSize: 14 }}>
+              <div role="alert" style={{ border: '1px solid #fca5a5', background: '#fef2f2', borderRadius: 8, padding: 12, fontSize: 14 }}>
                 {state === 'rejected'
                   ? <>접수하지 못했습니다. {why} 쓰신 내용은 그대로 있습니다. 아래 연락처로 직접 문의하셔도 됩니다.</>
                   : <>접수 여부를 확인하지 못했습니다. 이미 접수됐을 수 있으니, 다시 보내기 전에 아래 연락처로 확인해 주십시오. 쓰신 내용은 그대로 있습니다.</>}
@@ -128,7 +128,7 @@ export default function InquiryForm() {
             </button>
           </form>
         )}
-        <p style={{ margin: '14px 0 0', fontSize: 14, color: 'var(--body)' }}>
+        <p style={{ margin: '12px 0 0', fontSize: 14, color: 'var(--body)' }}>
           양식을 쓰기 어려우면 <MailLink address={COMPANY.email} /> 또는 대표 전화 <a href={`tel:${COMPANY.phone.replace(/-/g, '')}`}>{COMPANY.phone}</a> 로 문의하십시오.
         </p>
       </div>

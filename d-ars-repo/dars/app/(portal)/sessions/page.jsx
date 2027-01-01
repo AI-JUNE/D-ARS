@@ -161,7 +161,7 @@ export default function Sessions() {
         </span>
         <span className="sp" /><button type="button" className="btn sm" disabled={X.busy} onClick={exportCsv}>CSV 다운로드</button><button type="button" className="btn sm" disabled={X.busy} onClick={exportXlsx}>Excel 다운로드</button><button type="button" className="btn sm" disabled={X.busy} onClick={exportPdf}>PDF 인쇄</button></div>
       <ErrorBanner message={L.error || liveErr || aggErr || X.error} onRetry={retry} />
-      {(X.busy || X.truncated) && <div className="muted noprint" style={{ fontSize: 12, margin: '0 0 8px', wordBreak: 'break-word' }}>{X.busy ? '전체 내보내기 준비 중…' : truncationNote(X.truncated, X.maxRows)}</div>}
+      {(X.busy || X.truncated) && <div className="muted noprint" style={{ fontSize: 13, margin: '0 0 8px', wordBreak: 'break-word' }}>{X.busy ? '전체 내보내기 준비 중…' : truncationNote(X.truncated, X.maxRows)}</div>}
       <div className="grid g4">
         <div className="card kpi"><div className="n">{total}</div><div className="l">진행 세션</div></div>
         <div className="card kpi"><div className="n" title={fmtDur(avg)} aria-label={'평균 경과 ' + fmtDur(avg)}>{fmt(avg)}</div><div className="l">평균 경과</div></div>
@@ -171,7 +171,7 @@ export default function Sessions() {
       <div className="card" style={{ marginTop: 16 }}><h3>세션 보드</h3>
         <div className="toolbar">
           <input className="input" placeholder="세션 ID, 시나리오, 노드 검색" aria-label="세션 ID, 시나리오, 노드 검색" value={L.q} onChange={e => L.setQ(e.target.value)} enterKeyHint="search" onKeyDown={e => onSearchEnter(e, L.flush)} style={{ flex: '1 1 200px' }} />
-          <span className="muted" style={{ fontSize: 12 }}>{fmtNum(total)}건</span>
+          <span className="muted" style={{ fontSize: 13 }}>{fmtNum(total)}건</span>
         </div>
         <SavedViews screen="sessions" />
         <SelectionNote S={S} />
@@ -190,7 +190,7 @@ export default function Sessions() {
               <SelectTd S={S} row={s} label={`세션 ${s.id} 선택`} />
               <td><b>{s.id}</b></td><td>{s.phone}</td><td>{s.scenario}</td>
               <td><span className="tag t-info">{nt ? nt.name : s.node}</span></td>
-              <td><div style={{ display: 'flex', gap: 3, alignItems: 'center' }}>{journey.map((j, i) =>
+              <td><div style={{ display: 'flex', gap: 4, alignItems: 'center' }}>{journey.map((j, i) =>
                 <span key={i} style={{ width: 9, height: 9, borderRadius: '50%', background: i <= s.step ? 'var(--brand)' : '#e2e8f0' }} />)}</div></td>
               <td title={fmtDur(s.elapsed)} aria-label={'경과 ' + fmtDur(s.elapsed)}>{fmt(s.elapsed)}</td><td><span className={'tag ' + (s.step >= 4 ? 't-ok' : 't-info')}>{s.step >= 4 ? '완료' : '진행'}</span></td>
             </tr>); })}

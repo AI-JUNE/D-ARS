@@ -187,7 +187,7 @@ export default function Notifications() {
         .noti-unread { width:8px; height:8px; border-radius:50%; flex:0 0 auto; }
         .noti-cat { font-size:11.5px; }
         .noti-text { font-size:13px; margin-top:4px; line-height:1.55; }
-        .noti-go { color:var(--muted); font-size:22px; align-self:center; flex:0 0 auto; }
+        .noti-go { color:var(--muted); font-size:20px; align-self:center; flex:0 0 auto; }
         .thr-card { margin-bottom: 4px; }
         /* 모바일 무붕괴·무오버랩: 최소폭 자동 줄바꿈 그리드 + 입력 폭 100% */
         .thr-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap:12px; margin-top:12px; }

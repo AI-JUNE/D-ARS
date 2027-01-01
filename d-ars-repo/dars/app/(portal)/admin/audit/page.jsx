@@ -100,7 +100,7 @@ export default function AdminAudit() {
     <>
       <ErrorBanner message={err} onRetry={load} />
 
-      <div className="card" style={{ marginBottom: 14 }}>
+      <div className="card" style={{ marginBottom: 12 }}>
         <h3>접근 감사 로그</h3>
         <p className="d">
           인증과 접근 거부 이벤트를 조회합니다. 관리자 전용 화면입니다. 계정과 IP는 <b>기록 시점에 마스킹된 값만</b> 저장하고 표시하며, 원문 개인정보는 저장하지 않습니다.
@@ -116,7 +116,7 @@ export default function AdminAudit() {
       </div>
 
       {!persisted && !loading && (
-        <div className="card" style={{ marginBottom: 14 }}>
+        <div className="card" style={{ marginBottom: 12 }}>
           <h3>콘솔 로그 모드</h3>
           <p className="d" style={{ margin: 0 }}>
             감사 이벤트 DB 영속화(<code>AUDIT_DB=1</code>)가 꺼져 있어 여기 표시할 데이터가 없습니다.
@@ -150,7 +150,7 @@ export default function AdminAudit() {
                     <td>{e.actor || '-'}</td>
                     <td>{e.role || '-'}</td>
                     <td>{e.ip || '-'}</td>
-                    <td className="muted" style={{ fontSize: 12 }}>{fmtDetail(e.detail) || '-'}</td>
+                    <td className="muted" style={{ fontSize: 13 }}>{fmtDetail(e.detail) || '-'}</td>
                   </tr>
                 );
               })}

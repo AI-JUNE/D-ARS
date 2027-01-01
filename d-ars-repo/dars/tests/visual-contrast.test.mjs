@@ -54,7 +54,7 @@ test('2. 머리글 상태 표시(반투명 흰 바탕 위 흰 글자)도 4.5:1 �
 });
 
 test('2-1. 머리글 부제(흰 글자 투명도)도 4.5:1 이상', () => {
-  const m = PAGE.match(/fontSize: 12, opacity: (\.\d+), marginTop: 5/);
+  const m = PAGE.match(/fontSize: 13, opacity: (\.\d+), marginTop: 4/);
   assert.ok(m, '부제를 찾지 못함');
   const a = Number(m[1]);
   const fg = rgb(BRAND).map((c) => Math.round(a * 255 + (1 - a) * c)); // 흰 글자를 a 만큼 불투명하게 바탕 위에

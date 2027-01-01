@@ -8,8 +8,8 @@ export default function ErrorBanner({ message, onRetry, retryLabel = '다시 시
     <div
       role="alert"
       style={{
-        display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap',
-        margin: '12px 0', padding: '10px 12px', borderRadius: 10,
+        display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap',
+        margin: '12px 0', padding: '8px 12px', borderRadius: 8,
         /* 실패 배너는 브랜드 틴트가 아니라 경고 계열로 읽혀야 한다 — globals.css 의
            .t-bad·.auth-err 와 같은 한 벌(배경 #fbe2e7 · 글자 var(--bad)). */
         background: '#fbe2e7', border: '1px solid #f3cbd5', color: '#9f1239',
@@ -54,8 +54,8 @@ export function OfflineBanner() {
       role="status"
       aria-live="polite"
       style={{
-        display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap',
-        margin: '0 0 12px', padding: '10px 12px', borderRadius: 10,
+        display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap',
+        margin: '0 0 12px', padding: '8px 12px', borderRadius: 8,
         background: '#fff8e6', border: '1px solid #eddcb0', color: '#92400e',
         fontSize: 13, lineHeight: 1.5, wordBreak: 'break-word',
       }}

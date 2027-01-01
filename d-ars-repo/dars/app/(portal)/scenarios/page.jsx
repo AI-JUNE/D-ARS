@@ -258,12 +258,12 @@ export default function Scenarios() {
       </div>
 
       <ErrorBanner message={saveErr || X.error || L.error} onRetry={reload} />
-      {(X.busy || X.truncated) && <div className="muted noprint" style={{fontSize:12, margin:'0 0 8px', wordBreak:'break-word'}}>{X.busy ? '전체 내보내기 준비 중…' : truncationNote(X.truncated, X.maxRows)}</div>}
+      {(X.busy || X.truncated) && <div className="muted noprint" style={{fontSize:13, margin:'0 0 8px', wordBreak:'break-word'}}>{X.busy ? '전체 내보내기 준비 중…' : truncationNote(X.truncated, X.maxRows)}</div>}
 
       <div className="toolbar">
         <RangeSeg value={range} onChange={setRange} label="수정일 기간" />
         <input className="input" placeholder="시나리오명, ID, 유형, 상태 검색" aria-label="시나리오명, ID, 유형, 상태 검색" value={L.q} onChange={e=>L.setQ(e.target.value)} enterKeyHint="search" onKeyDown={e=>onSearchEnter(e, L.flush)} style={{flex:'1 1 200px'}} />
-        <span className="muted" role="status" style={{fontSize:12}}>{L.searching || L.loading ? '검색 중…' : `${fmtNum(L.total)}건`}</span>
+        <span className="muted" role="status" style={{fontSize:13}}>{L.searching || L.loading ? '검색 중…' : `${fmtNum(L.total)}건`}</span>
       </div>
 
       <SavedViews screen="scenarios" />
@@ -273,15 +273,15 @@ export default function Scenarios() {
           <div className="grid g2">
             {GROUPS.map(([g,tag])=>(
               <div className="card" key={g}>
-                <h3><span className={'tag '+tag}>{g}</span> <span className="muted" style={{fontSize:12,fontWeight:600}}>{fmtNum(counts[g])}건</span></h3>
+                <h3><span className={'tag '+tag}>{g}</span> <span className="muted" style={{fontSize:13,fontWeight:600}}>{fmtNum(counts[g])}건</span></h3>
                 {(grouped[g]||[]).map(s=>(
                   /* 키보드 조작(110회차): div onClick 뿐이라 Tab 도달·Enter/Space 실행이 불가하던 것을
                      pressableProps(role="button"·tabIndex·keydown)로 마감 — 표시·레이아웃 불변(WCAG 2.1.1) */
                   <div key={s.id} className="node" style={{cursor:'pointer'}}
                     {...pressableProps(()=>{if(select(s))setView('builder');}, `${s.name} 시나리오 빌더에서 열기`)}>
-                    <div className="ic" style={{background:'var(--brand)',fontSize:12}}>{s.type==='아웃바운드'?'OB':'IB'}</div>
+                    <div className="ic" style={{background:'var(--brand)',fontSize:13}}>{s.type==='아웃바운드'?'OB':'IB'}</div>
                     <div className="body"><b>{s.name}</b><span>v{s.version}, {(s.nodes||[]).length}노드, {s.updated_by||''}</span>
-                      <div style={{display:'flex',gap:3,marginTop:5,flexWrap:'wrap'}}>
+                      <div style={{display:'flex',gap:4,marginTop:4,flexWrap:'wrap'}}>
                         {(s.nodes||[]).map(n=>{const t=NODE_TYPES[n.type];return <span key={n.id} title={t?.name} style={{display:'inline-flex'}}><NodeIcon type={n.type} size={14} /></span>;})}
                       </div>
                     </div>
@@ -344,7 +344,7 @@ export default function Scenarios() {
             <ListMore shown={L.rows.length} total={L.total} hasMore={L.hasMore} loading={L.loadingMore} onMore={L.loadMore} />
           </div>
           <div className="card">
-            <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:10,flexWrap:'wrap'}}>
+            <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:8,flexWrap:'wrap'}}>
               <h3 style={{margin:0}}>{cur.name}</h3>
               <span className="d" style={{margin:0}}>{cur.type}, v{cur.version}, {cur.updated_by||''}</span>
               <span className="sp" />
@@ -352,12 +352,12 @@ export default function Scenarios() {
               <button type="button" className="btn sm" onClick={save}>버전 저장</button>
             </div>
             {cur.id !== '-' && (() => { const dn = deployNotice(cur.version); return dn ? (
-              <div className="d" style={{margin:'0 0 10px', wordBreak:'break-word'}}>
+              <div className="d" style={{margin:'0 0 8px', wordBreak:'break-word'}}>
                 <span className="tag t-mut" style={{marginRight:6}}>{dn.label}</span>{dn.text}
-                <div className="muted" style={{fontSize:12, marginTop:2}}>{dn.note}</div>
+                <div className="muted" style={{fontSize:13, marginTop:2}}>{dn.note}</div>
               </div>) : null; })()}
             {pre && (
-              <div role="status" className="d" style={{margin:'0 0 10px', wordBreak:'break-word'}}>
+              <div role="status" className="d" style={{margin:'0 0 8px', wordBreak:'break-word'}}>
                 <b>{pre.ok ? '배포 전 점검: 이상 없음' : `배포 전 점검: ${pre.issues.length}건 확인 필요`}</b>
                 {!pre.ok && <ul style={{margin:'6px 0 0', paddingLeft:16}}>{pre.issues.map((i)=><li key={i.code+i.text}>{i.text}</li>)}</ul>}
               </div>
@@ -367,7 +367,7 @@ export default function Scenarios() {
               <div className="node">
                 <div className="ic" style={{background:t.c}}><NodeIcon type={n.type} size={18} /></div>
                 <div className="body"><b>{t.name}</b><span>{n.label}</span></div>
-                <span className="muted" style={{fontSize:11,fontWeight:700}}>#{i+1}</span>
+                <span className="muted" style={{fontSize:13,fontWeight:700}}>#{i+1}</span>
                 {/* 접근 가능한 이름(110회차): ↑·↓·✕ 는 기호뿐이라 스크린리더가 어떤 노드의 무슨 조작인지
                     낭독하지 못하던 것을 노드명·순번 포함 aria-label 로 마감(WCAG 4.1.2) */}
                 <button type="button" className="btn sm" aria-label={`${t.name} 노드 #${i+1} 라벨 수정`} onClick={()=>editLabel(n.id)}>수정</button>
@@ -391,7 +391,7 @@ export default function Scenarios() {
                   {versions.map((v,i)=>(<option key={i} value={i}>{`v${v.version}${v.by?`, ${v.by}`:''}${v.at?`, ${fmtDay(v.at)}`:''}, ${v.nodes.length}노드`}</option>))}
                 </select>
                 {cmpDiff && (
-                  <div role="status" style={{marginTop:8, fontSize:12, wordBreak:'break-word'}}>
+                  <div role="status" style={{marginTop:8, fontSize:13, wordBreak:'break-word'}}>
                     <b>현재 편집본과 비교: {summarizeDiff(cmpDiff)}</b>
                     <ul style={{margin:'6px 0 0', paddingLeft:16}}>
                       {cmpDiff.added.map(n=><li key={'a'+n.id}>추가: {n.label} (#{n.pos})</li>)}

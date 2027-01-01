@@ -38,7 +38,7 @@ export default function Help() {
 
       <div className="grid g4" style={{marginBottom:16}}>
         {helpStatus(health).map(([label, value]) => (
-          <div className="card kpi" key={label}><div className="n" style={{fontSize:22}}>{value}</div><div className="l">{label}</div></div>
+          <div className="card kpi" key={label}><div className="n" style={{fontSize:20}}>{value}</div><div className="l">{label}</div></div>
         ))}
       </div>
 
@@ -46,11 +46,11 @@ export default function Help() {
         <h3>자주 묻는 질문</h3>
         <div style={{marginTop:8}}>
           {FAQ.map(([q, a], i) => (
-            <details key={i} style={{borderBottom:'1px solid #eef2f7', padding:'10px 2px'}}>
-              <summary style={{cursor:'pointer', fontWeight:700, fontSize:14.5, listStyle:'none'}}>
+            <details key={i} style={{borderBottom:'1px solid #eef2f7', padding:'8px 2px'}}>
+              <summary style={{cursor:'pointer', fontWeight:700, fontSize:15, listStyle:'none'}}>
                 <span style={{color:'var(--brand)', marginRight:8}}>Q</span>{q}
               </summary>
-              <div className="muted" style={{marginTop:8, lineHeight:1.6, fontSize:13.5, paddingLeft:22}}>{a}</div>
+              <div className="muted" style={{marginTop:8, lineHeight:1.6, fontSize:14, paddingLeft:20}}>{a}</div>
             </details>
           ))}
         </div>
@@ -66,7 +66,7 @@ export default function Help() {
             ))}
           </tbody>
         </table>
-        <div className="muted" style={{marginTop:8, fontSize:12.5}}>입력란에 글자를 치는 중에는 단축키가 동작하지 않습니다.</div>
+        <div className="muted" style={{marginTop:8, fontSize:13}}>입력란에 글자를 치는 중에는 단축키가 동작하지 않습니다.</div>
       </div>
 
       <div className="card" style={{marginTop:16}}>
@@ -76,7 +76,7 @@ export default function Help() {
             <a key={href} href={href}>{label}</a>
           ))}
         </div>
-        <div className="muted" style={{marginTop:12, fontSize:12.5}}>
+        <div className="muted" style={{marginTop:12, fontSize:13}}>
           운영 문의: 관리자(GOWON). 시스템 장애 시 <b>/api/health</b> 응답을 먼저 확인합니다.
         </div>
       </div>

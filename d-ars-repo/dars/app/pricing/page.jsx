@@ -30,7 +30,7 @@ function Arrow({ back = false }) {
 function CTA({ plan }) {
   const style = {
     display:'inline-block', width:'100%', textAlign:'center', boxSizing:'border-box',
-    fontWeight:800, fontSize:14, borderRadius:12, padding:'12px 16px', textDecoration:'none',
+    fontWeight:800, fontSize:14, borderRadius:8, padding:'12px 16px', textDecoration:'none',
     color: plan.highlight ? '#fff' : TRD,
     background: plan.highlight ? TR : BADGE,
   };
@@ -45,8 +45,8 @@ export default function PricingPage() {
   return (
     <main style={{ minHeight:'100vh', background:PAGE, color:INK }}>
       <div style={{ ...wrap, padding:'clamp(28px,5vw,56px) 20px' }}>
-        <Link href="/" style={{ color:TR, fontWeight:700, fontSize:13.5, textDecoration:'none' }}><Arrow back />D-ARS 홈</Link>
-        <div style={{ textAlign:'center', marginTop:14 }}>
+        <Link href="/" style={{ color:TR, fontWeight:700, fontSize:14, textDecoration:'none' }}><Arrow back />D-ARS 홈</Link>
+        <div style={{ textAlign:'center', marginTop:12 }}>
           <div style={{ color:TR, fontWeight:800, fontSize:13, letterSpacing:1 }}>PRICING</div>
           <h1 style={{ fontSize:'clamp(24px,5.5vw,36px)', margin:'8px 0 6px', color:INK }}>요금제</h1>
           <p style={{ color:MUT, fontSize:'clamp(14px,3.5vw,16px)', maxWidth:600, margin:'0 auto', lineHeight:1.6 }}>
@@ -54,7 +54,7 @@ export default function PricingPage() {
           </p>
           {/* 「[승인 필요]」는 사내 표기다 — 사실(결제 비활성·문의로 진행)은 그대로 알리고 표기는
               코드에만 둔다(⚠️ [승인 필요] 구독 결제 활성화는 승인·검수 사항 · 약관 제5조 ④항). */}
-          <div style={{ display:'inline-block', marginTop:14, background:BADGE, color:TRD, border:'1px solid '+LINE, borderRadius:100, padding:'6px 14px', fontSize:12.5 }}>
+          <div style={{ display:'inline-block', marginTop:12, background:BADGE, color:TRD, border:'1px solid '+LINE, borderRadius:100, padding:'6px 12px', fontSize:13 }}>
             구독 결제 연동은 준비 중이며, 현재는 도입 문의로 진행합니다
           </div>
         </div>
@@ -68,13 +68,13 @@ export default function PricingPage() {
               display:'flex', flexDirection:'column',
               background: CARD,
               border: (p.highlight ? '2px solid ' + TR : '1px solid ' + LINE),
-              borderRadius:16, padding:'24px 22px',
+              borderRadius:8, padding:'24px 20px',
               boxShadow: p.highlight
                 ? '0 20px 46px rgba(15,23,42,.13), 0 6px 18px rgba(15,23,42,.07)'
                 : '0 1px 2px rgba(15,23,42,.05), 0 4px 16px rgba(15,23,42,.06)',
             }}>
-              {p.highlight && <div style={{ alignSelf:'flex-start', background:TR, color:'#fff', fontSize:11.5, fontWeight:800, borderRadius:999, padding:'4px 10px', marginBottom:8 }}>추천</div>}
-              <div style={{ fontSize:18, fontWeight:800, color:INK }}>{p.name}</div>
+              {p.highlight && <div style={{ alignSelf:'flex-start', background:TR, color:'#fff', fontSize:13, fontWeight:800, borderRadius:999, padding:'4px 8px', marginBottom:8 }}>추천</div>}
+              <div style={{ fontSize:17, fontWeight:800, color:INK }}>{p.name}</div>
               <div style={{ fontSize:13, color:MUT, margin:'2px 0 12px' }}>{p.sub}</div>
               <div style={{ display:'flex', alignItems:'baseline', gap:6 }}>
                 <span style={{ fontSize:'clamp(24px,6vw,30px)', fontWeight:800, color:TRD }}>{p.price}</span>
@@ -82,7 +82,7 @@ export default function PricingPage() {
               </div>
               <ul style={{ listStyle:'none', padding:0, margin:'16px 0 20px', flex:1 }}>
                 {p.feats.map((f, i) => (
-                  <li key={i} style={{ display:'flex', gap:8, alignItems:'flex-start', fontSize:13.5, color:'#475569', lineHeight:1.5, marginBottom:9 }}>
+                  <li key={i} style={{ display:'flex', gap:8, alignItems:'flex-start', fontSize:14, color:'#475569', lineHeight:1.5, marginBottom:8 }}>
                     <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={TR} strokeWidth="2.5"
                       strokeLinecap="round" strokeLinejoin="round" style={{ flex:'0 0 auto', marginTop:2 }}><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>{f}
                   </li>
@@ -93,13 +93,13 @@ export default function PricingPage() {
           ))}
         </div>
 
-        <p style={{ textAlign:'center', color:MUT, fontSize:12.5, lineHeight:1.7, marginTop:16 }}>
+        <p style={{ textAlign:'center', color:MUT, fontSize:13, lineHeight:1.7, marginTop:16 }}>
           모든 요금은 부가가치세 별도이며, 실제 계약 및 과금 조건은 개별 계약에 따릅니다.<br/>
           {/* D45: 글자로만 있어 휴대폰에서 눌러 메일을 쓸 수 없었다 */}
           문의: <MailLink address={LEGAL_META.contactEmail} style={{ color:TR }} />
         </p>
 
-        <footer style={{ color:MUT, fontSize:12.5, textAlign:'center', padding:'20px 0 8px', lineHeight:1.8 }}>
+        <footer style={{ color:MUT, fontSize:13, textAlign:'center', padding:'20px 0 8px', lineHeight:1.8 }}>
           <Link href="/legal/terms" style={{ color:TR, textDecoration:'none' }}>이용약관</Link>
           {'  |  '}
           <Link href="/legal/privacy" style={{ color:TR, textDecoration:'none' }}>개인정보처리방침</Link>

@@ -187,7 +187,7 @@ section.band{padding:48px 0}
 
 /* CTA */
 .cta{background:var(--brand);color:#fff;border-radius:18px;padding:52px;display:flex;align-items:center;justify-content:space-between;gap:30px;flex-wrap:wrap;box-shadow:var(--shadow-lg)}
-.cta h2{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.3;word-break:keep-all}
+.cta h2{font-size:28px;font-weight:800;letter-spacing:-.03em;line-height:1.3;word-break:keep-all}
 .cta p{color:#e3ebfa;margin-top:10px}
 .btn-white{background:#fff;color:var(--brand-d)}
 .btn-white:hover{background:var(--brand-xl);color:var(--brand-d)}
@@ -238,7 +238,7 @@ footer a:hover{color:#fff}
 @media(max-width:480px){
   .wrap{padding:0 16px}
   .hero-in{padding:48px 0 44px}
-  .hero h1{font-size:30px}
+  .hero h1{font-size:28px}
   .hero p{font-size:16px;margin:18px 0 24px}
   .h2{font-size:25px}
   .sub{font-size:15.5px}

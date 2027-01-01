@@ -84,7 +84,7 @@ export default function LoginPage() {
           </div>
         )}
         {/* D18: 계정이 없는 처음 손님이 갈 곳이 「서비스 홈」뿐이라 막혔다 → 체험 화면과 도입 문의를 같은 꼬리 줄에 */}
-        <p className="auth-sub" style={{ margin: '18px 0 0', textAlign: 'center' }}>
+        <p className="auth-sub" style={{ margin: '16px 0 0', textAlign: 'center' }}>
           계정이 없으면 가입 없이 <Link href="/demo">체험 화면</Link>에서 써 보거나 <Link href="/#lp-inquiry">도입 문의</Link>를 남기십시오.
         </p>
         <div className="auth-foot"><Link href="/">서비스 홈으로 이동</Link></div>
@@ -99,7 +99,7 @@ export default function LoginPage() {
         .auth-brand{display:flex;align-items:center;gap:8px;color:var(--brand-d);font-size:16px;margin-bottom:18px;flex-wrap:wrap}
         .auth-brand small{color:var(--muted);font-weight:600;font-size:12px}
         .auth-dot{width:12px;height:12px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 4px rgba(37,99,235,.18)}
-        .auth-h1{margin:0 0 4px;font-size:22px;color:var(--ink)}
+        .auth-h1{margin:0 0 4px;font-size:20px;color:var(--ink)}
         .auth-sub{margin:0 0 18px;color:var(--muted);font-size:13px}
         .auth-lbl{display:block;font-size:12.5px;font-weight:700;color:var(--ink);margin:12px 0 6px}
         .auth-inp{width:100%;box-sizing:border-box}

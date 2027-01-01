@@ -169,7 +169,7 @@ export default function PortalLayout({ children }) {
 
   const UserMenu = () => (
     <div className="usermenu">
-      <div className="um-head"><div className="um-av"><Ic n="user" /></div><div><b>{me?.user?.name || '운영 관리자'}</b><br/><span className="muted" style={{fontSize:11}}>{me?.user ? (roleLabel[me.user.role]||me.user.role)+', '+me.user.u : 'admin@d-ars'}</span></div></div>
+      <div className="um-head"><div className="um-av"><Ic n="user" /></div><div><b>{me?.user?.name || '운영 관리자'}</b><br/><span className="muted" style={{fontSize:13}}>{me?.user ? (roleLabel[me.user.role]||me.user.role)+', '+me.user.u : 'admin@d-ars'}</span></div></div>
       <Link href="/dashboard" className="um-item">운영 현황</Link>
       <Link href="/" className="um-item">서비스 홈</Link>
       <Link href="/visual" className="um-item">보이는 ARS 체험</Link>
