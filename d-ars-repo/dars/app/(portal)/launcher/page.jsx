@@ -181,7 +181,7 @@ export default function Launcher() {
                       </div>
                     ))}
                   </div>
-                  <button type="button" style={{ background: 'var(--brand)', color: '#fff', border: 0, borderRadius: 8, padding: '8px', fontSize: 13, fontWeight: 700 }}>필요서류 안내받기</button>
+                  <div style={{ background: 'var(--brand)', color: '#fff', border: 0, borderRadius: 8, padding: '8px', fontSize: 13, fontWeight: 700, textAlign: 'center' }}>필요서류 안내받기</div>
                   <div style={{ display: 'flex', justifyContent: 'center', gap: 4, fontSize: 13, color: '#64748b', marginTop: 2 }}>
                     <span>{cfg.timeout}분 무응답 시 종료</span>
                     {cfg.fallbackVoice && <span>/ 음성 유지</span>}

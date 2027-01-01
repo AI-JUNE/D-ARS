@@ -371,8 +371,8 @@ export default function Scenarios() {
                 {/* 접근 가능한 이름(110회차): ↑·↓·✕ 는 기호뿐이라 스크린리더가 어떤 노드의 무슨 조작인지
                     낭독하지 못하던 것을 노드명·순번 포함 aria-label 로 마감(WCAG 4.1.2) */}
                 <button type="button" className="btn sm" aria-label={`${t.name} 노드 #${i+1} 라벨 수정`} onClick={()=>editLabel(n.id)}>수정</button>
-                <button type="button" className="btn sm" aria-label={`${t.name} 노드 #${i+1} 위로 이동`} onClick={()=>move(n.id,-1)}>위로</button>
-                <button type="button" className="btn sm" aria-label={`${t.name} 노드 #${i+1} 아래로 이동`} onClick={()=>move(n.id,1)}>아래로</button>
+                <button type="button" className="btn sm" aria-label={`${t.name} 노드 #${i+1} 위로 이동`} disabled={i === 0} onClick={()=>move(n.id,-1)}>위로</button>
+                <button type="button" className="btn sm" aria-label={`${t.name} 노드 #${i+1} 아래로 이동`} disabled={i === cur.nodes.length - 1} onClick={()=>move(n.id,1)}>아래로</button>
                 <button type="button" className="btn sm danger" aria-label={`${t.name} 노드 #${i+1} 삭제`} onClick={()=>delNode(n.id)}>삭제</button>
               </div>
               {n.type==='HOURS_BRANCH' && <HoursBranchEditor node={n} nodes={cur.nodes} onChange={(c)=>setConfig(n.id,c)} />}
