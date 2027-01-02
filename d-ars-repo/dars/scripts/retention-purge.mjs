@@ -30,13 +30,16 @@ if (!url) {
 const sql = neon(url);
 
 let total = 0;
+let failed = 0;
+// 이 드라이버 판(0.10.x)에는 sql.query 가 없다. 글과 값 목록은 sql(글, 값목록) 으로 보낸다.
 for (const p of plan) {
   let n = 0;
   try {
-    const rows = await sql.query(p.count, p.params);
+    const rows = await sql(p.count, p.params);
     n = (rows && rows[0] && rows[0].n) || 0;
   } catch (e) {
     console.error(`[retention] ${p.table} 조회 실패: ${e?.message}`);
+    failed++;
     continue;
   }
   total += n;
@@ -48,12 +51,18 @@ for (const p of plan) {
       continue;
     }
     try {
-      await sql.query(p.purge, p.params);
+      await sql(p.purge, p.params);
       console.log(`  → ${p.table} 전화번호 ${n}건 익명화 완료.`);
     } catch (e) {
       console.error(`  → ${p.table} 익명화 실패: ${e?.message}`);
+      failed++;
     }
   }
 }
 
 console.log(`[retention] 총 파기 대상 ${total}건.` + (commit ? '' : ' (DRY-RUN — 변경 없음)'));
+// 조회나 익명화가 하나라도 실패하면 성공(0)으로 끝내지 않는다(종전: 모두 실패해도 「0건」에 성공).
+if (failed) {
+  console.error(`[retention] 실패 ${failed}건. 위 건수는 전체가 아닙니다.`);
+  process.exitCode = 1;
+}

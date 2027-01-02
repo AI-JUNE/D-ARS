@@ -1,6 +1,9 @@
-import { neon } from '@neondatabase/serverless';
+import { neon, types } from '@neondatabase/serverless';
 import { cacheControl } from './cacheHeader.js';
 export const hasDB = !!process.env.DATABASE_URL;
+// date 칸(1082)은 'YYYY-MM-DD' 글자 그대로 받는다. 드라이버 기본값은 서버 시간대의 0시 Date 라, 한국 시간대 서버에서는
+// 응답에 전날 15:00Z 로 실려 통계의 월별 묶음이 하루 밀리고 정산의 계약일이 비었다.
+types.setTypeParser(1082, (v) => v);
 // cache: 'no-store' 를 빼지 않는다(12-31). Neon 드라이버는 조회를 fetch 로 보내는데, Next.js 가 같은 조회문의 답을
 // 디스크(.next/cache/fetch-cache)에 두고 다시 써서, 콜봇이 단계를 넘겨도 고객 화면이 첫 단계에 머물고 DB 가 죽어도 상태 확인이 정상으로 나왔다.
 export const DB_OPTIONS = { fetchOptions: { cache: 'no-store' } };

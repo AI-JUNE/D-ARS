@@ -39,6 +39,8 @@ export async function POST(req) {
   const row = Array.isArray(r.value) ? r.value[0] : null;
   if (!row) return notFound('session not found', { code: 'SESSION_NOT_FOUND' });
   if (gen) await safe(() => sql`update visual_sessions set gen = ${gen} where id = ${sessionId}`, null);
+  // 끝난 시각을 남긴다(종전: 콜봇 종료 신호로 끝난 통화는 ended_at 이 비었다). 처음 끝난 시각은 바꾸지 않는다.
+  if (status === '완료') await safe(() => sql`update visual_sessions set ended_at = coalesce(ended_at, now()) where id = ${sessionId} and status = '완료'`, null);
   if (status === '완료') await logEndedCall(sessionId);   // 끝난 통화의 이력(CALL_LOG=1 일 때만)
   const ended = status !== row.status;   // 보낸 상태가 반영되지 않음(이미 끝난 통화) 또는 모르는 종류
   return Response.json({

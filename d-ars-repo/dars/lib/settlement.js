@@ -92,6 +92,10 @@ function intOrNull(v) {
   if (typeof v === 'string' && /^\d+$/.test(v.trim())) v = Number(v.trim());
   return Number.isInteger(v) && v >= 0 ? v : null;
 }
+// DB 드라이버는 timestamptz 칸을 Date 로 준다.
+function isoOrNull(v) {
+  return v instanceof Date && !Number.isNaN(v.getTime()) ? v.toISOString() : null;
+}
 function safeText(v, max = 200) {
   return typeof v === 'string' ? v.trim().slice(0, max) : '';
 }
@@ -206,7 +210,7 @@ export function buildSettlement(input) {
       ratePct: rate ? bpToPercent(rate.bp) : null, rateSource: rate ? rate.source : null,
       commissionKrw, status,
       basis: {
-        attributionId: attr.id ?? null, attributedAt: typeof attr.created_at === 'string' ? attr.created_at : null,
+        attributionId: attr.id ?? null, attributedAt: typeof attr.created_at === 'string' ? attr.created_at : isoOrNull(attr.created_at),
         attributedBy: safeText(attr.attributed_by), reason: safeText(attr.reason),
         formula: FORMULA_KO,
       },
