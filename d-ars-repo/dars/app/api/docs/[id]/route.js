@@ -9,9 +9,10 @@ export const dynamic = 'force-dynamic';
 // 깨진 본문 하나가 500 으로 새어 나갔다 → readJson 으로 파싱 실패를 400 으로 정규화한다.
 // 값은 POST 와 같은 규칙으로 클램핑(길이·제어문자)하고, 없으면 null → coalesce 로 기존 값 유지(하위호환).
 // D9: DB 오류를 { updated:true } 로 덮지 않는다 → 503, 없는 번호는 404. DB 가 없는 체험 상태는 그대로.
-export async function PUT(req, { params }) {
+export async function PUT(req, props) {
   const over = consume('write', ipKey(req));
   if (over) return over;
+  const params = await props.params;
   const denied = await guardWrite(req, 'operator');
   if (denied) return denied;
   const b = await readJson(req);

@@ -7,16 +7,18 @@ import { readJson, badRequest, clampStr, clampNodes } from '@/lib/validate';
 import { scenarioSaveIssues, saveBlockMessage, readBaseVersion, CONFLICT_MESSAGE } from '@/lib/scenarioSave';
 export const dynamic = 'force-dynamic';
 
-export async function GET(_req, { params }) {
+export async function GET(_req, props) {
+  const params = await props.params;
   if (!hasDB) return Response.json(demoScenarios.find(s=>s.id===params.id) || {});
   // D13: DB 오류를 견본 시나리오로 덮지 않는다 → 503. 없는 번호는 종전처럼 빈 객체.
   const r = await attempt(async () => (await sql`select * from scenarios where id=${params.id}`)[0]);
   if (!r.ok) return dbUnavailable();
   return Response.json(r.value || {});
 }
-export async function PUT(req, { params }) {
+export async function PUT(req, props) {
   const over = consume('write', ipKey(req));
   if (over) return over;
+  const params = await props.params;
   const denied = await guardWrite(req, 'operator');
   if (denied) return denied;
   // 입력검증(상용 하드닝): 깨진 본문은 500 이 아니라 400 으로 정규화하고, 값은 POST 와 같은 규칙으로 클램핑.
@@ -60,9 +62,10 @@ export async function PUT(req, { params }) {
   }
   return Response.json(r.value);
 }
-export async function DELETE(req, { params }) {
+export async function DELETE(req, props) {
   const over = consume('write', ipKey(req));
   if (over) return over;
+  const params = await props.params;
   const denied = await guardWrite(req, 'admin');   // 삭제는 admin 이상
   if (denied) return denied;
   if (!hasDB) return Response.json({ ok: true });

@@ -42,6 +42,7 @@ export default function GlobalError({ error, reset }) {
               border:'1px solid #2563eb',borderRadius:8,padding:'8px 16px',fontWeight:700,
               fontSize:14,cursor:'pointer'}}>다시 시도</button>
             {/* 루트 레이아웃 부재 상황이므로 next/link 대신 일반 앵커(전체 새로고침이 오히려 복구에 유리) */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
             <a href="/" style={{background:'#fff',color:'#0f172a',border:'1px solid #dbe5f7',
               borderRadius:8,padding:'8px 16px',fontWeight:700,fontSize:14,
               textDecoration:'none',display:'inline-block'}}>홈으로</a>

@@ -58,7 +58,9 @@ export const metadata = {
   manifest: null,
 };
 
-export default async function EumSeniorPage({ params, searchParams }) {
+export default async function EumSeniorPage(props) {
+  const params = await props.params;
+  const searchParams = await props.searchParams;
   const result = await verifyEumToken(params?.token);
 
   if (!result.ok) {
