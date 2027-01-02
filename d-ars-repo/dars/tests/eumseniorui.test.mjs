@@ -1701,10 +1701,12 @@ test('어르신 화면의 응답이 리퍼러를 끊는다(토큰이 든 주소�
       assert.equal(h.value, 'no-referrer', `${e.source}: 어르신 경로의 리퍼러 방침이 갈라진다`);
     }
   }
-  // 포털 응답은 한 줄도 바뀌지 않는다 — 차단막은 `/eum` 아래뿐이라는 계약이 그대로다
-  // (전역 CSS 를 `.eum-screen` 안쪽에서만 끈 것과 같은 계약 · ui.jsx 의 EumStyles).
+  // 포털 쪽은 브라우저 기본값을 적어 둘 뿐 동작이 바뀌지 않는다. 그 선언은 어르신 선언보다
+  // **앞**에 있어야 한다(같은 이름의 머리는 뒤 규칙이 덮는다).
   const portal = entries.filter((e) => !isEum(e) && policyOf(e).length);
-  assert.deepEqual(portal.map((e) => e.source), [], '포털 쪽 리퍼러 방침까지 바꾸고 있다');
+  assert.deepEqual(portal.map((e) => e.source), ['/:path*'], '전체 규칙 말고 다른 곳에서 리퍼러를 정한다');
+  assert.deepEqual(policyOf(portal[0]).map((h) => h.value), ['strict-origin-when-cross-origin'], '포털 쪽 방침이 기본값과 다르다');
+  assert.ok(entries.indexOf(portal[0]) < entries.findIndex(isEum), '전체 규칙이 어르신 규칙을 덮는다');
   // 왜 `metadata.referrer`(= `<meta name="referrer">`)가 아닌가: **늦게 도착한다.** 빌드
   // 산출물의 head 에서 `<link rel="stylesheet">` 와 스크립트 태그는 metadata 가 그리는
   // `<meta>` 들보다 **앞**에 있고, 그 앞에서 이미 떠난 요청에는 뒤에 붙은 선언이 닿지 않는다.

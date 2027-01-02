@@ -3,8 +3,10 @@ import { useState, useRef, useEffect } from 'react';
 import { pollInitial, pollNext, SCREEN_LOST_MESSAGE, SCREEN_POLL_INTERVAL_MS, SCREEN_POLL_TIMEOUT_MS } from '@/lib/ivrFallback';
 import { fetchOnce } from '@/lib/fetchJson';
 import { menuReply, cardAction, noticeText, idleHint, introText, pollStopMessage, genFromServer, saveGenPick, loadGenPick } from '@/lib/visualLive';
+import { readFlow } from '@/lib/visualFlow';
 
 // 보이는 ARS 고객 화면 데모 — 통화 중 화면 동반 안내 시연
+// 통화의 시나리오가 저장된 「운영」 시나리오면 6단계 대신 그 단계 목록을 보인다(lib/visualFlow).
 // 콜봇 events node 키(합의안): SHOW_WELFARE_FORM · SHOW_TRIO_MATCH · SHOW_SAFETY_CHECK
 //                              · SHOW_CARD_POINTS · TRANSFER_COORDINATOR · SHOW_DOCS
 const journey = ['연결', '본인확인', '신청과 상담', '매칭과 안내', '완료'];
@@ -32,6 +34,9 @@ export default function Visual() {
   const [gen, setGen] = useState('senior');
   const [playing, setPlaying] = useState(false);
   const [live, setLive] = useState(false);
+  // 저장한 시나리오의 단계(없으면 null = 종전 6단계 화면)와 통화 종료 여부.
+  const [flow, setFlow] = useState(null);
+  const [ended, setEnded] = useState(false);
   // 실시간 연동 중 서버 상태 조회가 연속 실패하면 true — 화면이 조용히 멈추는 대신
   // "음성 안내로 계속" 을 알린다(장애 폴백 계약 · lib/ivrFallback). 성공 1회로 즉시 복구.
   const [lost, setLost] = useState(false);
@@ -86,6 +91,7 @@ export default function Visual() {
     setLive(true);
     setMsgs([{ who: 'bot', text: introText(true) }]);   // live 첫 안내는 「메뉴에서 바로 시작」을 말하지 않는다
     let lastNode = null;
+    let lastFlowStep = null;
     liveToken.current = s;
     lastServerGen.current = GK.includes(g0) ? g0 : null;   // 주소의 gen 은 서버가 링크에 실은 값이다
     const savedPick = loadGenPick(tabStore(), s);          // 새로 고침 전에 손님이 고른 값
@@ -115,6 +121,15 @@ export default function Visual() {
         // 통화를 따라가지 못하므로, 그 상태가 이어지면 음성 안내로 넘겨야 한다.
         if (!d || !d.ok) { mark(false); return; }
         mark(true);
+        // 저장한 시나리오 단계. 조회가 잠깐 실패한 답(flowStale)은 앞서 받은 것을 그대로 둔다.
+        if (!d.flowStale) {
+          const f = readFlow(d.flow);
+          setFlow(f);
+          const now = f && f.current != null ? f.steps[f.current].label : null;
+          const key = now ? `${f.current}:${now}` : null;
+          if (key && key !== lastFlowStep) push({ who: 'bot', text: '통화 진행에 맞춰 화면을 안내합니다.', stepLabel: now });
+          lastFlowStep = key;
+        }
         if (d.node && d.node !== lastNode) {   // 콜봇이 새 노드를 push하면 화면 전환
           lastNode = d.node;
           // 보여 줄 카드가 있는 단계만 말풍선을 낸다. 없는 단계(VISUAL_LAUNCH, SHOW_MENU 등)까지 내면 바뀐 것 없이 같은 말만 쌓였다.
@@ -129,7 +144,7 @@ export default function Visual() {
           lastServerGen.current = n.lastServer;
           if (n.apply) setGen(n.gen);
         }
-        if (d.status === '완료') setStep(4);
+        if (d.status === '완료') { setStep(4); setEnded(true); }
       } catch { mark(false); /* 네트워크 오류 — 연속 실패만 누적, 다음 폴링에서 재시도 */ }
     };
     timer = setInterval(poll, SCREEN_POLL_INTERVAL_MS);
@@ -203,11 +218,11 @@ export default function Visual() {
               }}>{g.label}</button>
             ))}
           </div>
-          <div role="group" aria-label={`진행 단계 ${journey.length}단계 중 ${step + 1}단계, ${journey[step]}`} style={{ display: 'flex', padding: '6px 12px 4px' }}>
+          {flow ? <FlowSteps flow={flow} ended={ended} S={S} /> : <div role="group" aria-label={`진행 단계 ${journey.length}단계 중 ${step + 1}단계, ${journey[step]}`} style={{ display: 'flex', padding: '6px 12px 4px' }}>
             {journey.map((j, i) => (
               <div key={i} aria-current={i === step ? 'step' : undefined} style={{ flex: 1, textAlign: 'center', fontSize: 13, color: i <= step ? 'var(--brand-d)' : '#64748b', fontWeight: 600 }}>
                 <div aria-hidden="true" style={{ width: 16, height: 16, borderRadius: '50%', margin: '0 auto 4px', background: i <= step ? 'var(--brand)' : '#e2e8f0', transition: 'background .4s' }} />{j}</div>))}
-          </div>
+          </div>}
           <div ref={boxRef} role="log" aria-live="polite" aria-label="통화 안내 내용" style={{ flex: 1, overflowY: 'auto', padding: '12px 12px', display: 'flex', flexDirection: 'column', gap: 8, scrollBehavior: 'smooth' }}>
             {msgs.map((m, i) => (<Bubble key={i} m={m} S={S} live={live} />))}
             {typing && <Typing S={S} />}
@@ -215,7 +230,8 @@ export default function Visual() {
           <div style={{ padding: '8px 12px', minHeight: 34, fontSize: S(12), color: listening ? 'var(--brand-d)' : '#64748b', fontWeight: 600 }}>
             {listening ? '음성을 인식하는 중입니다' : (typing ? '안내를 준비하는 중입니다' : idleHint(live))}</div>
           <div style={{ padding: '6px 12px 8px', display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-            {MENU.map(([node, label]) => (
+            {/* 고정 메뉴는 6단계 화면의 것이라 저장한 시나리오를 보일 때는 두지 않는다. */}
+            {!flow && MENU.map(([node, label]) => (
               <button type="button" key={node} onClick={() => pick(node)} style={{ ...btnStyle, fontSize: S(12.5) }}>{label}</button>))}
             {/* 자동 시연(견본 대화)은 체험에서만 — 실제 통화 화면에 견본 이름과 접수 완료 문장이 섞이지 않게 */}
             {!live && <button type="button" onClick={play} disabled={playing} style={{ ...btnStyle, background: playing ? '#93b4f5' : 'var(--brand)', color: '#fff', flex: '1 1 100%', fontSize: S(13), cursor: playing ? 'default' : 'pointer' }}>
@@ -248,7 +264,27 @@ function Bubble({ m, S, live }) {
           옮기면서 종전(테라코타/브라운)이 갖고 있던 두 화자의 구분이 사라지지 않게. */}
       <div style={{ fontSize: S(12), fontWeight: 800, marginBottom: 4, color: bot ? 'var(--brand)' : '#64748b' }}>{bot ? '보이는 ARS AI' : '고객 발화 (STT)'}</div>
       {m.text}
+      {m.stepLabel && <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 8, padding: 12, marginTop: 8, fontSize: S(13), fontWeight: 700, color: 'var(--brand-d)', wordBreak: 'break-word' }}>{m.stepLabel}</div>}
       {m.node && <NodeCard node={m.node} S={S} live={live} />}
+    </div>
+  );
+}
+
+// 저장한 시나리오의 단계 목록. 글은 React 가 글자 그대로 그린다.
+function FlowSteps({ flow, ended, S }) {
+  return (
+    <div style={{ margin: '8px 12px 0', background: '#fff', border: '1px solid #e2e8f0', borderRadius: 8, padding: '8px 12px', maxHeight: '30%', overflowY: 'auto', flexShrink: 0 }}
+      tabIndex={0} role="group" aria-label="안내 순서">
+      <b style={{ fontSize: S(13), color: 'var(--brand-d)' }}>{ended ? '안내 순서(통화 종료)' : '안내 순서'}</b>
+      <ol style={{ margin: '4px 0 0', paddingLeft: 24, fontSize: S(13), lineHeight: 1.6 }}>
+        {flow.steps.map((s, i) => {
+          const on = !ended && i === flow.current;
+          return (
+            <li key={i} aria-current={on ? 'step' : undefined} style={{ wordBreak: 'break-word', fontWeight: on ? 800 : 400, color: on ? 'var(--brand-d)' : '#0f172a' }}>
+              {s.label}{on ? ' (지금)' : ''}
+            </li>);
+        })}
+      </ol>
     </div>
   );
 }

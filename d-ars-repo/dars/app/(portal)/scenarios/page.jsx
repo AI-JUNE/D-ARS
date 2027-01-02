@@ -346,11 +346,13 @@ export default function Scenarios() {
           <div className="card">
             <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:8,flexWrap:'wrap'}}>
               <h3 style={{margin:0}}>{cur.name}</h3>
-              <span className="d" style={{margin:0}}>{cur.type}, v{cur.version}, {cur.updated_by||''}</span>
+              <span className="d" style={{margin:0}}>{cur.type}, {cur.status}, v{cur.version}, {cur.updated_by||''}</span>
               <span className="sp" />
               <button type="button" className="btn sm" onClick={validate}>배포 전 점검</button>
+              {cur.id !== '-' && <button type="button" className="btn sm" onClick={()=>setCur({...cur, status: cur.status==='운영'?'미운영':'운영'})}>{cur.status==='운영'?'미운영으로 바꾸기':'운영으로 바꾸기'}</button>}
               <button type="button" className="btn sm" onClick={save}>버전 저장</button>
             </div>
+            {cur.id !== '-' && <div className="d" style={{margin:'0 0 8px', wordBreak:'keep-all'}}>「운영」으로 저장하면, 콜봇이 이 시나리오의 ID나 이름을 보낸 통화의 고객 화면에 단계 라벨이 그대로 보입니다. 런칭과 운영 시간 분기 단계는 보이지 않습니다.</div>}
             {cur.id !== '-' && (() => { const dn = deployNotice(cur.version); return dn ? (
               <div className="d" style={{margin:'0 0 8px', wordBreak:'break-word'}}>
                 <span className="tag t-mut" style={{marginRight:6}}>{dn.label}</span>{dn.text}

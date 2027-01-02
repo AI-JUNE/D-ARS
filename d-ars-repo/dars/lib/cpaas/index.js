@@ -6,6 +6,7 @@
 //   SMS_GATEWAY_URL       : http provider의 SMS 발송 엔드포인트
 //   CALLBOT_CALLBACK_URL  : 화면 액션을 콜봇으로 되돌릴 콜백 URL
 //   CPAAS_API_KEY         : 위 아웃바운드 호출 Bearer 토큰(선택)
+//   SMS_DAILY_MAX         : 하루 문자 발송 상한(기본값은 lib/apiLimits.SMS_DAILY_DEFAULT)
 //   PUBLIC_BASE_URL       : 고객에게 보낼 링크의 베이스(기본 d-ars.vercel.app)
 import crypto from 'node:crypto';
 // 아웃바운드 요청의 **시간 상한·재시도 정책**은 장애 폴백 계약이 든다 — 판정이 반드시
@@ -15,6 +16,7 @@ import {
   RELAY_MAX_ATTEMPTS, RELAY_RETRY_BASE_MS, RELAY_TIMEOUT_MS,
 } from '../ivrFallback.js';
 import { koreanDigits, smsMobile } from './inbound.js';
+import { takeSmsQuota } from '../apiLimits.js';
 export { smsMobile } from './inbound.js';
 
 export const PROVIDER = process.env.CPAAS_PROVIDER || 'mock';
@@ -89,6 +91,7 @@ export const CPAAS_FAIL_REASONS = Object.freeze({
   // D38: 같은 통화의 세션은 있는데 이 서버가 앞선 발송 결과를 모른다(다른 서버가 받았거나 재시작).
   // 링크가 나갔다고 말할 근거가 없으니 visual 이라고 하지 않는다(lib/cpaas/linkSms).
   unconfirmed: '앞선 링크 문자의 발송 결과를 확인하지 못했다 — 다시 보내지 않았다',
+  daily_limit: '하루 문자 발송 상한에 닿아 보내지 않았다',
 });
 
 // 상한이 걸린 단발 POST. **절대 throw 하지 않는다** — 모니터링·릴레이가 본 요청을
@@ -140,6 +143,11 @@ export async function sendSms(rawTo, text, opts = {}) {
   }
   const url = process.env.SMS_GATEWAY_URL;
   if (!url) return { ok: false, provider: PROVIDER, reason: 'not_configured' };
+  // 실제로 요청을 보내는 경우에만 하루 몫을 쓴다(실패한 요청도 나갔을 수 있어 센다).
+  if (!takeSmsQuota()) {
+    console.error('[cpaas] SMS 하루 상한에 닿아 보내지 않음(SMS_DAILY_MAX)');
+    return { ok: false, provider: PROVIDER, reason: 'daily_limit' };
+  }
   return postJson(url, { to, text }, 'SMS 발송', opts);
 }
 // 고객 화면 액션(메뉴 선택·서류 신청·상담원 전환)을 콜봇/CTI로 되돌림

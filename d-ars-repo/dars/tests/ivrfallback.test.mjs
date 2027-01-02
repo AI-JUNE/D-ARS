@@ -144,6 +144,10 @@ test('아웃바운드 실패 사유는 고정 어휘뿐이다(등록부 ↔ 실�
   take(await linkSms.sendLinkSmsOnce(linkSms.createLinkSmsLedger(), {
     id: 'VS-x', hasMobile: true, isExisting: true, provider: 'http', send: () => { throw new Error('호출되면 안 됨'); },
   }));
+  // 7) 하루 문자 상한(SMS_DAILY_MAX) — 요청을 걸지 않는다.
+  process.env.SMS_DAILY_MAX = '0';
+  take(await httpCpaas.sendSms('01012345678', 't', { fetchImpl: () => { throw new Error('호출되면 안 됨'); } }));
+  delete process.env.SMS_DAILY_MAX;
   assert.deepEqual([...seen].sort(), Object.keys(reasons).sort(),
     '사유 등록부와 실제로 나오는 값이 어긋난다 — 등록 밖의 글자가 응답으로 나가거나, 표가 썩는다');
   for (const [code, why] of Object.entries(reasons)) {

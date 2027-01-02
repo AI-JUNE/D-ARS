@@ -101,6 +101,8 @@ export async function GET(req) {
   return listResponse(sliceRows(all, p), all.length, p, 15);
 }
 export async function POST(req) {
+  const over = consume('send', ipKey(req));
+  if (over) return over;
   const denied = await guardWrite(req, 'operator');
   if (denied) return denied;
   const b = await readJson(req);

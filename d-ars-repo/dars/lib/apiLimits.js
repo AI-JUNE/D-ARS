@@ -44,6 +44,10 @@ export const LIMIT_POLICY = {
   read:         { windowMs: 60_000, max: 1200 },
   // 시뮬레이터: DB 행 생성 + SMS 발송 경로라 부작용이 있다 → 가장 빡빡하게.
   simulate:     { windowMs: 60_000, max: 10 },
+  // 포털 쓰기(시나리오, 서류): IP 단위. 사람이 단추로 누르는 속도보다 넉넉하고 자동 반복은 막는다.
+  write:        { windowMs: 60_000, max: 60 },
+  // 발송 기록 쓰기(/api/ums): 문자와 이어지는 자리라 더 빡빡하게.
+  send:         { windowMs: 60_000, max: 20 },
   // ── 기존에 라우트 안에 흩어져 있던 정책을 그대로 옮겨온 것(값 변경 없음) ──
   login:        { windowMs: 5 * 60_000, max: 10 },  // 로그인 브루트포스 완화
   cpaasEvents:  { windowMs: 60_000, max: 120 },     // 통화 중 STT·TTS·node 이벤트는 잦다
@@ -84,6 +88,28 @@ export function consume(name, key, error = 'rate limited') {
 
 // IP 키(프록시/Vercel 헤더 대응은 lib/rateLimit.clientIp 에 위임).
 export function ipKey(req) { return clientIp(req); }
+
+// ── 문자 발송 하루 상한 ──────────────────────────────────────────────────
+// 문자는 건당 비용이 있어, 분당 제한과 따로 하루(한국 날짜) 총량을 둔다. lib/cpaas.sendSms 가
+// 실제 발송(mock 아닌 공급자) 직전에 부른다. 넘으면 보내지 않고 통화는 음성 안내로 간다.
+//   SMS_DAILY_MAX : 하루 건수. 비었거나 숫자가 아니면 기본값, 0 이면 전부 막는다.
+// RATE_LIMIT_DISABLED 로는 풀리지 않는다(비용 보호). 다른 제한처럼 서버 한 대의 메모리로 세므로
+// 서버가 여러 대이거나 재시작하면 실제 합계는 더 커질 수 있다.
+export const SMS_DAILY_DEFAULT = 100;
+export function smsDailyMax(value = process.env.SMS_DAILY_MAX) {
+  const s = String(value ?? '').trim();
+  return /^\d{1,7}$/.test(s) ? Number(s) : SMS_DAILY_DEFAULT;
+}
+const smsDay = { day: '', count: 0 };
+/** 오늘 몫이 남아 있으면 1건을 쓰고 true, 없으면 false. */
+export function takeSmsQuota(now = Date.now()) {
+  const day = new Date(now + 9 * 3600_000).toISOString().slice(0, 10);
+  if (smsDay.day !== day) { smsDay.day = day; smsDay.count = 0; }
+  if (smsDay.count >= smsDailyMax()) return false;
+  smsDay.count += 1;
+  return true;
+}
+export function resetSmsQuota() { smsDay.day = ''; smsDay.count = 0; }
 
 // 테스트·운영 점검용: 특정 정책의 상태를 비운다(응답 형태에 영향 없음).
 export function resetLimits(name) {

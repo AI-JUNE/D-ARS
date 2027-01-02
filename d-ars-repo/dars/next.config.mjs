@@ -27,11 +27,41 @@
 // 바깥으로 나가는 링크도 없다). `origin` 으로 깎으면 "무엇이 남는가" 를 매번 다시 판단해야 한다.
 const EUM_REFERRER_POLICY = 'no-referrer';
 
+// ── 모든 응답의 보안 머리 ─────────────────────────────────────────────────────
+//
+// 바깥 주소는 코드에서 확인한 것만 허용한다.
+//   · cdn.jsdelivr.net  : 글꼴(app/globals.css 의 @import 와 그 안의 글꼴 파일)
+//   · www.gowon.co.kr   : 도입 문의 접수(lib/inquiry.js, 브라우저에서 보냄)
+// 새 바깥 주소를 쓰려면 여기에 더해야 한다(안 그러면 브라우저가 막는다).
+// script-src 의 'unsafe-inline' 은 Next 가 문서에 넣는 인라인 스크립트 때문이다(nonce 를 쓰려면
+// middleware.js 를 바꿔야 한다). 'unsafe-eval' 과 ws: 는 개발 서버에만 넣는다.
+// HSTS 는 넣지 않는다(결정 대기).
+const dev = process.env.NODE_ENV === 'development';
+const CSP = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ''}`,
+  "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net",
+  "font-src 'self' data: https://cdn.jsdelivr.net",
+  "img-src 'self' data: blob:",
+  `connect-src 'self' https://www.gowon.co.kr${dev ? ' ws:' : ''}`,
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'self'",
+].join('; ');
+const SECURITY_HEADERS = [
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  { key: 'Content-Security-Policy', value: CSP },
+];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
   async headers() {
     return [
+      // 전체 규칙이 먼저다. 같은 이름의 머리는 뒤 규칙이 덮으므로 `/eum` 의 no-referrer 가 남는다.
+      { source: '/:path*', headers: SECURITY_HEADERS },
       // `/eum` 자체와 그 아래 전부.
       // 두 줄인 이유: 빌드 산출물(`.next/routes-manifest.json`)에서 둘째 줄의 컴파일된 정규식은
       // `^/eum(?:/(…))?(?:/)?$` 라 `/eum` 도 함께 받는다 — 즉 지금은 겹친다. 그래도 첫 줄을
