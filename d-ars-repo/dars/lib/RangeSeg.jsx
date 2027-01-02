@@ -56,9 +56,9 @@ export default function RangeSeg({ value, onChange, label = '기간' }) {
     </div>
     {open ? (
       <div className="range-dates">
-        <input type="date" aria-label="시작일" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} />
+        <input className="input" type="date" aria-label="시작일" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} />
         <span aria-hidden="true">~</span>
-        <input type="date" aria-label="종료일" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} />
+        <input className="input" type="date" aria-label="종료일" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} />
         <button type="button" className="btn sm" disabled={!next || next === value} onClick={() => onChange(next)}>조회</button>
       </div>
     ) : null}

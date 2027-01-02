@@ -123,11 +123,11 @@ export default function Stats() {
       <div className="grid g2" style={{ marginTop: 16 }}>
         <div className="card reveal" style={{ animationDelay: '.1s' }}>
           <h3>{UNIT_PRESETS.find(u => u.key === unit)?.label} 화면 전환</h3><div className="d">{days} 기준, 단위 건</div>
-          {grouped.length > 0 ? <AreaChart data={gcol('multimodal')} labels={labels} unit="건" color="var(--brand)" /> : <div className="skl" style={{ height: 176 }} />}
+          {grouped.length > 0 ? <AreaChart data={gcol('multimodal')} labels={labels} unit="건" color="var(--brand)" /> : loading ? <div className="skl" style={{ height: 176 }} /> : <div className="muted" style={{ padding: '12px 0' }}>조회 기간에 자료가 없습니다.</div>}
         </div>
         <div className="card reveal" style={{ animationDelay: '.16s' }}>
           <h3>{UNIT_PRESETS.find(u => u.key === unit)?.label} 전환, 완료, 이탈</h3><div className="d">{days}</div>
-          {grouped.length > 0 ? <GroupedBars data={grouped} series={BAR_SERIES} height={188} /> : <div className="skl" style={{ height: 188 }} />}
+          {grouped.length > 0 ? <GroupedBars data={grouped} series={BAR_SERIES} height={188} /> : loading ? <div className="skl" style={{ height: 188 }} /> : <div className="muted" style={{ padding: '12px 0' }}>조회 기간에 자료가 없습니다.</div>}
         </div>
       </div>
 
@@ -136,7 +136,8 @@ export default function Stats() {
         {services.length > 0
           ? services.map(r => <ProgressRow key={r.name} label={r.name} value={r.done} total={r.sent}
               color={pct(r.done, r.sent) >= 75 ? '#0f6b37' : pct(r.done, r.sent) >= 60 ? '#92400e' : '#9f1239'} />)
-          : [0, 1, 2].map(i => <div key={i} className="skl" style={{ height: 34, margin: '8px 0' }} />)}
+          : loading ? [0, 1, 2].map(i => <div key={i} className="skl" style={{ height: 34, margin: '8px 0' }} />)
+          : <div className="muted" style={{ padding: '12px 0' }}>조회 기간에 자료가 없습니다.</div>}
       </div>
 
       <div className="card reveal" style={{ marginTop: 16, animationDelay: '.18s' }}>

@@ -133,7 +133,7 @@ export default function Dashboard() {
           <h3>일별 화면 전환</h3><div className="d">조회 기간 {days}, 단위 건</div>
           {daily.length > 0
             ? <AreaChart data={col('multimodal')} labels={labels} unit="건" color="var(--brand)" />
-            : <div className="skl" style={{ height: 176 }} />}
+            : stats ? <div className="muted" style={{ padding: '12px 0' }}>조회 기간에 자료가 없습니다.</div> : <div className="skl" style={{ height: 176 }} />}
         </div>
         <div className="card reveal" style={{ animationDelay: '.16s' }}>
           <h3>서비스별 완료율</h3><div className="d">서비스별 사용 완료 비율</div>
@@ -142,7 +142,7 @@ export default function Dashboard() {
             <div style={{ flex: 1, minWidth: 220 }}>
               {services.length > 0
                 ? services.map(d => <ProgressRow key={d.id} label={d.name} value={d.done} total={d.req} />)
-                : [0, 1, 2].map(i => <div key={i} className="skl" style={{ height: 34, margin: '8px 0' }} />)}
+                : stats ? <div className="muted" style={{ padding: '12px 0' }}>조회 기간에 자료가 없습니다.</div> : [0, 1, 2].map(i => <div key={i} className="skl" style={{ height: 34, margin: '8px 0' }} />)}
             </div>
           </div>
         </div>
@@ -153,7 +153,7 @@ export default function Dashboard() {
         <div className="d">화면 전환, 완료, 이탈 (건)</div>
         {daily.length > 0
           ? <div className="bars-wide"><GroupedBars data={daily} series={BAR_SERIES} /></div>
-          : <div className="skl" style={{ height: 210 }} />}
+          : stats ? <div className="muted" style={{ padding: '12px 0' }}>조회 기간에 자료가 없습니다.</div> : <div className="skl" style={{ height: 210 }} />}
         <div className="legend" style={{ display: 'flex', gap: 16, flexWrap: 'wrap', marginTop: 8, fontSize: 13 }}>
           {BAR_SERIES.map(s => (
             <span key={s.key}><i style={{ display: 'inline-block', width: 10, height: 10, background: s.color, borderRadius: 4, marginRight: 4 }} />{s.label}</span>
