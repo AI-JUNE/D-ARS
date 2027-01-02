@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { NODE_TYPES, fmt, fmtDur, pct, fmtTime, fmtExportTime } from '@/lib/ui';
 import { downloadCSV, downloadExcel, printPDF } from '@/lib/export';
-import { Donut, ProgressRow } from '@/lib/charts';
+import { ProgressRow, StackBar } from '@/lib/charts';
 import { getJSON } from '@/lib/fetchJson';
 import ErrorBanner from '@/lib/ErrorBanner';
 import { useList } from '@/lib/useList';
@@ -44,7 +44,7 @@ const REFRESH_MS = 15000;
 
 /* 검색어·채널 필터 URL 보존(2026-07-14): 기간(?range=)에 이어 검색어(?q=)·채널(?channel=)도 URL 에 남긴다
    → "'채널 전환' 이력만" 링크를 공유하면 상대도 같은 조건을 본다. 기본값이면 파라미터가 붙지 않는다(하위호환). */
-const URL_SPEC = { q: { qs: 'q', def: '' }, channel: { qs: 'channel', def: '전체', values: CH } };
+const URL_SPEC = { q: { qs: 'q', def: '' }, channel: { qs: 'channel', def: '전체', values: CH }, result: { qs: 'result', def: '', values: ['', ...Object.keys(RESULT_TAG)] } };
 
 export default function History() {
   const [uq, setUq] = useUrlState(URL_SPEC);
@@ -59,13 +59,14 @@ export default function History() {
   const [aggErr, setAggErr] = useState(null);
 
   const rangeParams = rangeQuery(range); // 'all' 이면 {} → 기존 요청 URL 과 동일(하위호환)
-  const listParams = { channel: ch, ...rangeParams, ...sortQuery(sort) };
+  const picked = uq.result ? { result: uq.result } : {};
+  const listParams = { channel: ch, ...picked, ...rangeParams, ...sortQuery(sort) };
   const L = useList('/api/multimodal', { pageSize: 20, params: listParams, refreshMs: REFRESH_MS, q: uq.q, setQ: (v) => setUq({ q: v }) });
   const rows = L.rows; // 서버가 이미 현재 정렬로 내려준다(페이지 누적 순서 = 전체 정렬 순서)
   const X = useExportAll('/api/multimodal', { q: L.dq, params: listParams });
 
   // 집계는 목록과 **같은 조건**(채널 + 디바운스된 검색어 + 기간)으로 요청한다.
-  const aggParams = JSON.stringify({ channel: ch, ...rangeParams });
+  const aggParams = JSON.stringify({ channel: ch, ...picked, ...rangeParams });
   const loadAgg = useCallback(async () => {
     const { data, error } = await getJSON(aggUrl('/api/multimodal', { q: L.dq, params: JSON.parse(aggParams) }));
     setAggErr(error);
@@ -126,13 +127,25 @@ export default function History() {
         <div className="card kpi"><div className="n" title={fmtDur(avg)} aria-label={'평균 소요 ' + fmtDur(avg)}>{fmt(avg)}</div><div className="l">평균 소요</div></div>
       </div>
 
-      <div className="grid g2" style={{ marginTop: 16 }}>
+      <div className="grid g2" style={{ marginTop: 16, alignItems: 'start' }}>
         <div className="card reveal" style={{ animationDelay: '.1s' }}>
           <h3>처리 결과 분포</h3><div className="d">완료, 이탈, 상담사 전환 비율 (현재 조건 전체)</div>
-          <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', justifyContent: 'center', padding: '8px 0 2px' }}>
-            <Donut value={pct(done, total)} color="#0f6b37" label={`완료 ${done}건`} />
-            <Donut value={pct(drop, total)} color="#9f1239" label={`이탈 ${drop}건`} />
-            <Donut value={pct(swap, total)} color="#92400e" label={`상담사 전환 ${swap}건`} />
+          {/* 셋은 합이 전체인 비율이라 막대 하나로 잇는다. 누르면 그 결과만 아래 목록에 보이고, 다시 누르면 푼다 */}
+          <div style={{ padding: '12px 0 2px' }}>
+            <StackBar
+              label="처리 결과"
+              total={total}
+              picked={uq.result}
+              segs={[
+                { key: '완료', label: '완료', value: done, color: 'var(--ok)' },
+                { key: '이탈', label: '이탈', value: drop, color: 'var(--bad)' },
+                { key: '상담원 전환', label: '상담사 전환', value: swap, color: 'var(--warn)' },
+              ]}
+              onPick={(v) => {
+                setUq({ result: uq.result === v ? '' : v });
+                document.getElementById('hist-list')?.scrollIntoView({ block: 'start' });
+              }}
+            />
           </div>
         </div>
         <div className="card reveal" style={{ animationDelay: '.16s' }}>
@@ -170,7 +183,7 @@ export default function History() {
 
       <SelectionNote S={S} />
 
-      <div className="card" style={{ marginTop: 4 }}>
+      <div className="card" id="hist-list" style={{ marginTop: 4, scrollMarginTop: 72 }}>
         <h3>이용 기록 <span className="muted" style={{ fontWeight: 600, fontSize: 13, wordBreak: 'break-word' }}>{total}건{srvRange ? `, ${rangeLabel(srvRange)}` : ''}</span>
           {swap > 0 && <span className="tag t-warn" style={{ marginLeft: 6 }}>상담사 전환 {swap}</span>}
         </h3>

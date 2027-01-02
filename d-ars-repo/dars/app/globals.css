@@ -474,3 +474,15 @@ img,svg{vertical-align:middle}
   /* 닫힌 메뉴의 그림자가 왼쪽 가장자리에 비치던 것 */
   .app:not(.open) .side{box-shadow:none}
 }
+
+/* 화면 2차(2027-01-02): 처리 결과를 가로로 쌓은 막대 하나로 */
+.stackbar{display:flex;gap:2px;height:24px;border-radius:8px;overflow:hidden;background:var(--panel2);transform-origin:left;animation:stack-grow .45s ease-out}
+.stackbar button{min-width:4px;min-height:0;padding:0;border:0;border-radius:0;cursor:pointer}
+.stackbar button:hover{opacity:.8}
+.stackkey{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.stackkey button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:8px 12px;border:1px solid var(--line2);border-radius:8px;background:transparent;font:inherit;font-size:14px;color:var(--ink);cursor:pointer}
+.stackkey button[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-xl)}
+.stackkey button:disabled{cursor:default;color:var(--muted)}
+.stackkey i{width:8px;height:8px;border-radius:50%}
+@keyframes stack-grow{from{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.stackbar{animation:none}}

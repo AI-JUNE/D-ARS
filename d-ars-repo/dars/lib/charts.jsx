@@ -143,10 +143,33 @@ export function ProgressRow({ label, value, total, color = 'var(--brand)', suffi
     <div style={{ margin: '12px 0' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 4 }}>
         <b>{label}</b>
-        <span className="muted">{value}/{total}{suffix} · <b style={{ color: 'var(--brand-d)' }}><Counter value={`${p}%`} /></b></span>
+        <span className="muted">{value}/{total}{suffix}, <b style={{ color: 'var(--brand-d)' }}><Counter value={`${p}%`} /></b></span>
       </div>
       <div className="bar2" role="progressbar" aria-valuenow={Math.max(0, Math.min(100, p))} aria-valuemin={0} aria-valuemax={100} aria-label={meterLabel(label, value, total, suffix)}>
         <i style={{ width: on ? `${p}%` : '0%', background: `linear-gradient(90deg,${color},color-mix(in srgb,${color} 80%,transparent))`, transition: 'width 1s cubic-bezier(.25,.8,.3,1)' }} />
+      </div>
+    </div>
+  );
+}
+
+/* ── 가로로 쌓은 막대 (합이 전체인 비율 하나. 조각이나 이름을 누르면 그 값의 목록) ── */
+export function StackBar({ segs = [], total = 0, unit = '건', label = '', picked = '', onPick }) {
+  const pct = (v) => (total ? Math.round((v / total) * 100) : 0);
+  const say = (s) => `${s.label} ${s.value}${unit} (${pct(s.value)}%)`;
+  return (
+    <div>
+      <div className="stackbar" role="img" aria-label={`${label} ${segs.map(say).join(', ')}`.trim()}>
+        {segs.filter((s) => s.value > 0).map((s) => (
+          /* 막대 조각은 마우스용이다. 같은 일을 아래 이름 단추가 키보드와 화면 읽기에도 한다 */
+          <button key={s.key} type="button" tabIndex={-1} aria-hidden="true" title={say(s)} onClick={() => onPick && onPick(s.key)} style={{ flex: `${s.value} 1 0`, background: s.color }} />
+        ))}
+      </div>
+      <div className="stackkey">
+        {segs.map((s) => (
+          <button key={s.key} type="button" aria-pressed={picked === s.key} disabled={!s.value && picked !== s.key} onClick={() => onPick && onPick(s.key)}>
+            <i style={{ background: s.color }} aria-hidden="true" />{say(s)}
+          </button>
+        ))}
       </div>
     </div>
   );

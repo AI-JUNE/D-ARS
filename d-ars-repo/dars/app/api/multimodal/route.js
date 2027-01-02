@@ -35,6 +35,8 @@ export async function GET(req) {
   const url = new URL(req.url);
   const channel = url.searchParams.get('channel');
   const hasCh = !!(channel && channel !== '전체');
+  // 결과 거르기(?result=): 결과 값이 똑같은 행만. 검색어(q)는 시나리오 이름까지 부분일치라 「이탈」이 「이탈고객 재안내」도 잡는다.
+  const result = url.searchParams.get('result') || null;
   const p = parseListParams(url, { limit: 200 });
   const like = likeParam(p.q);
   const isAgg = url.searchParams.get('agg') === '1' || url.searchParams.get('agg') === 'true';
@@ -48,6 +50,7 @@ export async function GET(req) {
         from multimodal_log
         where (${chVal}::text is null or channel = ${chVal})
           and (${like}::text is null or scenario ilike ${like} or service ilike ${like} or node ilike ${like} or result ilike ${like})
+          and (${result}::text is null or result = ${result})
           and (${rf}::text is null or ts >= (${rf}::date::timestamp at time zone 'Asia/Seoul'))
           and (${rt}::text is null or ts < ((${rt}::date + 1)::timestamp at time zone 'Asia/Seoul'))
         group by result, channel`;
@@ -57,9 +60,9 @@ export async function GET(req) {
     const groups = g.value;
     // D14: 목록과 같은 규칙 — 조건(채널·검색어·기간)이 있으면 0건도 0 으로(종전: 집계는 견본 48건, 목록은 0건으로 어긋남).
     // 통화 이력을 남기는 설치(CALL_LOG=1)는 아직 한 건도 없어도 견본을 섞지 않는다.
-    if (groups && (groups.length || hasCh || p.q || range || callLogOn())) return aggResponse(foldGroups(groups), range);
+    if (groups && (groups.length || hasCh || p.q || result || range || callLogOn())) return aggResponse(foldGroups(groups), range);
     const demo = filterRows(
-      filterByDate(demoMultimodal(48).filter((r) => !hasCh || r.channel === channel), range, 'ts'),
+      filterByDate(demoMultimodal(48).filter((r) => (!hasCh || r.channel === channel) && (!result || r.result === result)), range, 'ts'),
       p.q,
       MM_SEARCH_FIELDS
     );
@@ -79,16 +82,18 @@ export async function GET(req) {
          from multimodal_log
          where ($1::text is null or channel = $1)
            and ($2::text is null or scenario ilike $2 or service ilike $2 or node ilike $2 or result ilike $2)
+           and ($7::text is null or result = $7)
            and ($3::text is null or ts >= ($3::date::timestamp at time zone 'Asia/Seoul'))
            and ($4::text is null or ts < (($4::date + 1)::timestamp at time zone 'Asia/Seoul'))
          order by ${order} limit $5 offset $6`,
-        [chVal, like, rf, rt, p.limit, p.offset]
+        [chVal, like, rf, rt, p.limit, p.offset, result]
       );
     } else {
       rows = await sql`select id, ts, phone, scenario, service, channel, node, result, duration
         from multimodal_log
         where (${chVal}::text is null or channel = ${chVal})
           and (${like}::text is null or scenario ilike ${like} or service ilike ${like} or node ilike ${like} or result ilike ${like})
+          and (${result}::text is null or result = ${result})
           and (${rf}::text is null or ts >= (${rf}::date::timestamp at time zone 'Asia/Seoul'))
           and (${rt}::text is null or ts < ((${rt}::date + 1)::timestamp at time zone 'Asia/Seoul'))
         order by ts desc limit ${p.limit} offset ${p.offset}`;
@@ -96,6 +101,7 @@ export async function GET(req) {
     const cnt = await sql`select count(*)::int as n from multimodal_log
       where (${chVal}::text is null or channel = ${chVal})
         and (${like}::text is null or scenario ilike ${like} or service ilike ${like} or node ilike ${like} or result ilike ${like})
+        and (${result}::text is null or result = ${result})
         and (${rf}::text is null or ts >= (${rf}::date::timestamp at time zone 'Asia/Seoul'))
         and (${rt}::text is null or ts < ((${rt}::date + 1)::timestamp at time zone 'Asia/Seoul'))`;
     return { rows: rows || [], total: cnt?.[0]?.n ?? (rows?.length || 0) };
@@ -104,8 +110,8 @@ export async function GET(req) {
   const hit = q.value;
   // 기간을 좁혀 결과가 0건인 것은 **정상 응답**이다 → 데모로 폴백하면 없는 이력이 있는 것처럼 보인다(range 조건 추가).
   // D14: 채널 조건의 0건도 정상 응답(hasCh 추가) — 집계 쪽과 같은 규칙이라 두 총계가 같다.
-  if (hit && (hit.rows.length || p.q || p.offset || range || hasCh || callLogOn())) return listResponse(hit.rows, hit.total, p, 20);
-  let all = demoMultimodal(48).filter((r) => !hasCh || r.channel === channel);
+  if (hit && (hit.rows.length || p.q || result || p.offset || range || hasCh || callLogOn())) return listResponse(hit.rows, hit.total, p, 20);
+  let all = demoMultimodal(48).filter((r) => (!hasCh || r.channel === channel) && (!result || r.result === result));
   all = filterByDate(all, range, 'ts');
   all = filterRows(all, p.q, MM_SEARCH_FIELDS);
   all = sortRowsBy(all, sort, MM_SORTS);
