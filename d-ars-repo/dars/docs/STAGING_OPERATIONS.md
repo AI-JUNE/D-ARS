@@ -44,6 +44,7 @@
 | `PARTNER_ROLE_ENABLE` | OFF(파트너 계정 로그인·권한 판정 거부) | 미설정 | 미설정 | 미설정 | partner_admin 역할 활성화. 테넌트 범위 배선 확인 후 사람이 켠다 **[승인 필요]** |
 | `PARTNER_COMMISSION_RATES` | 수수료 미산출(rate_missing · 0 으로 꾸미지 않음) | 미설정 | 자유 | 자유 | 파트너 수수료율 JSON(퍼센트 · 키=파트너 id 또는 *). 계약서 확정값만 넣는다(lib/settlement.js) |
 | `AUDIT_DB` | OFF(콘솔 구조화 로그만) | 미설정 | 1 | 1 | db/audit.sql 선적용 필요 **[승인 필요]** |
+| `CALL_LOG` | OFF(끝난 통화를 이력에 남기지 않음) | 미설정 | 자유 | 자유 | 1 이면 끝난 통화를 multimodal_log 에 남김(시각, 시나리오, 단계, 결과. 전화번호 없음) **[승인 필요]** |
 | `INGEST_KEY`🔒 | 수집 API 무검사 통과 | 미설정 | 필수 | 필수 | AUTH_ENFORCE=1 + 키 설정 시에만 검사 **[승인 필요]** |
 | `DEMO_MODE` | 시뮬레이터 허용 | 미설정 | 0 | 0 | /api/dev/simulate 가드 |
 | `RATE_LIMIT_DISABLED` | rate limit 적용(기본) | 미설정 | 미설정 | 미설정 | 비상구. 운영에서 켜 두면 공개 API 한도가 사라진다 |
@@ -74,6 +75,7 @@
 
 | 변수 | 기본(미설정 시 동작) | 데모 | 스테이징 | 운영 | 비고 |
 |---|---|---|---|---|---|
+| `RESTORE_DATABASE_URL`🔒 | 되살리기와 대조를 하지 않음 | 자유 | 자유 | 자유 | scripts/db-backup.mjs 전용. 되살릴 빈 데이터베이스(원본과 다른 곳) |
 | `AICC_CORE` | 개발 PC 형제 폴더 경로 | 자유 | 자유 | 자유 | scripts/aicc-conformance.mjs 전용(배포와 무관) |
 | `AICC_TIMEOUT_MS` | 3000 | 자유 | 자유 | 자유 | scripts/aicc-conformance.mjs 전용 |
 

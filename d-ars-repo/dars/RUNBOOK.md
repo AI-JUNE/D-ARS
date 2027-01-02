@@ -35,6 +35,23 @@
 - **스키마**: `db/schema.sql`·`db/audit.sql`·`db/partner.sql` 은 멱등(`create table if not exists`)이라 빈 DB 에 재적용할 수 있다. `npm run db:setup` 은 `schema.sql` + **`seed.sql`(데모 데이터)** 를 함께 적용하므로 **운영 복구에는 쓰지 않는다.**
 - 현재 라이브(d-ars.vercel.app)는 데모 구성이며 운영 DB 백업 정책은 미확정이다(`docs/STAGING_OPERATIONS.md` 5장과 일치).
 
+### 표를 파일로 받고 빈 DB 에 되살리기 (`scripts/db-backup.mjs`)
+
+`pg_dump`, `psql` 이 없는 곳에서도 이 앱의 접속 부품만으로 할 수 있다. 접속 값은 실행할 때 환경에 넣고 파일이나 문서에 적지 않는다.
+
+```
+node scripts/db-backup.mjs export  <저장소 밖 파일>   # DATABASE_URL 을 읽기만 한다
+node scripts/db-backup.mjs restore <파일>             # RESTORE_DATABASE_URL(빈 DB)에 표를 만들고 넣은 뒤 대조
+node scripts/db-backup.mjs verify  <파일>             # RESTORE_DATABASE_URL 과 파일 대조만
+```
+
+- 쓰기를 멈추고 받는다. 표를 차례로 읽으므로 받는 동안 저장이 일어나면 표끼리 어긋날 수 있다.
+- 파일에는 고객 자료가 들어간다. 보관 위치, 암호화, 지우는 때는 사람이 정한다. **[승인 필요]**
+- 되살릴 곳은 비어 있는 DB 만 받는다. 자료가 있으면 아무 문장도 실행하지 않고 멈춘다.
+- 대조는 표마다 행 내용까지 본다. 「담지 않은 표」가 나오면 목록(`lib/dbBackup.js`)에 더해야 한다.
+- 2027-01-02 기준으로 가짜 DB(SQLite) 시험만 했고 실제 Postgres 에서는 돌려 보지 않았다. 처음 쓸 때 시험 DB 로 한 번 해 보고 적는다.
+- 운영 DB 에 대고 하는 실행은 사람이 한다. **[승인 필요]**
+
 ## 3. 목표값 (RPO/RTO)
 
 **미확정.** 허용 데이터 손실 시간(RPO)과 복구 목표 시간(RTO)은 계약·요금제에 따라 정해지는 값이라 임의로 적지 않는다. 확정 절차: (1) 고객사 요구 수준 확인 → (2) Neon 요금제의 실제 복구 가능 범위 확인 → (3) 여기에 기입하고 계약서와 대조. 확정 전에는 "베스트 에포트"로만 안내한다.

@@ -8,6 +8,7 @@
 import { sql, hasDB, safe, attempt, dbUnavailable } from '@/lib/db';
 import { verifyWebhook } from '@/lib/cpaas';
 import { parseEvent } from '@/lib/cpaas/events';
+import { logEndedCall } from '@/lib/callLog';
 import { unauthorized, invalidJson, badRequest, notFound } from '@/lib/apiError';
 import { consume, ipKey } from '@/lib/apiLimits';
 export const runtime = 'nodejs';
@@ -38,6 +39,7 @@ export async function POST(req) {
   const row = Array.isArray(r.value) ? r.value[0] : null;
   if (!row) return notFound('session not found', { code: 'SESSION_NOT_FOUND' });
   if (gen) await safe(() => sql`update visual_sessions set gen = ${gen} where id = ${sessionId}`, null);
+  if (status === '완료') await logEndedCall(sessionId);   // 끝난 통화의 이력(CALL_LOG=1 일 때만)
   const ended = status !== row.status;   // 보낸 상태가 반영되지 않음(이미 끝난 통화) 또는 모르는 종류
   return Response.json({
     ok: true, sessionId,

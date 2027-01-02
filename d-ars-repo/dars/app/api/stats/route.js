@@ -4,6 +4,7 @@ import { aggregateServiceRows, foldServiceGroups, LAUNCH_NODE, SMS_CHANNEL, SMS_
 import { foldNodeGroups, aggregateNodeRows } from '@/lib/nodeStats';
 import { parseRangeParams, filterByDate, tailDays } from '@/lib/statsRange';
 import { consume, ipKey } from '@/lib/apiLimits';
+import { callLogOn } from '@/lib/callLog';
 
 export const dynamic = 'force-dynamic';
 
@@ -89,7 +90,8 @@ export async function GET(req) {
 
   // D14: DB 결과를 쓸지(real) — 기간을 정한 조회의 0건은 정상 응답이라 0 으로 둔다(견본 일별 값으로 바꾸지 않는다).
   // 기간 없는 첫 조회에서 표가 통째로 빈 때와 DB 가 없는 체험 상태만 견본을 쓴다(라이브 데모 무붕괴).
-  const real = (v) => Array.isArray(v) && (v.length > 0 || !!range);
+  // 통화 이력을 남기는 설치(CALL_LOG=1)는 비어 있어도 견본을 쓰지 않는다.
+  const real = (v) => Array.isArray(v) && (v.length > 0 || !!range || callLogOn());
   const nodesOut = real(nodeGroups)
     ? nodeGroups
     : aggregateNodeRows(filterByDate(demoMultimodal(48), range, 'ts'));

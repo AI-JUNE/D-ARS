@@ -7,6 +7,7 @@ import { parseSortParams, orderBySql, sortRowsBy } from '@/lib/sortParams';
 import { SESSION_SORTS } from '@/lib/listSorts';
 import { invalidJson, serverError } from '@/lib/apiError';
 import { consume, ipKey } from '@/lib/apiLimits';
+import { logEndedCall } from '@/lib/callLog';
 export const dynamic = 'force-dynamic';
 
 // 검색 대상: 세션ID·시나리오·노드. 전화번호(마스킹 PII)는 서버 검색 대상에서 제외.
@@ -151,5 +152,6 @@ export async function POST(req) {
     return rows?.[0];
   }, null);
   if (!saved) return serverError('write failed', { mode: 'db-error' });
+  if (ended) await logEndedCall(saved.id);   // 끝난 통화의 이력(CALL_LOG=1 일 때만)
   return Response.json({ ok: true, mode: 'db', session: saved });
 }

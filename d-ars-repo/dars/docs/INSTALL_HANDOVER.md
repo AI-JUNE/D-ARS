@@ -71,6 +71,9 @@ node --env-file=.env.production.local scripts/db-setup.mjs --install
 
 `DARS_AICC_LIVE`, `PARTNER_ROLE_ENABLE`, `RETENTION_ENABLE`, `RATE_LIMIT_DISABLED` 는 넣지 않는다.
 
+`CALL_LOG=1` 은 통화 이력을 남기기로 고객사 확인을 받은 설치에만 넣는다(기본 꺼짐). 끝난 통화의 시각,
+시나리오 이름, 마지막 단계, 결과만 이력 표에 남고 전화번호와 통화 번호는 남기지 않는다.
+
 ### 3-4. 설정 점검
 
 ```bash
