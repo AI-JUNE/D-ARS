@@ -4,7 +4,7 @@
 스택: **Next.js(App Router) + Neon(Postgres) + Vercel** — 콜봇 포털과 동일 구성.
 
 ## 구성
-- `app/(portal)/*` — 관리자 포털(대시보드·실시간 세션·시나리오·필요서류·UMS·통계)
+- `app/(portal)/*` — 관리자 포털(운영 현황, 실시간 통화 현황, 시나리오, 필요 서류, 문자 발송, 통계)
 - `app/visual` — 고객용 보이는 ARS 화면(통화 중 스마트폰 웹)
 - `app/api/*` — REST API (scenarios / docs / sessions / ums / stats / health)
 - `db/schema.sql`, `db/seed.sql` — Neon Postgres 스키마·시드

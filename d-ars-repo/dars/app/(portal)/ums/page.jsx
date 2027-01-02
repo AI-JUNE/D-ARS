@@ -55,7 +55,7 @@ export default function Ums() {
   const [counts, setCounts] = useState({ 전체: 0, 발송완료: 0, 대기: 0, 실패: 0 });
   const rangeParams = rangeQuery(range); // 'all' 이면 {} → 기존 요청 URL 과 동일(하위호환)
   const listParams = { status: filter, ...rangeParams, ...sortQuery(sort) };
-  const L = useList('/api/ums', { pageSize: 50, params: listParams, q: uq.q, setQ: (v) => setUq({ q: v }) });
+  const L = useList('/api/ums', { pageSize: 20, params: listParams, q: uq.q, setQ: (v) => setUq({ q: v }) });
   // 내보내기는 현재 검색어·상태 필터·정렬 **전체**(서버 기준)를 수집한다(2026-07-13).
   const X = useExportAll('/api/ums', { q: L.dq, params: listParams });
 
@@ -99,32 +99,39 @@ export default function Ums() {
     {label:'서류',value:'doc'},{label:'상태',value:'status'}];
   const exportCsv = () => R.run((rows, opts) => downloadCSV('ums.csv', rows, exportCols, opts));
   const exportXlsx = () => R.run((rows, opts) => downloadExcel('ums.xls', rows, exportCols, 'UMS', opts));
-  const exportPdf = () => R.run((rows, opts) => printPDF('UMS 발송 내역', rows, exportCols, opts));
+  const exportPdf = () => R.run((rows, opts) => printPDF('문자 발송 내역', rows, exportCols, opts));
   return (
     <>
-      <div className="sectionhead"><h2>UMS 문자발송</h2><span className="d">보이는 ARS 서류, 영수증 링크 발송 이력</span></div>
-      <ErrorBanner message={sendErr || X.error || L.error} onRetry={retry} />
-      {(X.busy || X.truncated) && <div className="muted noprint" style={{fontSize:13, margin:'0 0 8px', wordBreak:'break-word'}}>{X.busy ? '전체 내보내기 준비 중…' : truncationNote(X.truncated, X.maxRows)}</div>}
-      <div className="grid g4">
-        <div className="card kpi"><div className="n">{fmtNum(counts.전체)}</div><div className="l">전체 발송</div></div>
-        <div className="card kpi"><div className="n">{pct(counts.발송완료, counts.전체)}%</div><div className="l">발송 성공률</div></div>
-        <div className="card kpi"><div className="n">{fmtNum(counts.대기)}</div><div className="l">대기</div></div>
-        <div className="card kpi"><div className="n">{fmtNum(counts.실패)}</div><div className="l">실패</div></div>
-      </div>
-      <div className="toolbar" style={{marginTop:16}}>
-        <RangeSeg value={range} onChange={setRange} label="조회 기간" />
-        <div className="seg" role="group" aria-label="발송 상태">{STATUSES.map(f=>(
-          <button key={f} type="button" className={filter===f?'on':''} aria-pressed={filter===f} onClick={()=>setFilter(f)}>{f}</button>))}</div>
-        <input className="input" placeholder="서비스, 서류 검색" aria-label="서비스, 서류 검색" value={L.q} onChange={e=>L.setQ(e.target.value)} enterKeyHint="search" onKeyDown={e=>onSearchEnter(e, L.flush)} style={{flex:'1 1 160px'}} />
+      <div className="sectionhead"><h2>문자 발송 관리</h2><span className="d">서류와 영수증 링크를 문자로 보낸 이력입니다.</span>
         <span className="sp" />
         <button type="button" className="btn sm" disabled={X.busy} onClick={exportCsv}>CSV 다운로드</button><button type="button" className="btn sm" disabled={X.busy} onClick={exportXlsx}>Excel 다운로드</button><button type="button" className="btn sm" disabled={X.busy} onClick={exportPdf}>PDF 다운로드</button>
         {/* 이 단추는 문자를 보내지 않고 이력에 시험 기록만 남긴다 → 「테스트 발송」이라 부르지 않는다(처음 쓰는 손님이 문자를 기다리지 않게). */}
         <button type="button" className="btn primary sm" onClick={test} title={UMS_TEST_NOTE}>시험 기록 추가</button>
       </div>
-      {testNote && <div role="status" className="d" style={{ margin: '0 0 6px' }}>{testNote}</div>}
-      <SavedViews screen="ums" />
+      <ErrorBanner message={sendErr || X.error || L.error} onRetry={retry} />
+      {(X.busy || X.truncated) && <div className="muted noprint" style={{fontSize:13, margin:'0 0 8px', wordBreak:'break-word'}}>{X.busy ? '전체 내보내기 준비 중…' : truncationNote(X.truncated, X.maxRows)}</div>}
+      <div className="grid g4">
+        <div className="card kpi"><div className="n">{fmtNum(counts.전체)}건</div><div className="l">전체 발송</div></div>
+        <div className="card kpi"><div className="n">{pct(counts.발송완료, counts.전체)}%</div><div className="l">발송 성공률</div></div>
+        <div className="card kpi"><div className="n">{fmtNum(counts.대기)}건</div><div className="l">대기</div></div>
+        <div className="card kpi"><div className="n">{fmtNum(counts.실패)}건</div><div className="l">실패</div></div>
+      </div>
+      <div className="card filters">
+        <div className="frow"><span className="flab">기간</span>
+          <RangeSeg value={range} onChange={setRange} label="조회 기간" />
+        </div>
+        <div className="frow"><span className="flab">발송 상태</span>
+          <div className="seg" role="group" aria-label="발송 상태">{STATUSES.map(f=>(
+            <button key={f} type="button" className={filter===f?'on':''} aria-pressed={filter===f} onClick={()=>setFilter(f)}>{f}</button>))}</div>
+        </div>
+        <div className="frow"><span className="flab">검색어</span>
+          <input className="input" placeholder="서비스, 서류 검색" aria-label="서비스, 서류 검색" value={L.q} onChange={e=>L.setQ(e.target.value)} enterKeyHint="search" onKeyDown={e=>onSearchEnter(e, L.flush)} />
+        </div>
+        <SavedViews screen="ums" />
+      </div>
+      {testNote && <div role="status" className="d" style={{ margin: '0 0 8px' }}>{testNote}</div>}
       <SelectionNote S={S} />
-      <div className="card"><table className="tbl" aria-label="UMS 발송 이력"><thead><tr>
+      <div className="card"><h3>발송 이력 <span className="muted count">{fmtNum(L.total)}건</span></h3><table className="tbl" aria-label="문자 발송 이력"><thead><tr>
         <SelectAllTh S={S} label="표시된 발송 전체 선택" />
         <SortTh sort={sort} onSort={setSort} k="sent_at">시각</SortTh>
         <SortTh sort={sort} onSort={setSort} k="phone">휴대폰</SortTh>
@@ -134,7 +141,7 @@ export default function Ums() {
       </tr></thead>
         <tbody>{view.map(r=>(<tr key={r.id}><SelectTd S={S} row={r} label={`${r.doc} 발송 선택`} /><td>{time(r.sent_at)}</td><td>{r.phone}</td><td>{r.service}</td><td>{r.doc}</td>
           <td><span className={'tag '+tagClass(r.status)}>{r.status}</span></td></tr>))}
-          {view.length===0 && <EmptyRow colSpan={6} loading={L.loading} error={L.error} empty="발송 이력이 없습니다" filtered="조건에 맞는 발송이 없습니다" />}</tbody></table>
+          {view.length===0 && <EmptyRow colSpan={6} loading={L.loading} error={L.error} empty="발송 이력이 없습니다. 「시험 기록 추가」를 누르면 예시 1건이 남습니다." filtered="조건에 맞는 발송이 없습니다" />}</tbody></table>
         <ListMore shown={view.length} total={L.total} hasMore={L.hasMore} loading={L.loadingMore} onMore={L.loadMore} />
       </div>
     </>

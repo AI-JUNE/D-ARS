@@ -431,3 +431,43 @@ img,svg{vertical-align:middle}
 /* UIUX_RULES: 큰 숫자는 넓은 화면에서 한 단계 크게 */
 @media (min-width:900px){.kpi .n,.kpi2 .n{font-size:28px}}
 @media (min-width:900px){.sectionhead h2{font-size:20px}}
+
+/* ── 읽기 편하게 손질 ───────────────────────────────────────────── */
+/* 화면 이름은 윗줄에 한 번만 보인다(본문 제목은 화면 낭독기용으로 남긴다) */
+.wrap .sectionhead h2{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap .sectionhead .d{font-size:14px}
+
+/* KPI 카드 안의 .top 이 상단바 모양(높이, 테두리, 안쪽 여백)을 물려받던 것 */
+.kpi2 .top{height:auto;padding:0;border:0;position:static;background:none;box-shadow:none}
+@media print{.kpi2 .top{display:flex !important}}
+
+/* 조회 조건 상자: 이름표가 있는 줄 */
+.filters{margin:16px 0 12px;padding:4px 16px 12px}
+.filters .frow{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line2)}
+.filters .flab{flex:0 0 68px;font-size:13px;font-weight:700;color:var(--muted)}
+.filters .frow .input{flex:1 1 200px;max-width:420px;min-width:0;font-size:14px;height:40px}
+.filters .frow .seg{min-width:0}
+.filters > .noprint{margin:0 !important;padding-top:12px}
+.card h3 .count{font-size:13px;font-weight:600}
+.card h3 .more{margin-left:auto;font-size:13px;font-weight:700;color:var(--brand-d)}
+
+/* 일별 막대: 넓은 화면에서 글자와 높이가 함께 커지지 않게 */
+.bars-wide{max-width:760px;margin:0 auto}
+
+.palette a{display:block;border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:8px;font-size:14px;font-weight:700;color:var(--brand-d)}
+.palette a:hover{background:var(--brand-xl);border-color:var(--brand)}
+.ver-sel{font-size:13px}
+
+@media(max-width:900px){
+  .m-top .crumb{display:none}
+  .tbl th,.tbl td{white-space:nowrap}
+  .report .tbl th,.report .tbl td{padding:8px 4px}
+  .filters .frow{flex-wrap:wrap;gap:4px}
+  .filters .flab{flex:0 0 100%}
+  .filters .frow .input{max-width:none;flex-basis:100%}
+}
+.palette a{display:inline-block;margin:0 8px 0 0}
+@media(max-width:900px){
+  /* 닫힌 메뉴의 그림자가 왼쪽 가장자리에 비치던 것 */
+  .app:not(.open) .side{box-shadow:none}
+}

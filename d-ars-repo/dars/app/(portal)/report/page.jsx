@@ -7,7 +7,8 @@ import { getJSON, asArray } from '@/lib/fetchJson';
 import ErrorBanner from '@/lib/ErrorBanner';
 import { readServices } from '@/lib/services';
 import { fmtNum } from '@/lib/kpi';
-import { RANGE_PRESETS, statsUrl, rangeLabel, readRange } from '@/lib/statsRange';
+import { statsUrl, rangeLabel, readRange } from '@/lib/statsRange';
+import RangeSeg from '@/lib/RangeSeg';
 import { useRangeParam } from '@/lib/useRangeParam';
 import useQueryString from '@/lib/useQueryString';
 import { exportSubtitle } from '@/lib/conditionSummary';
@@ -16,7 +17,7 @@ import { exportSubtitle } from '@/lib/conditionSummary';
 // 기간 선택(2026-07-13 야간): 7·30·90일/전체를 골라 인쇄할 수 있다. 선택 컨트롤은 인쇄에서 숨기고(noprint),
 // 리포트 머리말에는 **서버가 실제로 적용한 구간**을 찍는다(라벨-숫자 불일치 방지). 기본값 '전체' = 기존 동작.
 const BAR_SERIES = [
-  { key: 'multimodal', label: '멀티모달', color: 'var(--brand)' },
+  { key: 'multimodal', label: '화면 전환', color: 'var(--brand)' },
   { key: 'completed', label: '완료', color: '#0f6b37' },
   { key: 'dropped', label: '이탈', color: '#9f1239' },
 ];
@@ -79,12 +80,7 @@ export default function Report() {
         <h2>운영 리포트</h2>
         <span className="d">일별 운영 지표, 조회 기간 기준</span>
         <div className="sp" />
-        <div className="seg" role="group" aria-label="조회 기간">
-          {RANGE_PRESETS.map(r => (
-            <button type="button" key={r.key} className={range === r.key ? 'on' : ''} aria-pressed={range === r.key}
-              onClick={() => setRange(r.key)}>{r.label}</button>
-          ))}
-        </div>
+        <RangeSeg value={range} onChange={setRange} label="조회 기간" />
         <button type="button" className="btn sm primary" disabled={!gate.ok} aria-describedby={gate.ok ? undefined : 'rp-gate'}
           onClick={()=>{ if (gate.ok) window.print(); }}>PDF 저장 및 인쇄</button>
       </div>
@@ -102,7 +98,7 @@ export default function Report() {
         </div>
 
         <div className="rp-kpis">
-          <div><b>{fmtNum(totalMulti)}</b><span>멀티모달 전환</span></div>
+          <div><b>{fmtNum(totalMulti)}</b><span>화면 전환</span></div>
           <div><b>{fmtNum(totalDone)}</b><span>완료</span></div>
           <div><b>{doneRate}%</b><span>완료율</span></div>
           <div><b>{dropRate}%</b><span>이탈률</span></div>
@@ -119,7 +115,7 @@ export default function Report() {
 
         <h3 className="rp-h3">일별 운영 추이</h3>
         <table className="tbl rp-tbl rp-tbl--num" aria-label="일별 운영 추이">
-          <thead><tr><th scope="col">일자</th><th scope="col">인입</th><th scope="col">멀티모달</th><th scope="col">완료</th><th scope="col">이탈</th><th scope="col">완료율</th></tr></thead>
+          <thead><tr><th scope="col">일자</th><th scope="col">인입</th><th scope="col">화면 전환</th><th scope="col">완료</th><th scope="col">이탈</th><th scope="col">완료율</th></tr></thead>
           <tbody>
             {daily.map((d,i)=>(
               <tr key={i}>
@@ -156,20 +152,20 @@ export default function Report() {
           </tbody>
         </table>
 
-        <h3 className="rp-h3">진행 세션 스냅샷</h3>
-        <table className="tbl rp-tbl" aria-label="진행 세션 스냅샷">
-          <thead><tr><th scope="col">세션</th><th scope="col">고객</th><th scope="col">시나리오</th><th scope="col">단계</th><th scope="col" className="rp-num">경과</th></tr></thead>
+        <h3 className="rp-h3">생성 시점의 진행 중 통화</h3>
+        <table className="tbl rp-tbl" aria-label="진행 중 통화">
+          <thead><tr><th scope="col">통화 번호</th><th scope="col">고객</th><th scope="col">시나리오</th><th scope="col">단계</th><th scope="col" className="rp-num">경과</th></tr></thead>
           <tbody>
             {sessions.slice(0,8).map(s=>(
               <tr key={s.id}><td>{s.id}</td><td>{s.phone}</td><td>{s.scenario}</td>
                 <td>{stepLabel(s.step)}</td>
                 <td className="rp-num" title={fmtDur(s.elapsed)} aria-label={fmtDur(s.elapsed)}>{fmt(s.elapsed)}</td></tr>
             ))}
-            {sessions.length===0 && <tr><td colSpan={5} className="muted">진행 중 세션이 없습니다.</td></tr>}
+            {sessions.length===0 && <tr><td colSpan={5} className="muted">진행 중인 통화가 없습니다.</td></tr>}
           </tbody>
         </table>
 
-        <div className="rp-foot">본 리포트는 D-ARS 관리자 포털에서 자동 생성되었습니다. 고객 번호는 마스킹 처리됩니다.</div>
+        <div className="rp-foot">D-ARS 관리자 화면에서 자동으로 만든 리포트입니다. 고객 번호는 일부만 표시합니다.</div>
       </div>
     </>
   );

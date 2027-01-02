@@ -101,11 +101,11 @@ export default function AdminAudit() {
       <ErrorBanner message={err} onRetry={load} />
 
       <div className="card" style={{ marginBottom: 12 }}>
-        <h3>접근 감사 로그</h3>
+        <h3>접속 감사 기록</h3>
         <p className="d">
-          인증과 접근 거부 이벤트를 조회합니다. 관리자 전용 화면입니다. 계정과 IP는 <b>기록 시점에 마스킹된 값만</b> 저장하고 표시하며, 원문 개인정보는 저장하지 않습니다.
+          로그인과 접근 거부 기록을 조회합니다. 관리자만 볼 수 있으며, 계정과 IP는 일부만 저장하고 표시합니다.
         </p>
-        <div className="seg" role="group" aria-label="이벤트 필터">
+        <div className="seg" role="group" aria-label="기록 구분">
           {filters.map(([key, label]) => (
             <button key={key} type="button" className={filter === key ? 'on' : ''}
               aria-pressed={filter === key} onClick={() => setFilter(key)}>
@@ -117,30 +117,28 @@ export default function AdminAudit() {
 
       {!persisted && !loading && (
         <div className="card" style={{ marginBottom: 12 }}>
-          <h3>콘솔 로그 모드</h3>
+          <h3>기록 저장이 꺼져 있습니다</h3>
           <p className="d" style={{ margin: 0 }}>
-            감사 이벤트 DB 영속화(<code>AUDIT_DB=1</code>)가 꺼져 있어 여기 표시할 데이터가 없습니다.
-            현재도 이벤트는 서버 함수 로그에 <code>[AUDIT]</code> JSON 한 줄로 남고 있습니다(Vercel 로그에서 확인).
-            DB 저장을 켜려면 운영 DB에 <code>db/audit.sql</code>을 적용하고 환경변수를 설정해야 합니다. 운영 책임자의 승인 후 진행합니다.
+            지금은 기록이 서버 로그에만 남습니다. 이 화면에서 조회하려면 시스템 관리자에게 감사 기록 저장 설정을 요청해 주세요.
           </p>
         </div>
       )}
 
       <div className="card">
-        <h3>이벤트 목록 {loading ? '' : `(${events.length}건${hasMore ? '+' : ''})`}</h3>
+        <h3>기록 목록 {loading ? '' : `(${events.length}건${hasMore ? '+' : ''})`}</h3>
         <div className="tblwrap">
-          <table className="tbl" aria-label="접근/감사 이벤트 목록">
+          <table className="tbl" aria-label="접속 감사 기록 목록">
             <thead>
               <tr>
-                <th scope="col">시각</th><th scope="col">이벤트</th><th scope="col">계정(마스킹)</th>
-                <th scope="col">역할</th><th scope="col">IP(마스킹)</th><th scope="col">상세</th>
+                <th scope="col">시각</th><th scope="col">구분</th><th scope="col">계정</th>
+                <th scope="col">역할</th><th scope="col">IP 주소</th><th scope="col">상세</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
                 <tr><td colSpan={6} className="muted">불러오는 중…</td></tr>
               ) : events.length === 0 ? (
-                <tr><td colSpan={6} className="muted">{persisted ? '기록된 이벤트가 없습니다.' : 'DB 저장이 꺼져 있어 표시할 데이터가 없습니다.'}</td></tr>
+                <tr><td colSpan={6} className="muted">{persisted ? '조건에 맞는 기록이 없습니다.' : '저장 설정을 켜면 기록이 여기에 쌓입니다.'}</td></tr>
               ) : events.map((e) => {
                 const m = EVENT_META[e.event] || { label: e.event || '-', tag: 't-mut' };
                 return (

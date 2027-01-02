@@ -150,7 +150,7 @@ export default function SavedViews({ screen, label = '저장된 뷰', clearable 
             style={{
               display: 'inline-flex', alignItems: 'center', gap: 2, maxWidth: '100%',
               border: '1px solid ' + (on ? 'var(--brand)' : '#e2e8f0'), borderRadius: 999,
-              background: on ? 'rgba(190,85,53,.08)' : '#fff', overflow: 'hidden',
+              background: on ? 'var(--brand-xl)' : '#fff', overflow: 'hidden',
             }}
           >
             <button

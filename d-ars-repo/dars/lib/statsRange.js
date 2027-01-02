@@ -17,9 +17,9 @@ export const MAX_DAYS = 365;
 
 // 화면 세그먼트 컨트롤과 API 파라미터의 단일 출처.
 export const RANGE_PRESETS = [
-  { key: '7d', days: 7, label: '7일' },
-  { key: '30d', days: 30, label: '30일' },
-  { key: '90d', days: 90, label: '90일' },
+  { key: '7d', days: 7, label: '1주일' },
+  { key: '30d', days: 30, label: '1개월' },
+  { key: '90d', days: 90, label: '3개월' },
   { key: 'all', days: 0, label: '전체' },
 ];
 export const DEFAULT_RANGE = 'all'; // 기존 동작(전 기간)과 동일 → 하위호환

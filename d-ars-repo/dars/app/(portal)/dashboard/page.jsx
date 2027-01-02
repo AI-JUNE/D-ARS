@@ -11,7 +11,8 @@ import { readSessionAgg } from '@/lib/sessionsAgg';
 import { readPage } from '@/lib/listUrl';
 import { sumBy, fmtNum, activeSessions, completionRate } from '@/lib/kpi';
 import { dayDelta, rateDelta, completionText } from '@/lib/kpiDelta';
-import { RANGE_PRESETS, statsUrl, rangeLabel, readRange } from '@/lib/statsRange';
+import { statsUrl, rangeLabel, readRange } from '@/lib/statsRange';
+import RangeSeg from '@/lib/RangeSeg';
 import { useRangeParam } from '@/lib/useRangeParam';
 
 function Kpi2({ icon, n, l, delta, deltaDir = 'up', spark, color = 'var(--brand)', delay = 0 }) {
@@ -29,7 +30,7 @@ function Kpi2({ icon, n, l, delta, deltaDir = 'up', spark, color = 'var(--brand)
 }
 
 const BAR_SERIES = [
-  { key: 'multimodal', label: '멀티모달', color: 'var(--brand)' },
+  { key: 'multimodal', label: '화면 전환', color: 'var(--brand)' },
   { key: 'completed', label: '완료', color: '#0f6b37' },
   { key: 'dropped', label: '이탈', color: '#9f1239' },
 ];
@@ -111,36 +112,31 @@ export default function Dashboard() {
     <>
       {/* 모바일 무붕괴: flex-wrap + word-break(긴 기간 라벨) */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 12 }}>
-        <div className="seg" role="group" aria-label="조회 기간">
-          {RANGE_PRESETS.map(r => (
-            <button key={r.key} type="button" className={range === r.key ? 'on' : ''} aria-pressed={range === r.key}
-              onClick={() => setRange(r.key)}>{r.label}</button>
-          ))}
-        </div>
+        <RangeSeg value={range} onChange={setRange} label="조회 기간" />
         {period && <span className="muted" style={{ fontSize: 13, wordBreak: 'break-word' }}>{period}</span>}
         <span className="sp" />
-        <a href="/report" className="btn sm">운영 리포트 다운로드</a>
+        <a href="/report" className="btn sm">운영 리포트 보기</a>
       </div>
 
       <ErrorBanner message={err} onRetry={() => { setErr(null); setTick(t => t + 1); }} />
 
       <div className="grid g4">
         {/* 증감 배지는 시계열이 있는 지표에만 표시(가짜 증감률 제거) */}
-        <Kpi2 n={fmtNum(activeSessions(sessAgg))} l="진행 중 세션" spark={col('inbound')} color="var(--brand)" delay={0} />
-        <Kpi2 n={fmtNum(mmSum)} l={`멀티모달 전환 (${days})`} delta={dMm?.text} deltaDir={dMm?.dir} spark={col('multimodal')} color="var(--brand)" delay={0.06} />
-        <Kpi2 n={fmtNum(umsTotal)} l="문자발송(UMS)" spark={col('completed')} color="var(--brand-d)" delay={0.12} />
+        <Kpi2 n={`${fmtNum(activeSessions(sessAgg))}건`} l="진행 중 통화" spark={col('inbound')} color="var(--brand)" delay={0} />
+        <Kpi2 n={`${fmtNum(mmSum)}건`} l={`화면 전환 (${days})`} delta={dMm?.text} deltaDir={dMm?.dir} spark={col('multimodal')} color="var(--brand)" delay={0.06} />
+        <Kpi2 n={`${fmtNum(umsTotal)}건`} l="문자 발송" spark={col('completed')} color="var(--brand-d)" delay={0.12} />
         <Kpi2 n={completionText(mmAgg)} l="사용 완료율" delta={dDone?.text} deltaDir={dDone?.dir} spark={col('completed')} color="#0f6b37" delay={0.18} />
       </div>
 
       <div className="grid g2" style={{ marginTop: 16 }}>
         <div className="card reveal" style={{ animationDelay: '.1s' }}>
-          <h3>일별 멀티모달 전환</h3><div className="d">조회 기간 {days}, 단위 건</div>
+          <h3>일별 화면 전환</h3><div className="d">조회 기간 {days}, 단위 건</div>
           {daily.length > 0
             ? <AreaChart data={col('multimodal')} labels={labels} unit="건" color="var(--brand)" />
             : <div className="skl" style={{ height: 176 }} />}
         </div>
         <div className="card reveal" style={{ animationDelay: '.16s' }}>
-          <h3>서비스별 완료율</h3><div className="d">멀티모달 서비스별 사용 완료 비율</div>
+          <h3>서비스별 완료율</h3><div className="d">서비스별 사용 완료 비율</div>
           <div style={{ display: 'flex', gap: 20, alignItems: 'center', flexWrap: 'wrap', marginTop: 6 }}>
             <Donut value={overall} label="전체 평균" />
             <div style={{ flex: 1, minWidth: 220 }}>
@@ -154,9 +150,9 @@ export default function Dashboard() {
 
       <div className="card reveal" style={{ marginTop: 16, animationDelay: '.12s' }}>
         <h3>일별 운영 추이<span className="tag t-info" style={{ marginLeft: 6 }}>{days}</span></h3>
-        <div className="d">멀티모달 전환, 완료, 이탈 (건)</div>
+        <div className="d">화면 전환, 완료, 이탈 (건)</div>
         {daily.length > 0
-          ? <GroupedBars data={daily} series={BAR_SERIES} />
+          ? <div className="bars-wide"><GroupedBars data={daily} series={BAR_SERIES} /></div>
           : <div className="skl" style={{ height: 210 }} />}
         <div className="legend" style={{ display: 'flex', gap: 16, flexWrap: 'wrap', marginTop: 8, fontSize: 13 }}>
           {BAR_SERIES.map(s => (
@@ -166,9 +162,9 @@ export default function Dashboard() {
       </div>
 
       <div className="card reveal" style={{ marginTop: 16, animationDelay: '.16s' }}>
-        <h3>실시간 세션<span className="tag t-info" style={{ marginLeft: 6 }}>LIVE</span></h3>
-        <div className="d">개인정보 마스킹 적용, 5초 간격 갱신</div>
-        <table className="tbl" aria-label="실시간 진행 세션"><thead><tr><th scope="col">세션</th><th scope="col">고객</th><th scope="col">시나리오</th><th scope="col">단계</th><th scope="col">경과</th></tr></thead>
+        <h3>실시간 통화 현황<a href="/sessions" className="more">전체 보기</a></h3>
+        <div className="d">번호는 일부만 표시, 5초마다 갱신</div>
+        <table className="tbl" aria-label="실시간 진행 세션"><thead><tr><th scope="col">통화 번호</th><th scope="col">고객</th><th scope="col">시나리오</th><th scope="col">단계</th><th scope="col">경과</th></tr></thead>
           <tbody>{sessions.slice(0, 6).map(s => (<tr key={s.id}><td><b>{s.id}</b></td><td>{s.phone}</td><td>{s.scenario}</td>
             <td><span className={'tag ' + (s.step >= 4 ? 't-ok' : 't-info')}>{stepLabel(s.step)}</span></td>
             <td title={fmtDur(s.elapsed)} aria-label={fmtDur(s.elapsed)}>{fmt(s.elapsed)}</td></tr>))}</tbody></table>

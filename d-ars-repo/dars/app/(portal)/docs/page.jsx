@@ -69,8 +69,8 @@ export default function Docs() {
   const exportPdf = () => R.run((rows, opts) => printPDF('필요서류 현황', rows, exportCols, opts));
   return (
     <>
-      <div className="sectionhead"><h2>필요서류 관리</h2><span className="d">보이는 ARS와 UMS 발송 서류</span>
-        <span className="sp" /><button type="button" className="btn sm" disabled={X.busy} onClick={exportCsv}>CSV 다운로드</button><button type="button" className="btn sm" disabled={X.busy} onClick={exportXlsx}>Excel 다운로드</button><button type="button" className="btn sm" disabled={X.busy} onClick={exportPdf}>PDF 출력</button><button type="button" className="btn primary sm" onClick={add}>서류 추가</button></div>
+      <div className="sectionhead"><h2>필요 서류 관리</h2><span className="d">통화 화면과 문자로 안내하는 서류를 관리합니다.</span>
+        <span className="sp" /><button type="button" className="btn sm" disabled={X.busy} onClick={exportCsv}>CSV 다운로드</button><button type="button" className="btn sm" disabled={X.busy} onClick={exportXlsx}>Excel 다운로드</button><button type="button" className="btn sm" disabled={X.busy} onClick={exportPdf}>PDF 다운로드</button><button type="button" className="btn primary sm" onClick={add}>서류 추가</button></div>
       <ErrorBanner message={saveErr || X.error || L.error} onRetry={L.reload} />
       {(X.busy || X.truncated) && <div className="muted noprint" style={{fontSize:13, margin:'0 0 8px', wordBreak:'break-word'}}>{X.busy ? '전체 내보내기 준비 중…' : truncationNote(X.truncated, X.maxRows)}</div>}
       <div className="toolbar">
@@ -90,16 +90,16 @@ export default function Docs() {
           <SortTh sort={sort} onSort={setSort} k="sent">발송</SortTh>
           <SortTh sort={sort} onSort={setSort} k="done">완료</SortTh>
           <SortTh sort={sort} onSort={setSort} k="rate">완료율</SortTh>
-          <th scope="col">사용</th><th scope="col">조치</th>
+          <th scope="col">상태</th><th scope="col">사용 변경</th>
         </tr></thead>
         <tbody>{view.map((d,i)=>{const p=pct(d.done,d.req);return (<tr key={d.id}>
           <SelectTd S={S} row={d} label={`${d.name} 선택`} />
-          <td>{i+1}</td><td>{d.biz}</td><td><b>{d.name}</b></td><td>{d.req}</td><td>{d.sent}</td><td><b>{d.done}</b></td>
+          <td>{i+1}</td><td>{d.biz}</td><td><b>{d.name}</b></td><td>{d.req}건</td><td>{d.sent}건</td><td><b>{d.done}건</b></td>
           <td style={{minWidth:120}}><div className="bar"><i style={{width:p+'%'}}/></div><span className="muted" style={{fontSize:13}}>{p}%</span></td>
           <td><span className={'tag '+(d.in_use?'t-ok':'t-mut')}>{d.in_use?'사용':'미사용'}</span></td>
-          <td><button type="button" className="btn sm" onClick={()=>toggle(d)}>{d.in_use?'미사용':'사용'}</button></td>
+          <td><button type="button" className="btn sm" onClick={()=>toggle(d)}>{d.in_use?'사용 중지':'사용 시작'}</button></td>
         </tr>);})}
-        {view.length===0 && <EmptyRow colSpan={10} loading={L.loading} error={L.error} empty="등록된 서류가 없습니다" />}</tbody></table>
+        {view.length===0 && <EmptyRow colSpan={10} loading={L.loading} error={L.error} empty="등록된 서류가 없습니다. 「서류 추가」를 눌러 등록해 주세요." />}</tbody></table>
         <ListMore shown={view.length} total={L.total} hasMore={L.hasMore} loading={L.loadingMore} onMore={L.loadMore} />
       </div>
     </>

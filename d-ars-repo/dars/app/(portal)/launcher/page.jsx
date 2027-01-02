@@ -17,9 +17,9 @@ const DEFAULTS = {
 };
 
 const TRIGGERS = [
-  ['auto', '', '통화 연결 시 자동', '통화가 연결되면 지원 단말에 런처를 표시합니다.'],
+  ['auto', '', '통화 연결 시 자동', '통화가 연결되면 지원 휴대폰에 화면을 띄웁니다.'],
   ['agent', '', '상담사 요청 시', '상담사가 화면 안내를 선택하면 표시합니다.'],
-  ['scenario', '', '지정 시나리오만', '런처 노드가 포함된 시나리오에서만 표시합니다.'],
+  ['scenario', '', '지정 시나리오만', '런칭 단계가 있는 시나리오에서만 표시합니다.'],
 ];
 
 function Row({ label, hint, children }) {
@@ -57,15 +57,15 @@ export default function Launcher() {
   return (
     <>
       <div className="sectionhead">
-        <h2>런처 설정</h2>
-        <span className="d">보이는 ARS가 고객 휴대폰에 표출되는 방식, 초대 문구, 폴백 정책 설정</span>
+        <h2>화면 표시 설정</h2>
+        <span className="d">고객 휴대폰에 화면을 띄우는 시점과 안내 문구를 정합니다.</span>
       </div>
 
       <div className="grid g2" style={{ alignItems: 'start' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div className="card">
-            <b style={{ fontSize: 14 }}>표출 트리거</b>
-            <div className="muted" style={{ fontSize: 13, margin: '4px 0 12px' }}>런처를 언제 띄울지 선택합니다.</div>
+            <b style={{ fontSize: 14 }}>화면을 띄우는 시점</b>
+            <div className="muted" style={{ fontSize: 13, margin: '4px 0 12px' }}>하나를 선택합니다.</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {TRIGGERS.map(([id, ic, name, desc]) => {
                 const on = cfg.trigger === id;
@@ -94,23 +94,23 @@ export default function Launcher() {
           </div>
 
           <div className="card">
-            <b style={{ fontSize: 14 }}>초대 문구와 브랜딩</b>
+            <b style={{ fontSize: 14 }}>안내 문자와 화면 표기</b>
             <div style={{ marginTop: 6 }}>
-              <Row label="문자(SMS) 초대" hint="미지원 단말/미응답 시 초대 링크를 문자로 발송">
-                <Toggle on={cfg.invite} onClick={() => set('invite', !cfg.invite)} label="문자(SMS) 초대" />
+              <Row label="안내 문자 보내기" hint="화면이 바로 열리지 않으면 링크를 문자로 보냅니다">
+                <Toggle on={cfg.invite} onClick={() => set('invite', !cfg.invite)} label="안내 문자 보내기" />
               </Row>
               <div style={{ padding: '12px 0', borderBottom: '1px dashed var(--line)', opacity: cfg.invite ? 1 : .45 }}>
-                <b style={{ fontSize: 13 }}>초대 문구</b>
-                <div className="muted" style={{ fontSize: 13, margin: '2px 0 8px' }}>{'{code}'}는 세션 코드로 자동 치환됩니다.</div>
-                <textarea className="input" rows={3} value={cfg.inviteText} disabled={!cfg.invite} aria-label="초대 문구"
+                <b style={{ fontSize: 13 }}>문자 내용</b>
+                <div className="muted" style={{ fontSize: 13, margin: '2px 0 8px' }}>{'{code}'} 자리에는 통화별 접속 번호가 들어갑니다.</div>
+                <textarea className="input" rows={3} value={cfg.inviteText} disabled={!cfg.invite} aria-label="문자 내용"
                   onChange={e => set('inviteText', e.target.value)}
                   style={{ width: '100%', resize: 'vertical', fontSize: 13, lineHeight: 1.5, fontFamily: 'inherit' }} />
               </div>
-              <Row label="상단 헤더 문구" hint="런처 화면 최상단에 표시">
-                <input className="input" value={cfg.header} onChange={e => set('header', e.target.value)} aria-label="상단 헤더 문구" style={{ width: '100%', maxWidth: 240 }} />
+              <Row label="화면 제목" hint="고객 화면 맨 위에 표시">
+                <input className="input" value={cfg.header} onChange={e => set('header', e.target.value)} aria-label="화면 제목" style={{ width: '100%', maxWidth: 240 }} />
               </Row>
-              <Row label="브랜드 표기" hint="발신 주체, 로고 텍스트">
-                <input className="input" value={cfg.brandName} onChange={e => set('brandName', e.target.value)} aria-label="브랜드 표기" style={{ width: '100%', maxWidth: 240 }} />
+              <Row label="회사 표기" hint="화면 제목 위에 표시">
+                <input className="input" value={cfg.brandName} onChange={e => set('brandName', e.target.value)} aria-label="회사 표기" style={{ width: '100%', maxWidth: 240 }} />
               </Row>
               <Row label="브랜드 컬러" hint="전 화면 공통(고정)">
                 <span className="tag" style={{ background: 'var(--brand)', color: '#fff' }}>#2563eb</span>
@@ -119,18 +119,18 @@ export default function Launcher() {
           </div>
 
           <div className="card">
-            <b style={{ fontSize: 14 }}>세션과 폴백 정책</b>
+            <b style={{ fontSize: 14 }}>종료와 음성 안내</b>
             <div style={{ marginTop: 6 }}>
-              <Row label="음성 ARS 유지" hint="화면 미지원/미응답 시 기존 음성 흐름 계속">
+              <Row label="음성 ARS 유지" hint="화면을 열 수 없으면 음성 안내를 계속합니다">
                 <Toggle on={cfg.fallbackVoice} onClick={() => set('fallbackVoice', !cfg.fallbackVoice)} label="음성 ARS 유지" />
               </Row>
-              <Row label="세션 타임아웃" hint="무응답 시 런처 자동 종료(분)">
+              <Row label="응답 대기 시간" hint="응답이 없으면 화면을 닫습니다">
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <input type="range" min={1} max={15} value={cfg.timeout} onChange={e => set('timeout', +e.target.value)} aria-label="세션 타임아웃(분)" style={{ accentColor: 'var(--brand)' }} />
+                  <input type="range" min={1} max={15} value={cfg.timeout} onChange={e => set('timeout', +e.target.value)} aria-label="응답 대기 시간(분)" style={{ accentColor: 'var(--brand)' }} />
                   <b style={{ fontSize: 13, minWidth: 42, textAlign: 'right' }}>{cfg.timeout}분</b>
                 </div>
               </Row>
-              <Row label="완료 시 자동 종료" hint="시나리오 종료 노드 도달 시 런처 닫기">
+              <Row label="완료 시 자동 종료" hint="마지막 단계에 이르면 화면을 닫습니다">
                 <Toggle on={cfg.autoClose} onClick={() => set('autoClose', !cfg.autoClose)} label="완료 시 자동 종료" />
               </Row>
             </div>
@@ -147,7 +147,7 @@ export default function Launcher() {
 
         <div className="card launcher-preview" style={{ position: 'sticky', top: 76 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-            <b style={{ fontSize: 14 }}>라이브 미리보기</b>
+            <b style={{ fontSize: 14 }}>미리보기</b>
             <span className="sp" />
             <span className="tag t-info">{trg ? trg[2] : ''}</span>
           </div>
@@ -155,14 +155,14 @@ export default function Launcher() {
           <div style={{ maxWidth: 300, margin: '0 auto' }}>
             {cfg.invite && (
               <div style={{ marginBottom: 12 }}>
-                <div className="muted" style={{ fontSize: 13, marginBottom: 6 }}>① 문자 초대</div>
+                <div className="muted" style={{ fontSize: 13, marginBottom: 6 }}>① 안내 문자</div>
                 <div style={{ background: '#e9f0f7', border: '1px solid #d3e0ee', borderRadius: '4px 8px 8px 8px', padding: '8px 12px', fontSize: 13, lineHeight: 1.55, color: '#1f3b57' }}>
                   {cfg.inviteText.replace('{code}', '8F2K')}
                 </div>
               </div>
             )}
 
-            <div className="muted" style={{ fontSize: 13, marginBottom: 6 }}>② 런처 화면</div>
+            <div className="muted" style={{ fontSize: 13, marginBottom: 6 }}>② 고객 화면</div>
             <div style={{ border: '9px solid #0f172a', borderRadius: 8, overflow: 'hidden', boxShadow: 'var(--shadow)', background: '#0f172a' }}>
               <div style={{ background: '#f4f1ee' }}>
                 <div style={{ background: 'linear-gradient(135deg,var(--brand),var(--brand-d))', color: '#fff', padding: '12px 12px 12px' }}>
@@ -190,7 +190,7 @@ export default function Launcher() {
               </div>
             </div>
             <div className="muted" style={{ fontSize: 13, textAlign: 'center', marginTop: 8, lineHeight: 1.5 }}>
-              미리보기에 현재 설정이 바로 반영됩니다.<br />실제 표출은 콜봇 런처 연동 후 적용됩니다.
+              바꾼 내용이 바로 보입니다.<br />실제 통화에는 콜봇 연동 후 적용됩니다.
             </div>
           </div>
         </div>

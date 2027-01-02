@@ -246,7 +246,7 @@ export default function Scenarios() {
 
   return (
     <>
-      <div className="sectionhead"><h2>비주얼 시나리오 관리</h2><span className="d">화면 흐름 노드 구성, 콜봇 시나리오 연계</span>
+      <div className="sectionhead"><h2>시나리오 관리</h2><span className="d">통화 중 고객에게 보여 줄 화면 순서를 만듭니다.</span>
         <span className="sp" />
         <div className="seg" role="group" aria-label="뷰 전환"><button type="button" className={view==='builder'?'on':''} aria-pressed={view==='builder'} onClick={()=>setView('builder')}>빌더</button>
           <button type="button" className={view==='board'?'on':''} aria-pressed={view==='board'} onClick={()=>setView('board')}>보드</button>
@@ -326,7 +326,7 @@ export default function Scenarios() {
                 </tr>))}
                 {/* keep=['view']: 표 뷰에서 조건을 지울 때 뷰(`?view=table`)까지 지우면 보드로 튕겨 나간다 → 뷰는 보존한다 */}
                 {/* colSpan 9 → 10: 선택 열이 앞에 붙었다(빈 상태 안내가 표 너비를 다 채워야 붕괴가 없다) */}
-                {L.rows.length===0 && <EmptyRow colSpan={10} loading={L.loading} error={L.error} keep={SCN_KEEP} empty="등록된 시나리오가 없습니다" />}
+                {L.rows.length===0 && <EmptyRow colSpan={10} loading={L.loading} error={L.error} keep={SCN_KEEP} empty="등록된 시나리오가 없습니다. 「시나리오 추가」를 눌러 등록해 주세요." />}
               </tbody>
             </table>
           </div>
@@ -379,9 +379,9 @@ export default function Scenarios() {
               </div>
               {n.type==='HOURS_BRANCH' && <HoursBranchEditor node={n} nodes={cur.nodes} onChange={(c)=>setConfig(n.id,c)} />}
               </div>);})}
-            {cur.nodes.length===0 && <div className="d">노드가 없습니다. 오른쪽 팔레트에서 추가하세요.</div>}
+            {cur.nodes.length===0 && <div className="d">아직 단계가 없습니다. 「노드 추가」에서 눌러 넣어 주세요.</div>}
           </div>
-          <div className="card"><h3 style={{fontSize:13}}>노드 팔레트</h3><div className="d">클릭하여 추가</div>
+          <div className="card"><h3 style={{fontSize:13}}>노드 추가</h3><div className="d">누르면 맨 아래에 들어갑니다.</div>
             <div className="palette">{Object.entries(NODE_TYPES).map(([k,v])=>(
               <button key={k} type="button" aria-label={`${v.name} 노드 추가`} onClick={()=>addNode(k)}><span style={{color:v.c,display:'inline-flex',verticalAlign:'middle',marginRight:4}} aria-hidden="true"><NodeIcon type={k} size={14} /></span>{v.name}</button>))}</div>
             <h3 style={{fontSize:13, marginTop:16}}>버전 이력</h3>
@@ -389,7 +389,7 @@ export default function Scenarios() {
             {versions.length===0 ? <div className="d">저장된 버전이 없습니다.</div> : (
               <>
                 <label className="d" htmlFor="ver-cmp" style={{display:'block', marginTop:6}}>비교할 버전</label>
-                <select id="ver-cmp" className="input" value={cmpIdx} onChange={e=>setCmpIdx(Number(e.target.value))} style={{width:'100%'}}>
+                <select id="ver-cmp" className="input ver-sel" value={cmpIdx} onChange={e=>setCmpIdx(Number(e.target.value))} style={{width:'100%'}}>
                   {versions.map((v,i)=>(<option key={i} value={i}>{`v${v.version}${v.by?`, ${v.by}`:''}${v.at?`, ${fmtDay(v.at)}`:''}, ${v.nodes.length}노드`}</option>))}
                 </select>
                 {cmpDiff && (

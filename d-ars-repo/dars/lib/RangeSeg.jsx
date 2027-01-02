@@ -10,10 +10,13 @@
 
 import { RANGE_PRESETS } from '@/lib/statsRange';
 
+// 화면에서는 「전체」를 앞에 둔다(프리셋 값과 키는 그대로).
+const ORDERED = [...RANGE_PRESETS].sort((a, b) => a.days - b.days);
+
 export default function RangeSeg({ value, onChange, label = '기간' }) {
   return (
     <div className="seg" role="group" aria-label={label}>
-      {RANGE_PRESETS.map((p) => (
+      {ORDERED.map((p) => (
         <button
           key={p.key}
           type="button"

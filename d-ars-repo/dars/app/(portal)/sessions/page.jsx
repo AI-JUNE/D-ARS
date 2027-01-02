@@ -48,7 +48,7 @@ const URL_SPEC = { q: { qs: 'q', def: '' } };
 
 const AGG_MS = 5000;
 const POLL_MS = 4000;
-const PAGE_SIZE = 50;
+const PAGE_SIZE = 20;
 
 export default function Sessions() {
   const [live, setLive] = useState(false);  // SSE 실시간 연결 여부
@@ -144,33 +144,33 @@ export default function Sessions() {
   const R = exportRunner(S, X);
 
   const exportCols = [
-    { label: '세션ID', value: 'id' }, { label: '고객', value: 'phone' }, { label: '시나리오', value: 'scenario' },
+    { label: '통화 번호', value: 'id' }, { label: '고객', value: 'phone' }, { label: '시나리오', value: 'scenario' },
     { label: '단계', value: s => stepLabel(s.step) }, { label: '경과(초)', value: 'elapsed' }, { label: '상태', value: 'status' }];
   // 선택 0건: 서버 전체 수집(기존). 선택 N건: 이미 로드된 선택 행만 즉시 내보낸다(서버 요청 0회) + 문서·파일명에 선택 표기.
   const exportCsv = () => R.run((rows, opts) => downloadCSV('sessions.csv', rows, exportCols, opts));
   const exportXlsx = () => R.run((rows, opts) => downloadExcel('sessions.xls', rows, exportCols, '세션', opts));
-  const exportPdf = () => R.run((rows, opts) => printPDF('실시간 세션', rows, exportCols, opts));
+  const exportPdf = () => R.run((rows, opts) => printPDF('실시간 통화 현황', rows, exportCols, opts));
 
   return (
     <>
-      <div className="sectionhead"><h2>실시간 보이는 ARS 세션</h2>
+      <div className="sectionhead"><h2>실시간 통화 현황</h2>
         {/* role="status": SSE 연결/폴백 전환을 스크린리더에도 낭독(WCAG 4.1.3) — 점은 장식이라 aria-hidden */}
         <span className="d" role="status" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
           <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: '50%', background: live ? '#0f6b37' : '#92400e', boxShadow: live ? '0 0 0 3px rgba(15,107,55,.15)' : 'none', flex: '0 0 auto' }} />
-          {live ? '실시간 스트림 연결됨' : '4초 간격 갱신, 번호 마스킹'}
+          {live ? '실시간으로 갱신 중, 번호는 일부만 표시' : '4초마다 갱신, 번호는 일부만 표시'}
         </span>
         <span className="sp" /><button type="button" className="btn sm" disabled={X.busy} onClick={exportCsv}>CSV 다운로드</button><button type="button" className="btn sm" disabled={X.busy} onClick={exportXlsx}>Excel 다운로드</button><button type="button" className="btn sm" disabled={X.busy} onClick={exportPdf}>PDF 인쇄</button></div>
       <ErrorBanner message={L.error || liveErr || aggErr || X.error} onRetry={retry} />
       {(X.busy || X.truncated) && <div className="muted noprint" style={{ fontSize: 13, margin: '0 0 8px', wordBreak: 'break-word' }}>{X.busy ? '전체 내보내기 준비 중…' : truncationNote(X.truncated, X.maxRows)}</div>}
       <div className="grid g4">
-        <div className="card kpi"><div className="n">{total}</div><div className="l">진행 세션</div></div>
+        <div className="card kpi"><div className="n">{total}건</div><div className="l">진행 중 통화</div></div>
         <div className="card kpi"><div className="n" title={fmtDur(avg)} aria-label={'평균 경과 ' + fmtDur(avg)}>{fmt(avg)}</div><div className="l">평균 경과</div></div>
-        <div className="card kpi"><div className="n">{guide}</div><div className="l">안내, 링크 발송 단계</div></div>
-        <div className="card kpi"><div className="n">{swap}</div><div className="l">상담사 전환 대기</div></div>
+        <div className="card kpi"><div className="n">{guide}건</div><div className="l">안내, 링크 발송 단계</div></div>
+        <div className="card kpi"><div className="n">{swap}건</div><div className="l">상담사 전환 대기</div></div>
       </div>
-      <div className="card" style={{ marginTop: 16 }}><h3>세션 보드</h3>
+      <div className="card" style={{ marginTop: 16 }}><h3>진행 중 통화 목록</h3>
         <div className="toolbar">
-          <input className="input" placeholder="세션 ID, 시나리오, 노드 검색" aria-label="세션 ID, 시나리오, 노드 검색" value={L.q} onChange={e => L.setQ(e.target.value)} enterKeyHint="search" onKeyDown={e => onSearchEnter(e, L.flush)} style={{ flex: '1 1 200px' }} />
+          <input className="input" placeholder="통화 번호, 시나리오, 노드 검색" aria-label="통화 번호, 시나리오, 노드 검색" value={L.q} onChange={e => L.setQ(e.target.value)} enterKeyHint="search" onKeyDown={e => onSearchEnter(e, L.flush)} style={{ flex: '1 1 200px' }} />
           <span className="muted" style={{ fontSize: 13 }}>{fmtNum(total)}건</span>
         </div>
         <SavedViews screen="sessions" />
@@ -178,7 +178,7 @@ export default function Sessions() {
         <div style={{ overflowX: 'auto' }}>
           <table className="tbl" aria-label="진행 중 세션 목록"><thead><tr>
             <SelectAllTh S={S} label="표시된 세션 전체 선택" />
-            <SortTh sort={sort} onSort={setSort} k="id">세션ID</SortTh>
+            <SortTh sort={sort} onSort={setSort} k="id">통화 번호</SortTh>
             <SortTh sort={sort} onSort={setSort} k="phone">고객</SortTh>
             <SortTh sort={sort} onSort={setSort} k="scenario">시나리오</SortTh>
             <th scope="col">현재 노드</th>
@@ -195,7 +195,7 @@ export default function Sessions() {
               <td title={fmtDur(s.elapsed)} aria-label={'경과 ' + fmtDur(s.elapsed)}>{fmt(s.elapsed)}</td><td><span className={'tag ' + (s.step >= 4 ? 't-ok' : 't-info')}>{s.step >= 4 ? '완료' : '진행'}</span></td>
             </tr>); })}
             {view.length === 0 && (
-              <EmptyRow colSpan={8} loading={L.loading} error={L.error || liveErr} empty="진행 중인 세션이 없습니다" />
+              <EmptyRow colSpan={8} loading={L.loading} error={L.error || liveErr} empty="진행 중인 통화가 없습니다. 콜봇에서 통화가 들어오면 여기에 표시됩니다." />
             )}</tbody></table>
         </div>
         <ListMore shown={view.length} total={Math.max(total, view.length)} hasMore={L.hasMore} loading={L.loadingMore} onMore={L.loadMore} />

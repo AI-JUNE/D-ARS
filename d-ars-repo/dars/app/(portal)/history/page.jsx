@@ -60,7 +60,7 @@ export default function History() {
 
   const rangeParams = rangeQuery(range); // 'all' 이면 {} → 기존 요청 URL 과 동일(하위호환)
   const listParams = { channel: ch, ...rangeParams, ...sortQuery(sort) };
-  const L = useList('/api/multimodal', { pageSize: 50, params: listParams, refreshMs: REFRESH_MS, q: uq.q, setQ: (v) => setUq({ q: v }) });
+  const L = useList('/api/multimodal', { pageSize: 20, params: listParams, refreshMs: REFRESH_MS, q: uq.q, setQ: (v) => setUq({ q: v }) });
   const rows = L.rows; // 서버가 이미 현재 정렬로 내려준다(페이지 누적 순서 = 전체 정렬 순서)
   const X = useExportAll('/api/multimodal', { q: L.dq, params: listParams });
 
@@ -104,14 +104,14 @@ export default function History() {
 
   // 내보내기: 선택이 없으면 현재 채널·검색·기간 조건의 **서버 전체 행**, 선택이 있으면 **선택 행만**.
   const exportCsv = () => R.run((rs, opts) => downloadCSV('multimodal-history.csv', rs, exportCols, opts));
-  const exportXlsx = () => R.run((rs, opts) => downloadExcel('multimodal-history.xls', rs, exportCols, '멀티모달이력', opts));
-  const exportPdf = () => R.run((rs, opts) => printPDF('멀티모달 이력', rs, exportCols, opts));
+  const exportXlsx = () => R.run((rs, opts) => downloadExcel('multimodal-history.xls', rs, exportCols, '화면이용이력', opts));
+  const exportPdf = () => R.run((rs, opts) => printPDF('화면 이용 이력', rs, exportCols, opts));
 
   return (
     <>
       <div className="sectionhead">
-        <h2>멀티모달 이력</h2>
-        <span className="d">보이는 ARS 상호작용 로그, 15초 간격 갱신, 번호 마스킹</span>
+        <h2>화면 이용 이력</h2>
+        <span className="d">통화 중 고객이 이용한 화면 기록입니다. 15초마다 갱신하며 번호는 일부만 표시합니다.</span>
         <span className="sp" />
         <button type="button" className="btn sm" disabled={X.busy} onClick={exportCsv}>CSV 다운로드</button><button type="button" className="btn sm" disabled={X.busy} onClick={exportXlsx}>Excel 다운로드</button><button type="button" className="btn sm" disabled={X.busy} onClick={exportPdf}>PDF 다운로드</button>
       </div>
@@ -120,9 +120,9 @@ export default function History() {
       {(X.busy || X.truncated) && <div className="muted noprint" style={{ fontSize: 13, margin: '0 0 8px', wordBreak: 'break-word' }}>{X.busy ? '전체 내보내기 준비 중…' : truncationNote(X.truncated, X.maxRows)}</div>}
 
       <div className="grid g4">
-        <div className="card kpi"><div className="n">{total}</div><div className="l">전체 상호작용</div></div>
+        <div className="card kpi"><div className="n">{total}건</div><div className="l">전체 이용</div></div>
         <div className="card kpi"><div className="n">{pct(done, total)}%</div><div className="l">완료율, {done}건</div></div>
-        <div className="card kpi"><div className="n">{drop}</div><div className="l">이탈</div></div>
+        <div className="card kpi"><div className="n">{drop}건</div><div className="l">이탈</div></div>
         <div className="card kpi"><div className="n" title={fmtDur(avg)} aria-label={'평균 소요 ' + fmtDur(avg)}>{fmt(avg)}</div><div className="l">평균 소요</div></div>
       </div>
 
@@ -136,41 +136,45 @@ export default function History() {
           </div>
         </div>
         <div className="card reveal" style={{ animationDelay: '.16s' }}>
-          <h3>채널별 상호작용</h3><div className="d">건수 비중, 상위 채널 (현재 조건 전체)</div>
+          <h3>채널별 이용</h3><div className="d">건수 비중, 상위 채널 (현재 조건 전체)</div>
           {chDist.length > 0
             ? chDist.map(c => <ProgressRow key={c.name} label={c.name} value={c.count} total={total} suffix="건" color="var(--brand)" />)
             : <div className="muted" style={{ padding: '16px 0', textAlign: 'center' }}>조건에 맞는 이력이 없습니다.</div>}
         </div>
       </div>
 
-      <div className="toolbar" style={{ marginTop: 16 }}>
-        <RangeSeg value={range} onChange={setRange} label="조회 기간" />
-        <div className="seg" role="group" aria-label="채널 필터">
-          {CH.map(c => (
-            <button key={c} type="button" className={ch === c ? 'on' : ''} aria-pressed={ch === c} onClick={() => setCh(c)}>{c}</button>
-          ))}
+      <div className="card filters">
+        <div className="frow"><span className="flab">기간</span>
+          <RangeSeg value={range} onChange={setRange} label="조회 기간" />
         </div>
-        <span className="sp" />
-        <input
-          className="input"
-          placeholder="시나리오, 서비스, 결과 검색"
-          aria-label="시나리오, 서비스, 결과 검색"
-          value={L.q}
-          onChange={e => L.setQ(e.target.value)}
-          enterKeyHint="search"
-          onKeyDown={e => onSearchEnter(e, L.flush)}
-          style={{ maxWidth: 220 }}
-        />
+        <div className="frow"><span className="flab">채널</span>
+          <div className="seg" role="group" aria-label="채널 필터">
+            {CH.map(c => (
+              <button key={c} type="button" className={ch === c ? 'on' : ''} aria-pressed={ch === c} onClick={() => setCh(c)}>{c}</button>
+            ))}
+          </div>
+        </div>
+        <div className="frow"><span className="flab">검색어</span>
+          <input
+            className="input"
+            placeholder="시나리오, 서비스, 결과 검색"
+            aria-label="시나리오, 서비스, 결과 검색"
+            value={L.q}
+            onChange={e => L.setQ(e.target.value)}
+            enterKeyHint="search"
+            onKeyDown={e => onSearchEnter(e, L.flush)}
+          />
+        </div>
+        <SavedViews screen="history" />
       </div>
 
-      <SavedViews screen="history" />
       <SelectionNote S={S} />
 
       <div className="card" style={{ marginTop: 4 }}>
-        <h3>상호작용 로그 <span className="muted" style={{ fontWeight: 600, fontSize: 13, wordBreak: 'break-word' }}>{total}건{srvRange ? `, ${rangeLabel(srvRange)}` : ''}</span>
+        <h3>이용 기록 <span className="muted" style={{ fontWeight: 600, fontSize: 13, wordBreak: 'break-word' }}>{total}건{srvRange ? `, ${rangeLabel(srvRange)}` : ''}</span>
           {swap > 0 && <span className="tag t-warn" style={{ marginLeft: 6 }}>상담사 전환 {swap}</span>}
         </h3>
-        <table className="tbl" aria-label="멀티모달 상호작용 이력">
+        <table className="tbl" aria-label="화면 이용 이력 목록">
           <thead><tr>
             <SelectAllTh S={S} label="표시된 이력 전체 선택" />
             <SortTh sort={sort} onSort={setSort} k="id">ID</SortTh>
@@ -198,7 +202,7 @@ export default function History() {
               );
             })}
             {rows.length === 0 && (
-              <EmptyRow colSpan={8} loading={L.loading} error={L.error} empty="이력이 없습니다" filtered="조건에 맞는 이력이 없습니다" />
+              <EmptyRow colSpan={8} loading={L.loading} error={L.error} empty="아직 이용 기록이 없습니다. 통화 이력 저장을 켜면 끝난 통화가 여기에 쌓입니다." filtered="조건에 맞는 이력이 없습니다" />
             )}
           </tbody>
         </table>

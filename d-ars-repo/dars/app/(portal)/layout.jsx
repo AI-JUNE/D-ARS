@@ -38,21 +38,21 @@ const Ic = ({ n, size = 18 }) => (
 );
 
 const NAV = [
-  ['운영', [['/dashboard','chart','운영 현황'],['/sessions','signal','실시간 세션'],['/history','folder','멀티모달 이력'],['/stats','trend','이용 통계'],['/report','doc','운영 리포트'],['/notifications','bell','알림 센터']]],
-  ['콘텐츠', [['/scenarios','flow','시나리오 관리'],['/templates','layout','화면 템플릿'],['/launcher','gear','런처 설정'],['/docs','doc','필요서류 관리']]],
-  ['발송', [['/ums','mail','UMS 문자발송']]],
+  ['운영', [['/dashboard','chart','운영 현황'],['/sessions','signal','실시간 통화 현황'],['/history','folder','화면 이용 이력'],['/stats','trend','이용 통계'],['/report','doc','운영 리포트'],['/notifications','bell','알림 센터']]],
+  ['콘텐츠', [['/scenarios','flow','시나리오 관리'],['/templates','layout','화면 템플릿'],['/launcher','gear','화면 표시 설정'],['/docs','doc','필요 서류 관리']]],
+  ['발송', [['/ums','mail','문자 발송 관리']]],
   ['고객 화면', [['/visual','phone','보이는 ARS 샘플 화면'],['/','home','서비스 홈']]],
 ];
 const BOTTOM = [['/dashboard','home','홈'],['/sessions','signal','세션'],['/scenarios','flow','시나리오'],['/stats','trend','통계']];
 const TITLES = {
-  '/dashboard':['운영 현황','운영 모니터링'],'/sessions':['실시간 세션','운영 모니터링'],
-  '/scenarios':['시나리오 관리','콘텐츠 시나리오'],'/docs':['필요서류 관리','콘텐츠 서류'],
-  '/ums':['UMS 문자발송','발송 UMS'],'/stats':['이용 통계','분석 통계'],
+  '/dashboard':['운영 현황','운영 모니터링'],'/sessions':['실시간 통화 현황','운영 모니터링'],
+  '/scenarios':['시나리오 관리','콘텐츠 시나리오'],'/docs':['필요 서류 관리','콘텐츠 서류'],
+  '/ums':['문자 발송 관리','발송 UMS'],'/stats':['이용 통계','분석 통계'],
   '/notifications':['알림 센터','운영 알림'],'/help':['도움말','지원 자주 묻는 질문'],
-  '/history':['멀티모달 이력','운영 상호작용 기록'],
+  '/history':['화면 이용 이력','운영 상호작용 기록'],
   '/report':['운영 리포트','운영 리포트(PDF)'],'/templates':['화면 템플릿','콘텐츠 표출 화면'],
-  '/launcher':['런처 설정','콘텐츠 보이는 ARS 런처'],
-  '/admin/audit':['접근/감사 로그','관리 감사'],
+  '/launcher':['화면 표시 설정','콘텐츠 보이는 ARS 런처'],
+  '/admin/audit':['접속 감사 기록','관리 감사'],
 };
 
 export default function PortalLayout({ children }) {
@@ -206,7 +206,7 @@ export default function PortalLayout({ children }) {
             <div>
               <div className="navgrp">관리</div>
               <Link href="/admin/audit" className={'nav' + (path === '/admin/audit' ? ' on' : '')} aria-current={path === '/admin/audit' ? 'page' : undefined}>
-                <span className="e"><Ic n="shield" /></span>접근/감사 로그
+                <span className="e"><Ic n="shield" /></span>접속 감사 기록
               </Link>
             </div>
           )}

@@ -11,12 +11,13 @@ import { readServices, servicesTotal } from '@/lib/services';
 import { servicesCsv, servicesCsvName, servicesXlsx, servicesXlsxName } from '@/lib/statsCsv';
 import { XLSX_MIME } from '@/lib/xlsx';
 import { readNodes, topDropNodes, nodesTotal } from '@/lib/nodeStats';
-import { RANGE_PRESETS, statsUrl, rangeLabel, readRange } from '@/lib/statsRange';
+import { statsUrl, rangeLabel, readRange } from '@/lib/statsRange';
+import RangeSeg from '@/lib/RangeSeg';
 import { useRangeParam } from '@/lib/useRangeParam';
 import { UNIT_PRESETS, DEFAULT_UNIT, groupDaily, unitSuffix } from '@/lib/statsGroup';
 
 const BAR_SERIES = [
-  { key: 'multimodal', label: '멀티모달', color: 'var(--brand)' },
+  { key: 'multimodal', label: '화면 전환', color: 'var(--brand)' },
   { key: 'completed', label: '완료', color: '#0f6b37' },
   { key: 'dropped', label: '이탈', color: '#9f1239' },
 ];
@@ -94,7 +95,7 @@ export default function Stats() {
 
   return (
     <>
-      <div className="sectionhead"><h2>이용 통계</h2><span className="d">{period ? `조회 기간 ${period}, 멀티모달과 보이는 ARS 이용 현황` : '멀티모달과 보이는 ARS 이용 현황'}</span>
+      <div className="sectionhead"><h2>이용 통계</h2><span className="d">{period ? `조회 기간 ${period}` : '보이는 ARS 이용 현황'}</span>
         <span className="sp" />
         <div className="seg" role="group" aria-label="집계 단위">
           {UNIT_PRESETS.map(u => (
@@ -102,12 +103,7 @@ export default function Stats() {
               onClick={() => setUnit(u.key)}>{u.label}</button>
           ))}
         </div>
-        <div className="seg" role="group" aria-label="조회 기간">
-          {RANGE_PRESETS.map(r => (
-            <button type="button" key={r.key} className={range === r.key ? 'on' : ''} aria-pressed={range === r.key}
-              onClick={() => setRange(r.key)}>{r.label}</button>
-          ))}
-        </div>
+        <RangeSeg value={range} onChange={setRange} label="조회 기간" />
         <button type="button" className="btn primary" disabled={!canDownload} onClick={downloadReport}
           aria-describedby={gate.ok ? undefined : 'st-gate'} title={downloadTitle}>리포트 다운로드</button>
         <button type="button" className="btn" disabled={!canDownload} onClick={downloadXlsx}
@@ -119,14 +115,14 @@ export default function Stats() {
 
       <div className="grid g4">
         <KpiCard n={kIn.n} l="총 인입" delta={kIn.d?.text} deltaDir={kIn.d?.dir} spark={col('inbound')} color="var(--brand-d)" delay={0} />
-        <KpiCard n={kMm.n} l="멀티모달 전환" delta={kMm.d?.text} deltaDir={kMm.d?.dir} spark={col('multimodal')} color="var(--brand)" delay={0.06} />
+        <KpiCard n={kMm.n} l="화면 전환" delta={kMm.d?.text} deltaDir={kMm.d?.dir} spark={col('multimodal')} color="var(--brand)" delay={0.06} />
         <KpiCard n={kDone.n} l="완료" delta={kDone.d?.text} deltaDir={kDone.d?.dir} spark={col('completed')} color="#0f6b37" delay={0.12} />
         <KpiCard n={kDrop.n} l="이탈" delta={kDrop.d?.text} deltaDir={kDrop.d?.dir} spark={col('dropped')} color="#9f1239" delay={0.18} />
       </div>
 
       <div className="grid g2" style={{ marginTop: 16 }}>
         <div className="card reveal" style={{ animationDelay: '.1s' }}>
-          <h3>{UNIT_PRESETS.find(u => u.key === unit)?.label} 멀티모달 전환</h3><div className="d">{days} 기준, 단위 건</div>
+          <h3>{UNIT_PRESETS.find(u => u.key === unit)?.label} 화면 전환</h3><div className="d">{days} 기준, 단위 건</div>
           {grouped.length > 0 ? <AreaChart data={gcol('multimodal')} labels={labels} unit="건" color="var(--brand)" /> : <div className="skl" style={{ height: 176 }} />}
         </div>
         <div className="card reveal" style={{ animationDelay: '.16s' }}>

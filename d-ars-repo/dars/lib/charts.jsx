@@ -105,7 +105,7 @@ export function GroupedBars({ data = [], series = [], height = 210, labelKey = '
           const x0 = cx - groupW / 2;
           return (
             <g key={i} onMouseEnter={() => setHi(i)} onMouseLeave={() => setHi(-1)}>
-              <rect x={padX + gw * i} y={padT} width={gw} height={baseY - padT} fill={hi === i ? 'rgba(190,85,53,.06)' : 'transparent'} />
+              <rect x={padX + gw * i} y={padT} width={gw} height={baseY - padT} fill={hi === i ? 'rgba(11,99,229,.06)' : 'transparent'} />
               {series.map((s, j) => {
                 const v = Number(d[s.key]) || 0;
                 const h = (v / max) * (baseY - padT);

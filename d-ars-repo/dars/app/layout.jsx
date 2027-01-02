@@ -1,7 +1,7 @@
 import './gowon-ds.css';
 import './globals.css';
 
-const DESC = '보이는 ARS(Visual ARS) 콜봇 연계 운영 포털. 시나리오, 실시간 세션, 멀티모달 이력, UMS 문자발송, 리포트를 관리합니다.';
+const DESC = '보이는 ARS(Visual ARS) 콜봇 연계 운영 포털. 시나리오, 실시간 통화 현황, 화면 이용 이력, 문자 발송, 리포트를 관리합니다.';
 
 export const metadata = {
   metadataBase: new URL('https://d-ars.vercel.app'),
