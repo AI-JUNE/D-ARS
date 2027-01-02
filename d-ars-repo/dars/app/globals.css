@@ -101,6 +101,9 @@ button{font-family:inherit}
 .seg{display:flex;background:var(--panel2);border:1px solid var(--line2);border-radius:8px;padding:4px;flex-wrap:wrap}
 .seg button{border:0;background:transparent;padding:8px 12px;border-radius:8px;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer}
 .seg button.on{background:var(--brand);color:#fff;box-shadow:0 2px 6px rgba(37,99,235,.24)}
+.range-pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0}
+.range-dates{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.range-dates input{width:auto;min-width:0}
 
 /* scenario builder */
 .sb{display:grid;grid-template-columns:220px minmax(0,1fr) 240px;gap:12px}

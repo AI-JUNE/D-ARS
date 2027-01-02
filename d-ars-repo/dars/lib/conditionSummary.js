@@ -16,6 +16,8 @@
 //   - 개인정보: 전화번호는 어느 목록에서도 **서버 검색 대상이 아니라 URL 에 실리지 않는다**(기존 PII 정책)
 //     → 요약 문자열에 전화번호가 새어 나갈 경로가 원천적으로 없다.
 
+import { readCustomKey } from './statsRange.js';
+
 // 기간 프리셋(lib/RangeSeg.jsx 의 RANGE_PRESETS 와 같은 의미 — 여기서는 라벨만 필요하다)
 export const RANGE_LABELS = {
   '7d': '최근 7일',
@@ -75,7 +77,8 @@ export function summarizeQuery(search) {
     const val = String(raw ?? '').trim();
     if (!val) return;                                   // 빈 값은 조건이 아니다
     const label = spec?.label || key;
-    const shown = spec?.values?.[val] || val;
+    const custom = key === 'range' ? readCustomKey(val) : null;
+    const shown = custom ? `${custom.from} ~ ${custom.to}` : spec?.values?.[val] || val;
     out.push({ key, label, value: spec?.quote ? `'${shown}'` : shown });
   };
 
@@ -146,7 +149,8 @@ export function conditionSlug(search, { max = SLUG_MAX } = {}) {
     if (!sp.has(key)) continue;
     seen.add(key);
     for (const v of sp.getAll(key)) {
-      const t = slugToken(v);
+      const custom = key === 'range' ? readCustomKey(v) : null;
+      const t = slugToken(custom ? `${custom.from.replaceAll('-', '')}-${custom.to.replaceAll('-', '')}` : v);
       if (t) out.push(key === 'from' || key === 'to' ? `${key}-${t}` : t);
     }
   }

@@ -169,6 +169,8 @@ export function tailDays(rows, range) {
   if (!range) return list;
   const hit = filterByDate(list, range, 'day');
   if (hit.length) return hit;
+  // 직접 고른 기간에 자료가 없으면 빈 목록이다. 다른 날짜의 자료를 그 기간인 것처럼 보이지 않는다.
+  if (!(range.days > 0)) return [];
   const n = range.days > 0 ? range.days : list.length;
   return list.slice(-n);
 }
@@ -183,8 +185,26 @@ export function rangeBounds(range) {
   return { from, to };
 }
 
+// 직접 고른 기간의 키 'custom:시작일:종료일'. 시작일이 늦으면 바꿔 담고, 없는 날짜면 null.
+export function customKey(from, to) {
+  const a = strictDay(from);
+  const b = strictDay(to);
+  if (!a || !b) return null;
+  return a <= b ? `custom:${a}:${b}` : `custom:${b}:${a}`;
+}
+
+export function readCustomKey(key) {
+  const m = /^custom:(\d{4}-\d{2}-\d{2}):(\d{4}-\d{2}-\d{2})$/.exec(String(key || ''));
+  if (!m) return null;
+  const from = strictDay(m[1]);
+  const to = strictDay(m[2]);
+  return from && to && from <= to ? { from, to } : null;
+}
+
 // 화면(클라이언트)이 요청에 실을 파라미터. 'all'/미지정이면 빈 객체(= 기존 요청과 동일 URL).
 export function rangeQuery(key) {
+  const custom = readCustomKey(key);
+  if (custom) return custom;
   const p = RANGE_PRESETS.find((r) => r.key === key);
   if (!p || !p.days) return {};
   return { days: p.days };

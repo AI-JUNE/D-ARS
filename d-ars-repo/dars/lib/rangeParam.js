@@ -13,13 +13,13 @@
 //   - 다른 쿼리 파라미터(향후 검색어·필터 보존 등)는 **그대로 보존**한다.
 
 // 순수 모듈은 relative import 를 쓴다(node:test 러너가 alias 없이 그대로 임포트할 수 있게 — 기존 관례).
-import { RANGE_PRESETS, DEFAULT_RANGE } from './statsRange.js';
+import { RANGE_PRESETS, DEFAULT_RANGE, readCustomKey } from './statsRange.js';
 
 export const RANGE_QS = 'range';
 
-// 유효한 프리셋 키인가?
+// 유효한 프리셋 키이거나 직접 고른 기간인가?
 export function isRangeKey(v) {
-  return typeof v === 'string' && RANGE_PRESETS.some((p) => p.key === v);
+  return typeof v === 'string' && (RANGE_PRESETS.some((p) => p.key === v) || readCustomKey(v) !== null);
 }
 
 // location.search('?range=7d&x=1') · URLSearchParams · 객체 어느 쪽이든 받아 프리셋 키를 뽑는다.
